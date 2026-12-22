@@ -11,8 +11,8 @@ ADRES = {
     "Merak Köşesi": {"Instagram": "https://www.instagram.com/merak.kosesi.tr/"},
     "Bunu Biliyor musun": {"Instagram": "https://www.instagram.com/bunu.biliyor.musun.tr/"},
     "Gizli Dosya": {"Instagram": "https://www.instagram.com/gizli.dosya.tv/"},
-    "Randomania": {"Instagram": "https://www.instagram.com/randomania.tr/", "TikTok": "https://www.tiktok.com/@randomaniatr", "YouTube": None},
-    "Animasyon Tarih": {"Instagram": "https://www.instagram.com/animasyontarih/", "TikTok": "https://www.tiktok.com/@animasyontarih"},
+    "Randomania": {"Instagram": "https://www.instagram.com/randomaniatr/", "TikTok": "https://www.tiktok.com/@randomaniatr", "YouTube": "https://www.youtube.com/@randomania_tr/shorts"},
+    "Animasyon Tarih": {"Instagram": "https://www.instagram.com/animasyontarih/", "TikTok": "https://www.tiktok.com/@animasyontarihi"},
     "Esnaf Sokağı": {"Instagram": "https://www.instagram.com/esnafsokagi.ai/", "TikTok": "https://www.tiktok.com/@esnafsokagi.ai"},
     "Nur Yolu": {"Instagram": "https://www.instagram.com/nuryolutr/", "TikTok": "https://www.tiktok.com/@nuryolutr", "YouTube": "https://www.youtube.com/@nur_yolu_tr"},
 }
@@ -98,7 +98,7 @@ def topla(simdi):
         H.append(hesap(ad, 2, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
     satir = list(csv.reader(oku(R, "paylasim/randomania.csv").splitlines()))[1:]
     H.append(hesap("Randomania", 1,
-                   [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomania.tr"))
+                   [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomaniatr"))
 
     A = "animasyontarih-videos"
     var_a = videolar(A)
