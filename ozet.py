@@ -55,26 +55,25 @@ def bitis(planli, stok, gunde, bugun):
 
 
 def youtube(kanal):
-    """Kanalda yayınlanan (yatay, kısa) video sayısı. shortcut: YouTube akışı son 15 videoyu verir, 15'i geçince API gerekir."""
+    """Kanalda yayınlananlar: (yatay sayısı, kısa sayısı, yayın saatleri). shortcut: YouTube akışı son 15 videoyu verir, 15'i geçince API gerekir."""
     try:
         with urllib.request.urlopen(f"https://www.youtube.com/feeds/videos.xml?channel_id={kanal}", timeout=30) as r:
-            x = re.findall(r'<link rel="alternate" href="([^"]+)"', r.read().decode())
-        kisa = sum("/shorts/" in u for u in x)
-        yatay = sum("/watch?" in u for u in x)
-        if kisa + yatay:
-            return yatay, kisa
+            girdi = r.read().decode().split("<entry>")[1:]
+        kisa = sum("/shorts/" in g for g in girdi)
+        if girdi:
+            return len(girdi) - kisa, kisa, [re.search(r"<published>([^<]+)", g)[1] for g in girdi]
     except OSError as e:
         print("YouTube okunamadı:", e)
-    return 1, 1  # akış okunamazsa: 22 Aralık 2026'da kullanıcının verdiği sayı
+    return 1, 1, []  # akış okunamazsa: 22 Aralık 2026'da kullanıcının verdiği sayı
 
 
-def hesap(ad, gunde, satirlar, simdi, link=None, adres="", yatay=0, kisa=0):
+def hesap(ad, gunde, satirlar, simdi, link=None, adres="", yatay=0, kisa=0, yayin=()):
     """satirlar: (başlık, durum, dosya, engel). durum: ISO saat (planlı) | 'p' (paylaşıldı) | 's' (sırada)."""
     planli = sorted(({"b": b, "t": d} for b, d, _, _ in satirlar if d not in ("p", "s")), key=lambda x: x["t"])
     stok = [b for b, d, _, e in satirlar if d == "s" and not e]
     return {"ad": ad, "adres": adres, "platform": ADRES[ad], "gunde": gunde, "planli": planli, "stok": stok,
             "engel": [{"b": b, "n": e} for b, d, _, e in satirlar if d == "s" and e],
-            "paylasilan": sum(d == "p" for _, d, _, _ in satirlar), "yatay": yatay, "kisa": kisa,
+            "paylasilan": sum(d == "p" for _, d, _, _ in satirlar), "yatay": yatay, "kisa": kisa, "yayin": list(yayin),
             "bitis": bitis(planli, len(stok), gunde, simdi.date()), "link": link}
 
 
@@ -121,9 +120,12 @@ def topla(simdi):
     N = "nur-yolu-videos"
     plan = json.loads(oku(N, "paylasim/plan.json"))
     bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
-    satir = [(p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in plan]
+    yatay, kisa, yayin = youtube("UCWSRgxat2B2pbPDuRNvNqFg")
+    # YouTube'da yayınlanmış Reels'in Instagram/TikTok tekrarı yeni video sayılmaz: ilk `kisa` plan atlanır
+    yeni = sorted(plan, key=lambda p: p.get("instagram") or p["tiktok"])[kisa:]
+    satir = [(p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in yeni]
     satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
-    H.append(hesap("Nur Yolu", 0, satir, simdi, None, "@nuryolutr", *youtube("UCWSRgxat2B2pbPDuRNvNqFg")))
+    H.append(hesap("Nur Yolu", 0, satir, simdi, None, "@nuryolutr", yatay, kisa, yayin))
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 

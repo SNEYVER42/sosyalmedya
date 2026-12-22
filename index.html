@@ -3,14 +3,14 @@
 :root{color-scheme:light;--bg:#f4ead8;--ink:#3b2516;--card:#fffaf0;--cizgi:#e6d8bf;--soluk:#75604d;--yesil:#1f7a47;--mavi:#1d5fc4;--sari:#8a6100;--kirmizi:#b3261e}
 *{box-sizing:border-box}body{margin:0;padding:0 16px 40px;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
 header{padding:22px 0 16px}h1{margin:0;font-size:28px}header p{margin:4px 0 0;color:var(--soluk);font-size:15px}
-#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}@media(min-width:1500px){#g{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}@media(min-width:1700px){#g{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .h{background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;padding:16px}
 h2{margin:0;font-size:21px}.pl{margin:0 0 8px;color:var(--soluk);font-size:14px;overflow-wrap:anywhere}
 .sm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none;max-height:none;overflow:visible}.sm li{border:0;border-radius:7px;color:#fff;font-size:14px;font-weight:700}
 .sm a,.sm span{display:block;padding:6px 13px;color:#fff;text-decoration:none}.sm a:hover{text-decoration:underline}
 .instagram{background:linear-gradient(90deg,#6a35c9,#c3245f 60%,#cc4a12)}.youtube{background:#e60000}.tiktok{background:#010101;box-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}
 .bit{margin:0 0 6px;padding:10px 12px;border-radius:8px;background:#e3f1e4;color:#17603a;font-weight:700}.bit.az{background:#fbe3df;color:var(--kirmizi)}
-dl{margin:0}dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--cizgi)}dt{color:var(--soluk)}dd{margin:0;font-weight:700;text-align:right}dd small{display:block;font-weight:400;font-size:14px}dd span{display:block;font-variant-numeric:tabular-nums}
+dl{margin:0}dl div:first-child{min-height:69px}.pl,.bit,dt,dd{min-width:0}.yok{visibility:hidden}dl div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--cizgi)}dt{color:var(--soluk)}dd{margin:0;font-weight:700;text-align:right}dd span{display:block;font-variant-numeric:tabular-nums}
 .p{color:var(--yesil)}.m{color:var(--mavi)}.s{color:var(--sari)}
 summary{padding:12px 0 0;cursor:pointer;font-weight:600}h3{font-size:15px;margin:14px 0 4px}
 ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:15px}li{padding:6px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}li b{display:block;font-size:13px}
@@ -25,30 +25,29 @@ const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nul
 const TZ={timeZone:'Europe/Istanbul'},gun=d=>new Date(d).toLocaleDateString('sv-SE',TZ),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...TZ,hour:'2-digit',minute:'2-digit'});
 const tar=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{...TZ,day:'numeric',month:'long',...o});
 function liste(d,baslik,renk,ogeler){if(!ogeler.length)return;const u=$('ul');for(const [k,b] of ogeler){const l=$('li');if(k)l.append($('b',renk,k));l.append(b);u.append(l)}d.append($('h3',renk,baslik),u)}
-// Nur Yolu'nda aynı Reels YouTube'da ve Instagram'da olabilir: iki kez sayılmasın
-const paylasilan=(h,gel)=>{const reels=Math.max(h.kisa,h.planli.length-gel.length);return h.yatay?[$('span','',`${h.yatay+reels} video`),$('small','',`${h.yatay} yatay, ${reels} Reels`)]:[`${h.paylasilan+h.planli.length-gel.length} video`]};
+const paylasilan=(h,gel)=>{const n=h.paylasilan+h.yatay+h.kisa+h.planli.length-gel.length;return `${n} video`+(h.yatay?` (${h.yatay} yatay, ${n-h.yatay} Reels)`:'')};
 fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(v=>{
  const simdi=new Date(),bugun=gun(simdi);
  for(const h of v.hesaplar)h.kalan=h.bitis?Math.round((Date.parse(h.bitis)-Date.parse(bugun))/864e5):-1;
  document.getElementById('ust').textContent=`Bugün ${tar(simdi,{weekday:'long'})} · Son yenileme ${tar(v.guncelleme)} ${saat(v.guncelleme)}`;
  for(const h of [...v.hesaplar].sort((a,b)=>a.kalan-b.kalan)){
-  const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=h.planli.filter(p=>gun(p.t)==bugun);
+  const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=[...h.yayin.map(t=>({t})),...h.planli].filter(p=>gun(p.t)==bugun).sort((a,b)=>new Date(a.t)-new Date(b.t));
   const sm=$('ul','sm');for(const [x,u] of Object.entries(h.platform)){const l=$('li',x.toLowerCase()),a=$(u?'a':'span','',x);if(u){a.href=u;a.target='_blank';a.rel='noopener'}l.append(a);sm.append(l)}
   k.append($('h2','',h.ad),$('p','pl',h.adres),sm,
-   $('p','bit'+(h.kalan<14?' az':''),h.kalan<0?'Video bitti, yeni video gerek':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
+   $('p','bit'+(h.kalan<14?' az':''),h.kalan<0?'Yeni video bekleniyor':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
   const s=$('dl');const sat=(a,c,...n)=>{const d=$('div'),y=$('dd',c);y.append(...n);d.append($('dt','',a),y);s.append(d)};
   sat('Bugün','',...(bg.length?bg.map(p=>new Date(p.t)<=simdi?$('span','p',saat(p.t)+' paylaşıldı'):$('span','m',saat(p.t)+' paylaşılacak')):['Paylaşım yok']));
   sat('Her gün','',h.gunde?`${h.gunde} video`:'Düzenli değil');
-  sat('Şimdiye kadar paylaşılan','p',...paylasilan(h,gel));
-  sat('Tarihi belli olan','m',`${gel.length} video`);
+  sat('Paylaşılan','p',paylasilan(h,gel));
+  sat('Planlı','m',`${gel.length} video`);
   sat('Sırada bekleyen','s',`${h.stok.length} video`);
   k.append(s);
-  const d=$('details');d.append($('summary','','Videoların adlarını göster'));
-  liste(d,'Tarihi belli olanlar','m',gel.map(p=>[`${tar(p.t)} ${saat(p.t)}`,p.b]));
+  const d=$('details',h.planli.length+h.stok.length+h.engel.length?'':'yok');d.append($('summary','','Videoların adlarını göster'));
+  liste(d,'Planlı videolar','m',gel.map(p=>[`${tar(p.t)} ${saat(p.t)}`,p.b]));
   liste(d,'Sırada bekleyenler','s',h.stok.map(x=>['',x]));
   liste(d,'Paylaşılamayanlar','',h.engel.map(x=>['',`${x.b}: ${x.n}`]));
   k.append(d);
-  if(h.link){const a=$('a','izle','Videoları izle');a.href=h.link;k.append(a)}
+  const a=$('a','izle'+(h.link?'':' yok'),'Videoları izle');if(h.link)a.href=h.link;k.append(a);  // linki olmayan kartta yer tutar: hepsi aynı boyda
   document.getElementById('g').append(k)}
 }).catch(e=>{document.getElementById('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});
 </script></body></html>
