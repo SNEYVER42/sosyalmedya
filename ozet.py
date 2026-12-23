@@ -86,6 +86,16 @@ def durum(x, simdi):
     return "p" if x.startswith("paylaşıldı") else tarih(x, simdi) or "s"
 
 
+def tiktok_elle(depo, yol, simdi):
+    """Her akşam elle paylaşılan TikTok listesi (.json ya da .md): {gün: {b, d, m}}."""
+    ham = oku(depo, yol)
+    if yol.endswith(".json"):
+        return {g: {"b": v["baslik"], "d": v["video"], "m": v["metin"]} for g, v in json.loads(ham).items()}
+    kok = f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/"
+    return {tarih(f"{g} {ay[:3]} 21:00 planlı", simdi)[:10]: {"b": b, "d": kok + quote(f), "m": m}
+            for b, g, ay, f, m in re.findall(r"^## \d+\. (.+)\n(\d+) (\S+) .*· (final/\S+)\n```\n([^`]+)\n```", ham, re.M)}
+
+
 def topla(simdi):
     H, R = [], "randomania-videos"
     var = videolar(R)
@@ -110,6 +120,7 @@ def topla(simdi):
     satir = list(csv.reader(oku(A, "paylasim/plan.csv").splitlines()))[1:]
     H.append(hesap("Animasyon Tarih", A, 1,
                    [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_a else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="@animasyontarih"))
+    H[-1]["tiktok"] = tiktok_elle(A, "paylasim/tiktok_elle.json", simdi)
 
     E = "SNEYVER42-esnaf-sokagi"
     var_e, satir = videolar(E), []
@@ -137,6 +148,7 @@ def topla(simdi):
     bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
     satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
     H.append(hesap("Nur Yolu", N, 1, satir, simdi, None, "@nuryolutr", yatay))
+    H[-1]["tiktok"] = tiktok_elle(N, "tanitim/tiktok-elle.md", simdi)
 
     C = "cocuk-shorts"
     var_c = videolar(C)

@@ -16,6 +16,8 @@ summary{padding:12px 0 0;cursor:pointer;font-weight:600}h3{font-size:15px;margin
 ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:15px}li{padding:6px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere}li b{display:block;font-size:13px}
 .in{display:block;padding:4px 0;color:var(--mavi)}.in::after{content:' ⬇ İndir';font-weight:700;white-space:nowrap}
 .izle{display:inline-block;margin-top:12px;color:var(--mavi);font-size:15px}
+.tt{margin-top:14px;padding:12px;border:2px solid var(--ink);border-radius:10px}.tt h3{margin:0}.tt p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.tt button{width:100%;min-height:44px;border:0;border-radius:8px;background:var(--ink);color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
 footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p></header>
@@ -26,6 +28,10 @@ const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nul
 const TZ={timeZone:'Europe/Istanbul'},gun=d=>new Date(d).toLocaleDateString('sv-SE',TZ),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...TZ,hour:'2-digit',minute:'2-digit'});
 const tar=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{...TZ,day:'numeric',month:'long',...o});
 function liste(d,baslik,renk,ogeler){if(!ogeler.length)return;const u=$('ul');for(const [k,b,i] of ogeler){const l=$('li');if(k)l.append($('b',renk,k));const e=$(i?'a':'span',i?'in':'',b);if(i)e.href=i;l.append(e);u.append(l)}d.append($('h3',renk,baslik),u)}
+function tiktok(k,l,bugun){const g=Object.keys(l).sort().find(x=>x>=bugun);if(!g)return;
+ const v=l[g],d=$('section','tt'),a=$('a','in',v.b),m=$('p','',v.m),b=$('button','','Metni kopyala');a.href=v.d;
+ b.onclick=()=>navigator.clipboard.writeText(v.m).then(()=>b.textContent='Kopyalandı ✓',()=>{getSelection().selectAllChildren(m);b.textContent='Metin seçildi, elle kopyala'});
+ d.append($('h3','',g==bugun?'Bugünün TikTok videosu':`Sıradaki TikTok videosu (${tar(g)})`),a,m,b);k.append(d)}
 const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
 fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(v=>{
  const simdi=new Date(),bugun=gun(simdi);
@@ -43,6 +49,7 @@ fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}
   sat('Planlı','m',`${gel.length} video`);
   sat('Sırada bekleyen','s',`${h.stok.length} video`);
   k.append(s);
+  if(h.tiktok)tiktok(k,h.tiktok,bugun);
   const d=$('details',h.planli.length+h.stok.length+h.engel.length?'':'yok');d.append($('summary','','Videoların adlarını göster'));
   liste(d,'Planlı videolar','m',gel.map(p=>[`${tar(p.t)} ${saat(p.t)}`,p.b,p.d]));
   liste(d,'Sırada bekleyenler','s',h.stok.map(x=>['',x.b,x.d]));
