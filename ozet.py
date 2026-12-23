@@ -96,7 +96,7 @@ def topla(simdi):
 
     satir = list(csv.reader(oku(R, "paylasim/plan.csv").splitlines()))
     for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
-        H.append(hesap(ad, 2, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
+        H.append(hesap(ad, 1, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
     satir = list(csv.reader(oku(R, "paylasim/randomania.csv").splitlines()))[1:]
     H.append(hesap("Randomania", 1,
                    [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomaniatr"))
