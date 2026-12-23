@@ -31,7 +31,7 @@ function liste(d,baslik,renk,ogeler){if(!ogeler.length)return;const u=$('ul');fo
 function tiktok(k,l,bugun){const g=Object.keys(l).sort().find(x=>x>=bugun);if(!g)return;
  const v=l[g],d=$('section','tt'),a=$('a','in',v.b),m=$('p','',v.m),b=$('button','','Metni kopyala');a.href=v.d;
  b.onclick=()=>navigator.clipboard.writeText(v.m).then(()=>b.textContent='Kopyalandı ✓',()=>{getSelection().selectAllChildren(m);b.textContent='Metin seçildi, elle kopyala'});
- d.append($('h3','',`TikTok videosu · ${tar(g,{weekday:'long'})}`),a,m,b);k.append(d)}
+ d.append($('h3','',`Bugünün TikTok videosu · ${tar(g,{weekday:'long'})}`),a,m,b);k.append(d)}
 const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
 fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(v=>{
  const simdi=new Date(),bugun=gun(simdi);

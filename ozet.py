@@ -87,7 +87,7 @@ def durum(x, simdi):
 
 
 def tiktok_elle(depo, yol, simdi):
-    """Her akşam elle paylaşılan TikTok listesi (.json ya da .md): {gün: {b, d, m}}."""
+    """Her akşam elle paylaşılan TikTok listesi (.json ya da .md): {gün: {b, d, m}}. .md'de tarih satırı "· paylaşıldı" ile bitiyorsa atlanır."""
     ham = oku(depo, yol)
     if yol.endswith(".json"):
         return {g: {"b": v["baslik"], "d": v["video"], "m": v["metin"]} for g, v in json.loads(ham).items()}
