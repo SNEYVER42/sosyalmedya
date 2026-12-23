@@ -137,8 +137,8 @@ def topla(simdi):
     C = "cocuk-shorts"
     var_c = videolar(C)
     satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
-    H.append(hesap("Kıpır Kukla", 0,
-                   [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))  # paylaşım sıklığı belli olunca 0 yerine günlük sayı yazılır
+    H.append(hesap("Kıpır Kukla", 1,
+                   [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 
