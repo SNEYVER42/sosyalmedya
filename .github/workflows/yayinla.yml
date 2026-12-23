@@ -1,7 +1,9 @@
 name: yayinla
 # Sosyal Medya sayfası: diğer depoların plan dosyalarını okur, özeti üretir ve siteyi yayınlar
 on:
-  schedule: [{cron: '17 * * * *'}]   # her saat; GitHub bazılarını atladığı için sık
+  schedule:
+    - cron: '17 * * * *'   # her saat; GitHub bazılarını atladığı için sık
+    - cron: '37 20 * * *'  # 23:37'de başlar, 00:00'ı bekler: GitHub zamanlamaları geç başlatabiliyor
   push: {branches: [main]}
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}
@@ -11,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: github-pages}
     steps:
+      - name: Gece yarısını bekle (Türkiye 00:00 = 21:00 UTC)
+        if: github.event.schedule == '37 20 * * *'
+        run: if [ "$(date -u +%H)" = 20 ]; then sleep $(( 3605 - $(date +%s) % 3600 )); fi
       - uses: actions/checkout@v4
       - name: Özeti üret
         run: |
