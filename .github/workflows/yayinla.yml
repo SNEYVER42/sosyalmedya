@@ -32,3 +32,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4
+        id: yayin
+        continue-on-error: true
+      - if: steps.yayin.outcome == 'failure'   # GitHub ara sıra "Deployment failed, try again later" veriyor
+        run: sleep 45
+      - if: steps.yayin.outcome == 'failure'
+        uses: actions/deploy-pages@v4
