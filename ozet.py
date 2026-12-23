@@ -15,6 +15,7 @@ ADRES = {
     "Animasyon Tarih": {"Instagram": "https://www.instagram.com/animasyontarih/", "TikTok": "https://www.tiktok.com/@animasyontarihi"},
     "Esnaf Sokağı": {"Instagram": "https://www.instagram.com/esnafsokagi.ai/", "TikTok": "https://www.tiktok.com/@esnafsokagi.ai"},
     "Nur Yolu": {"Instagram": "https://www.instagram.com/nuryolutr/", "TikTok": "https://www.tiktok.com/@nuryolutr", "YouTube": "https://www.youtube.com/@nur_yolu_tr"},
+    "Kıpır Kukla": {"YouTube": "https://www.youtube.com/channel/UC8biopJT6TIQX-6K_S_8Zew"},
 }
 KOK = sys.argv[1] if len(sys.argv) > 1 else "."
 
@@ -132,6 +133,12 @@ def topla(simdi):
     bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
     satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
     H.append(hesap("Nur Yolu", 1, satir, simdi, None, "@nuryolutr", yatay))
+
+    C = "cocuk-shorts"
+    var_c = videolar(C)
+    satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
+    H.append(hesap("Kıpır Kukla", 0,
+                   [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))  # paylaşım sıklığı belli olunca 0 yerine günlük sayı yazılır
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 

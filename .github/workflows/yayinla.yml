@@ -15,7 +15,7 @@ jobs:
       - name: Özeti üret
         run: |
           mkdir "$RUNNER_TEMP/d" site
-          for r in randomania-videos animasyontarih-videos SNEYVER42-esnaf-sokagi nur-yolu-videos; do
+          for r in randomania-videos animasyontarih-videos SNEYVER42-esnaf-sokagi nur-yolu-videos cocuk-shorts; do
             git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r"
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
