@@ -3,6 +3,7 @@ Kullanım: ozet.py <depoların klasörü> <çıktı.json>. Depolar --no-checkout
 import ast, csv, html, json, os, re, subprocess, sys, urllib.request
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote
 
 TR = timezone(timedelta(hours=3))
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
@@ -68,10 +69,13 @@ def youtube_yatay(kanal):
             for g in girdi if "/shorts/" not in g}
 
 
-def hesap(ad, gunde, satirlar, simdi, link=None, adres="", yatay=None):
+def hesap(ad, depo, gunde, satirlar, simdi, link=None, adres="", yatay=None):
     """satirlar: (başlık, durum, dosya, engel). durum: ISO saat (planlı) | 'p' (paylaşıldı) | 's' (sırada)."""
-    planli = sorted(({"b": b, "t": d} for b, d, _, _ in satirlar if d not in ("p", "s")), key=lambda x: x["t"])
-    stok = [b for b, d, _, e in satirlar if d == "s" and not e]
+    var = videolar(depo)
+    # raw adresi dosyayı "octet-stream" verir: tıklayınca oynatmaz, iner
+    inen = lambda f: {"d": f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"} if f in var else {}
+    planli = sorted(({"b": b, "t": d, **inen(f)} for b, d, f, _ in satirlar if d not in ("p", "s")), key=lambda x: x["t"])
+    stok = [{"b": b, **inen(f)} for b, d, f, e in satirlar if d == "s" and not e]
     return {"ad": ad, "adres": adres, "platform": ADRES[ad], "gunde": gunde, "planli": planli, "stok": stok,
             "engel": [{"b": b, "n": e} for b, d, _, e in satirlar if d == "s" and e],
             "paylasilan": sum(d == "p" for _, d, _, _ in satirlar), "yatay": yatay or {},
@@ -96,15 +100,15 @@ def topla(simdi):
 
     satir = list(csv.reader(oku(R, "paylasim/plan.csv").splitlines()))
     for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
-        H.append(hesap(ad, 1, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
+        H.append(hesap(ad, R, 1, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
     satir = list(csv.reader(oku(R, "paylasim/randomania.csv").splitlines()))[1:]
-    H.append(hesap("Randomania", 1,
+    H.append(hesap("Randomania", R, 1,
                    [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomaniatr"))
 
     A = "animasyontarih-videos"
     var_a = videolar(A)
     satir = list(csv.reader(oku(A, "paylasim/plan.csv").splitlines()))[1:]
-    H.append(hesap("Animasyon Tarih", 1,
+    H.append(hesap("Animasyon Tarih", A, 1,
                    [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_a else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="@animasyontarih"))
 
     E = "SNEYVER42-esnaf-sokagi"
@@ -116,7 +120,7 @@ def topla(simdi):
         baslik = f"{f.split('_')[0].upper()} · " + re.split(r"[\n\U00010000-\U0010ffff]", v["aciklama"])[0].strip()
         d = "p" if v.get("paylasildi") else v["planlandi"].replace(" ", "T") + ":00+03:00" if v.get("planlandi") else "s"
         satir.append((baslik, d, f, None if f in var_e else "yayın klasöründe video dosyası yok"))
-    H.append(hesap("Esnaf Sokağı", 1, satir, simdi, "https://sneyver42.github.io/SNEYVER42-esnaf-sokagi/", "@esnafsokagi.ai"))
+    H.append(hesap("Esnaf Sokağı", E, 1, satir, simdi, "https://sneyver42.github.io/SNEYVER42-esnaf-sokagi/", "@esnafsokagi.ai"))
 
     N = "nur-yolu-videos"
     plan = json.loads(oku(N, "paylasim/plan.json"))
@@ -132,12 +136,12 @@ def topla(simdi):
     satir += [(f"{b} (yatay)", t, None, None) for b, t in yatay.values()]
     bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
     satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
-    H.append(hesap("Nur Yolu", 1, satir, simdi, None, "@nuryolutr", yatay))
+    H.append(hesap("Nur Yolu", N, 1, satir, simdi, None, "@nuryolutr", yatay))
 
     C = "cocuk-shorts"
     var_c = videolar(C)
     satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
-    H.append(hesap("Kıpır Kukla", 1,
+    H.append(hesap("Kıpır Kukla", C, 1,
                    [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
