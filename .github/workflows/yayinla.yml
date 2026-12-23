@@ -23,7 +23,7 @@ jobs:
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
-          git add ozet.json; git commit -qm "Günlük özet"; git pull -q --rebase; git push -q
+          git add ozet.json; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase; git push -q
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4
