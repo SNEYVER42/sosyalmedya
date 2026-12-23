@@ -1,7 +1,7 @@
 name: yayinla
 # Sosyal Medya sayfası: diğer depoların plan dosyalarını okur, özeti üretir ve siteyi yayınlar
 on:
-  schedule: [{cron: '20 */3 * * *'}]   # 3 saatte bir
+  schedule: [{cron: '17 * * * *'}]   # her saat; GitHub bazılarını atladığı için sık
   push: {branches: [main]}
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}

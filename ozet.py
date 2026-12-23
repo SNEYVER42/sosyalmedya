@@ -1,6 +1,6 @@
 """Tüm hesapların planlı / stok özetini tek JSON'a toplar (index.html okur).
 Kullanım: ozet.py <depoların klasörü> <çıktı.json>. Depolar --no-checkout klonlanır; dosyalar git'ten okunur, hiçbir şey değiştirilmez."""
-import ast, csv, json, re, subprocess, sys, urllib.request
+import ast, csv, html, json, os, re, subprocess, sys, urllib.request
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 
@@ -54,26 +54,26 @@ def bitis(planli, stok, gunde, bugun):
     return max([g.isoformat(), *gelecek])
 
 
-def youtube(kanal):
-    """Kanalda yayınlananlar: (yatay sayısı, kısa sayısı, yayın saatleri). shortcut: YouTube akışı son 15 videoyu verir, 15'i geçince API gerekir."""
+def youtube_yatay(kanal):
+    """Kanal akışındaki yatay videolar: {kimlik: [başlık, yayın saati]}. Akış yalnız son 15 videoyu verir."""
     try:
         with urllib.request.urlopen(f"https://www.youtube.com/feeds/videos.xml?channel_id={kanal}", timeout=30) as r:
             girdi = r.read().decode().split("<entry>")[1:]
-        kisa = sum("/shorts/" in g for g in girdi)
-        if girdi:
-            return len(girdi) - kisa, kisa, [re.search(r"<published>([^<]+)", g)[1] for g in girdi]
     except OSError as e:
         print("YouTube okunamadı:", e)
-    return 1, 1, []  # akış okunamazsa: 22 Aralık 2026'da kullanıcının verdiği sayı
+        return {}
+    al = lambda etiket, g: html.unescape(re.search(rf"<{etiket}>([^<]+)", g)[1])
+    return {al("yt:videoId", g): [al("title", g), datetime.fromisoformat(al("published", g)).astimezone(TR).isoformat()]
+            for g in girdi if "/shorts/" not in g}
 
 
-def hesap(ad, gunde, satirlar, simdi, link=None, adres="", yatay=0, kisa=0, yayin=()):
+def hesap(ad, gunde, satirlar, simdi, link=None, adres="", yatay=None):
     """satirlar: (başlık, durum, dosya, engel). durum: ISO saat (planlı) | 'p' (paylaşıldı) | 's' (sırada)."""
     planli = sorted(({"b": b, "t": d} for b, d, _, _ in satirlar if d not in ("p", "s")), key=lambda x: x["t"])
     stok = [b for b, d, _, e in satirlar if d == "s" and not e]
     return {"ad": ad, "adres": adres, "platform": ADRES[ad], "gunde": gunde, "planli": planli, "stok": stok,
             "engel": [{"b": b, "n": e} for b, d, _, e in satirlar if d == "s" and e],
-            "paylasilan": sum(d == "p" for _, d, _, _ in satirlar), "yatay": yatay, "kisa": kisa, "yayin": list(yayin),
+            "paylasilan": sum(d == "p" for _, d, _, _ in satirlar), "yatay": yatay or {},
             "bitis": bitis(planli, len(stok), gunde, simdi.date()), "link": link}
 
 
@@ -119,13 +119,19 @@ def topla(simdi):
 
     N = "nur-yolu-videos"
     plan = json.loads(oku(N, "paylasim/plan.json"))
+    # Yatay bölümler: bilinenler + önceki özette saklananlar + kanal akışındaki yeniler (akıştan düşen kaybolmasın)
+    yatay = {"iMfWY3zffX8": ["1. bölüm: Fil Yılı", "2026-12-21T19:35:54+03:00"],
+             "5kof7GoQFIk": ["2. bölüm: Doğum Gecesi", "2026-12-31T20:00:00+03:00"]}
+    if os.path.exists("ozet.json"):
+        for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"]:
+            if h["ad"] == "Nur Yolu" and isinstance(h["yatay"], dict):
+                yatay |= h["yatay"]
+    yatay |= youtube_yatay("UCWSRgxat2B2pbPDuRNvNqFg")
+    satir = [(p.get("baslik") or p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in plan]
+    satir += [(f"{b} (yatay)", t, None, None) for b, t in yatay.values()]
     bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
-    yatay, kisa, yayin = youtube("UCWSRgxat2B2pbPDuRNvNqFg")
-    # YouTube'da yayınlanmış Reels'in Instagram/TikTok tekrarı yeni video sayılmaz: ilk `kisa` plan atlanır
-    yeni = sorted(plan, key=lambda p: p.get("instagram") or p["tiktok"])[kisa:]
-    satir = [(p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in yeni]
     satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
-    H.append(hesap("Nur Yolu", 0, satir, simdi, None, "@nuryolutr", yatay, kisa, yayin))
+    H.append(hesap("Nur Yolu", 1, satir, simdi, None, "@nuryolutr", yatay))
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 

@@ -19,19 +19,19 @@ footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p></header>
 <main id="g"></main>
-<footer>GitHub bu sayfayı her gün kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
+<footer>GitHub bu sayfayı her saat kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
 <script>
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const TZ={timeZone:'Europe/Istanbul'},gun=d=>new Date(d).toLocaleDateString('sv-SE',TZ),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...TZ,hour:'2-digit',minute:'2-digit'});
 const tar=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{...TZ,day:'numeric',month:'long',...o});
 function liste(d,baslik,renk,ogeler){if(!ogeler.length)return;const u=$('ul');for(const [k,b] of ogeler){const l=$('li');if(k)l.append($('b',renk,k));l.append(b);u.append(l)}d.append($('h3',renk,baslik),u)}
-const paylasilan=(h,gel)=>{const n=h.paylasilan+h.yatay+h.kisa+h.planli.length-gel.length;return `${n} video`+(h.yatay?` (${h.yatay} yatay, ${n-h.yatay} Reels)`:'')};
+const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
 fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(v=>{
  const simdi=new Date(),bugun=gun(simdi);
  for(const h of v.hesaplar)h.kalan=h.bitis?Math.round((Date.parse(h.bitis)-Date.parse(bugun))/864e5):-1;
  document.getElementById('ust').textContent=`Bugün ${tar(simdi,{weekday:'long'})} · Son yenileme ${tar(v.guncelleme)} ${saat(v.guncelleme)}`;
  for(const h of [...v.hesaplar].sort((a,b)=>a.kalan-b.kalan)){
-  const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=[...h.yayin.map(t=>({t})),...h.planli].filter(p=>gun(p.t)==bugun).sort((a,b)=>new Date(a.t)-new Date(b.t));
+  const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=h.planli.filter(p=>gun(p.t)==bugun);
   const sm=$('ul','sm');for(const [x,u] of Object.entries(h.platform)){const l=$('li',x.toLowerCase()),a=$(u?'a':'span','',x);if(u){a.href=u;a.target='_blank';a.rel='noopener'}l.append(a);sm.append(l)}
   k.append($('h2','',h.ad),$('p','pl',h.adres),sm,
    $('p','bit'+(h.kalan<14?' az':''),h.kalan<0?'Yeni video bekleniyor':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
