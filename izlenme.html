@@ -37,7 +37,7 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 @media(max-width:420px){body{padding-inline:10px}.k>summary,.ic{padding-inline:12px}.s{font-size:14px;gap:0 6px}.v{grid-template-columns:64px minmax(0,1fr);gap:10px}.on{width:64px;height:114px}.sec button{padding:0 9px;font-size:15px}}
 </style></head><body>
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div></header>
-<div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gündeki videoları, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
+<div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, bir önceki güne ait ölçüme göredir. İzlenmeler günde bir kez, sabah ölçülür.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" allowfullscreen hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
 <script>
@@ -65,12 +65,12 @@ function video(v,cok,once){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
 const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18'};
 const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true');if(h.profil){const i=$('img');i.alt='';i.src=h.profil;i.onerror=()=>i.remove();f.append(i)}return f};
-const izl=l=>topla(l.flatMap(P)).v,gunu=x=>new Date(x).toLocaleDateString('sv-SE',tz),sinir=gunu(Date.now()-3*864e5),son3=h=>h.videolar.filter(v=>gunu(v.t)>=sinir).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
+const izl=l=>topla(l.flatMap(P)).v,son3=h=>[...h.videolar].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,3).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
 function son(h){const L=son3(h),R=rekor(h),D=[...L.filter(v=>v!=R),R];
- const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad),$('span','hs',L.length?`Son 3 gün: ${L.length} video, ${say(izl(L))} izlenme`:'Son 3 günde video yok')),$('div','uc',...D.map(v=>{const n=$('div','n');
+ const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),$('div','uc',...D.map(v=>{const n=$('div','n');
   for(const a of h.platform)if(v.p[a])n.append($('span','pf l-'+a.toLowerCase(),$('span','gz',a),say(v.p[a][0])));
   const T=topla(P(v));if(T.f!=null)n.append(ok(T));
-  return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',D.length==5?5:4);return s}
+  return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',4);return s}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');d.style.setProperty('--k',RENK[h.ad]||'#3b2516');
  d.append($('summary','',$('div','bs',foto(h),$('div','',$('h2','',h.ad),$('small','',`${h.videolar.length} video`))),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
  d.addEventListener('toggle',()=>{if(!d.open||ic.firstChild)return;
