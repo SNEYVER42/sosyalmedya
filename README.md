@@ -19,3 +19,4 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 - Ana sayfadaki kapalı “Hesap tablosu” bölümü bu dosyadan okunur; hangi hesap hangi Buffer / TikTok / Instagram / YouTube girişinde. Elle güncellenir.
 - Sayfada yapılan değişiklik o tarayıcıda taslak kalır; “Tüm cihazlara kaydet” metni kopyalar ve bu dosyanın GitHub düzenleme sayfasını açar.
 - Sayfa herkese açık: şifre ve tam e-posta yazılmaz.
+- Platform başına üç bilgi var: giriş, “planı” (Buffer otomatik / Elle paylaşım / YouTube Studio / Sen planlıyorsun) ve “son gün”. Son gün boşsa kendiliğinden gelir: Buffer'da canlı planın aralıksız dolu son günü (`ozet.py` `buffer_gunleri`), elle TikTok'ta hazır video listesinin sonu. YouTube Studio ve “Sen planlıyorsun” tarihleri okunamaz, elle yazılır.

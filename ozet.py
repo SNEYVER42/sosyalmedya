@@ -98,6 +98,20 @@ def tiktok_elle(depo, yol, simdi):
             for b, g, ay, f, m in re.findall(r"^## \d+\. (.+)\n(\d+) (\S+) .*· (final/\S+)\n```\n([^`]+)\n```", ham, re.M)}
 
 
+def buffer_gunleri(ad):
+    """Buffer'da planlı (ve bugün giden) günler, platform platform: {"Instagram": ["2026-12-24", ...]}. Hatalı gönderi sayılmaz."""
+    depo, _, dosya, kanal = OTO[ad]
+    g = {}
+    try:
+        for p in json.loads(oku(depo, "paylasim/" + dosya))["plan"]:
+            yer = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}.get(p["s"])
+            if p["d"] != "error" and yer in ADRES[ad] and (not kanal or p["k"] == kanal):
+                g.setdefault(yer, set()).add(p["t"][:10])
+    except Exception as e:  # okunamazsa tablo "Tarih yok" yazar, sayfa yine yayınlanır
+        print("Buffer günleri okunamadı:", ad, type(e).__name__, e)
+    return {k: sorted(v) for k, v in g.items()}
+
+
 def topla(simdi):
     H, R = [], "randomania-videos"
     var = videolar(R)
@@ -159,6 +173,7 @@ def topla(simdi):
                    [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
     for h in H:
         h["oto"] = otomasyon(h["ad"], simdi)
+        h["buffer"] = buffer_gunleri(h["ad"])
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 
