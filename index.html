@@ -22,6 +22,14 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 .kay{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;grid-auto-rows:1fr}.kr{border:2px solid var(--k);border-radius:12px;background:#fff;overflow:hidden}
 .kr{--k:#75604d;order:4}.kr.oto{--k:#1f7a47;order:3}.kr.kar{--k:#1d5fc4;order:2}.ns{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13.5px;color:var(--soluk)}.ns span:last-child:not(:only-child){color:var(--ink);font-weight:700}.yo{color:#1f7a47;font-weight:700}.el .yo{color:#b84a00}.dz .ns{display:grid}.dz .ns .hc{justify-self:stretch;font-weight:400}
 .kr.ben{--k:#b84a00;order:1}.kb{display:flex;align-items:center;background:var(--k);color:#fff;padding:8px 4px 8px 12px}.kb>div{flex:1;min-width:0}.kb .ad{font-size:20px;font-weight:700}.kb .pn{font-size:14px;display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}.kb .pn .hc{font-weight:700}.sr.bs{min-height:0;padding-block:6px 4px;font-size:14px;font-weight:700;color:var(--soluk)}.sr.bs span{padding-left:12px}.sr.bs+.sr{border-top:0}.et{line-height:1.2}
+.kr{display:flex;flex-direction:column}.bl{padding:12px;border-top:1px solid var(--cizgi)}.kb+.bl{border-top:0}.bf{margin-top:auto}.et{display:flex;align-items:center;gap:9px;font-size:17px}
+.et i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--z)}.et i::before{content:'';width:18px;height:18px;background:#fff;-webkit-mask:var(--l) center/contain no-repeat;mask:var(--l) center/contain no-repeat}
+.i-instagram{--l:url(logolar/instagram.svg);--z:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af)}.i-tiktok{--l:url(logolar/tiktok.svg);--z:#010101}.i-youtube{--l:url(logolar/youtube.svg);--z:#e60000}.i-buffer{--l:url(logolar/buffer.svg);--z:#2c4bff}
+.ch{margin-left:auto;padding:3px 10px;border-radius:99px;background:#dff1e2;color:#17603a;font-size:13px;font-weight:700}.ch.el{background:#fde3d2;color:#9a3d00}
+.st{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;margin-top:8px;font-size:15px}.st>span{color:var(--soluk)}
+.hc{min-width:20px;overflow-wrap:anywhere}.ml{justify-self:start;padding:2px 12px;border-radius:99px;background:#ffdc5c;color:#1d1d1d;font-weight:700}.ml.yk{background:#ece7de}.ml:empty{background:none}
+.dz .hc{justify-self:stretch;min-height:32px;padding:4px 10px;border:1px dashed #0006;border-radius:8px}.dz .kb .hc{border-color:#fff9;margin:2px 0}.dz .hc:empty::before{content:attr(data-b);opacity:.7;font-weight:400}.hc:focus{outline:3px solid var(--mavi)}
+.kr.ben{--k:#b84a00;order:1}.kb{display:flex;align-items:center;background:var(--k);color:#fff;padding:8px 4px 8px 12px}.kb>div{flex:1;min-width:0}.kb .ad{font-size:20px;font-weight:700}.kb .pn{font-size:14px;display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}.kb .pn .hc{font-weight:700}.sr.bs{min-height:0;padding-block:6px 4px;font-size:14px;font-weight:700;color:var(--soluk)}.sr.bs span{padding-left:12px}.sr.bs+.sr{border-top:0}.et{line-height:1.2}
 .sr{display:grid;grid-template-columns:134px 1fr;align-items:center;gap:6px;min-height:48px;padding:7px 12px;border-top:1px solid var(--cizgi);font-size:16px}.sr:first-of-type{border-top:0}.et{display:flex;align-items:center;gap:8px}.et i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--z)}.et i::before{content:'';width:18px;height:18px;background:#fff;-webkit-mask:var(--l) center/contain no-repeat;mask:var(--l) center/contain no-repeat}
 .i-instagram{--l:url(logolar/instagram.svg);--z:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af)}.i-tiktok{--l:url(logolar/tiktok.svg);--z:#010101}.i-youtube{--l:url(logolar/youtube.svg);--z:#e60000}.i-buffer{--l:url(logolar/buffer.svg);--z:#2c4bff}
 .hc{min-width:20px;overflow-wrap:anywhere}.sr .hc{justify-self:start;padding:4px 12px;border-radius:99px;background:var(--r,#ece7de);color:#1d1d1d;font-weight:700}.hc:empty{background:none;color:var(--soluk)}.kay:not(.dz) .bos .et{opacity:.4}
@@ -100,13 +108,13 @@ fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.jso
   kay.replaceChildren(...s.map((r,i)=>{const dolu=[1,2,3].filter(j=>r[j+4]),sende=dolu.filter(j=>!r[j+4].includes('otomatik')),tur=!dolu.length?'':!sende.length?'oto':sende.length<dolu.length?'kar':'ben',k=$('div','kr '+tur),bas=$('div','kb'),ust=$('div');bas.append(ust);k.append(bas);
    const kutu=(j,c,bosken='boş')=>{const ad=v.sutunlar[j],h=$('div','hc '+c,r[j]);if(!dz)return h;h.dataset.b=bosken;h.contentEditable='plaintext-only';h.setAttribute('role','textbox');h.setAttribute('aria-label',`${r[0]||'Yeni hesap'}, ${ad}`);
     h.oninput=()=>{r[j]=h.textContent.replace(/\s+/g,' ').trim();if(!r[j])h.replaceChildren();durum()};h.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();h.blur()}};return h};
-   ust.append(kutu(0,'ad'),$('div','pn',{oto:'Tam otomatik',kar:'Karışık · Sende: '+sende.map(j=>v.sutunlar[j]).join(', '),ben:'Manuel'}[tur]||''));const bs=$('div','sr bs');bs.append($('span'),$('span','','Mail'));k.append(bs);
-   for(const j of [1,2,3,4]){const ad=v.sutunlar[j],plan=j<4?r[j+4]:'',d=$('div','sr'+(r[j]||plan?'':' bos')),e=$('span','et'),h=kutu(j,'gr','giriş');if(r[j]&&r[j]!='Yok')h.style.setProperty('--r','#ffdc5c');
-    e.append($('i','i-'+ad.toLowerCase()),ad);d.append(e,h);
-    if(j<4){const n=$('div','ns'+(plan&&!plan.includes('otomatik')?' el':''));
-     if(dz)n.append(kutu(j+4,'','nasıl paylaşılıyor'),kutu(j+7,'','tarih: kendiliğinden'));
-     else if(plan){const t=r[j+7]||sonGun(r[0],ad,plan);n.append($('span','yo',plan),$('span','',t?(plan.startsWith('Elle')?'Hazır video: ':'Son gün: ')+t:'Tarih yok'))}
-     else n.append($('span','','Kullanılmıyor'));d.append(n)}
+   ust.append(kutu(0,'ad'),$('div','pn',{oto:'Tam otomatik',kar:'Karışık · Sende: '+sende.map(j=>v.sutunlar[j]).join(', '),ben:'Manuel'}[tur]||''));
+   const satir=(d,ad,deger)=>{const x=$('div','st');x.append($('span','',ad),deger);d.append(x)};
+   for(const j of [1,2,3,4]){const ad=v.sutunlar[j],plan=j<4?r[j+4]:'',d=$('div','bl'+(j==4?' bf':'')),e=$('div','et');if(!dz&&!r[j]&&!plan)continue;  // kullanılmayan platform yalnız düzenlerken görünür
+    const mail=kutu(j,'ml','yok');if(r[j]=='Yok')mail.classList.add('yk');
+    e.append($('i','i-'+ad.toLowerCase()),$('b','',ad));if(plan&&!dz)e.append($('span','ch'+(plan.includes('otomatik')?'':' el'),plan));d.append(e);satir(d,'Mail',mail);
+    if(j<4&&dz){satir(d,'Paylaşım',kutu(j+4,'','boş'));satir(d,'Son gün',kutu(j+7,'','kendiliğinden'))}
+    else if(plan){const t=r[j+7]||sonGun(r[0],ad,plan);satir(d,plan.startsWith('Elle')?'Hazır video':'Planlı',$('b','',t?t+(/Eylül|Ekim/.test(t)?'’e':'’a')+' kadar':'Tarih yok'))}
     k.append(d)}
    if(dz){const x=$('button','','Sil');x.setAttribute('aria-label',`${r[0]||'Yeni hesap'} kutusunu sil`);x.onclick=()=>{if(confirm(`“${r[0]||'Yeni hesap'}” silinsin mi?`)){s.splice(i,1);ciz()}};bas.append(x)}return k}));durum()};
  id('hz').onclick=()=>{const dz=kay.classList.toggle('dz');id('hz').textContent=dz?'Düzenlemeyi bitir':'Düzenle';id('he').hidden=!dz;ciz()};
