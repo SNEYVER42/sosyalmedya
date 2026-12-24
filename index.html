@@ -5,7 +5,7 @@
 header{padding:22px 0 16px}h1{margin:0;font-size:28px}header p{margin:4px 0 0;color:var(--soluk);font-size:15px}
 #g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:16px;align-items:start}@media(min-width:1700px){#g{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .h{background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;padding:16px}
-h2{margin:0;font-size:21px}.pl{margin:0 0 8px;color:var(--soluk);font-size:14px;overflow-wrap:anywhere}
+h2{margin:0;font-size:21px}.us{display:flex;align-items:center;gap:12px;margin-bottom:10px}.us .pl{margin:0}.us>div{min-width:0}.pr{flex:none;position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--soluk);border:2px solid var(--cizgi);color:#fff;font-weight:700;font-size:20px}.pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pl{margin:0 0 8px;color:var(--soluk);font-size:14px;overflow-wrap:anywhere}
 .sm{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none;max-height:none;overflow:visible}.sm li{border:0;border-radius:7px;color:#fff;font-size:14px;font-weight:700}
 .sm a,.sm span{display:block;padding:6px 13px;color:#fff;text-decoration:none}.sm a:hover{text-decoration:underline}
 .instagram{background:linear-gradient(90deg,#6a35c9,#c3245f 60%,#cc4a12)}.youtube{background:#e60000}.tiktok{background:#010101;box-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}
@@ -59,6 +59,7 @@ function otomasyon(k,o,simdi){const eski=!o.son||simdi-new Date(o.son)>36*36e5,i
  k.append(d);
  if(o.hata.length){const h=$('details','od kotu');h.append($('summary','',`⚠ ${o.hata.length} video çıkmadı`));for(const x of o.hata)h.append($('span','',`${SERVIS[x.s]||x.s}, ${tar(x.t)}: ${x.b}`));k.append(h)}}
 const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
+const profil=fetch('profil/liste.json?'+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
 const ozet=fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()});
 ozet.then(v=>{
  const simdi=new Date(),bugun=gun(simdi);
@@ -68,7 +69,9 @@ ozet.then(v=>{
  for(const h of [...v.hesaplar].sort((a,b)=>a.kalan-b.kalan)){
   const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=h.planli.filter(p=>gun(p.t)==bugun);
   const sm=$('ul','sm');for(const [x,u] of Object.entries(h.platform)){const l=$('li',x.toLowerCase()),a=$(u?'a':'span','',x);if(u){a.href=u;a.target='_blank';a.rel='noopener'}l.append(a);sm.append(l)}
-  k.append($('h2','',h.ad),$('p','pl',h.adres),sm,
+  const us=$('div','us'),yz=$('div'),pr=$('span','pr',h.ad[0]);pr.setAttribute('aria-hidden','true');yz.append($('h2','',h.ad),$('p','pl',h.adres));us.append(pr,yz);
+  profil.then(l=>{if(!l[h.ad])return;const i=$('img');i.alt='';i.src=l[h.ad];i.onerror=()=>i.remove();pr.append(i)});  // fotoğraf yoksa baş harf kalır
+  k.append(us,sm,
    $('p','bit'+(h.kalan<10?' az':''),h.kalan<0?'Yeni video bekleniyor':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
   const s=$('dl');const sat=(a,c,...n)=>{const d=$('div'),y=$('dd',c);y.append(...n);d.append($('dt','',a),y);s.append(d)};
   sat('Bugün','',...(bg.length?bg.map(p=>new Date(p.t)<=simdi?$('span','p',saat(p.t)+' paylaşıldı'):$('span','m',saat(p.t)+' paylaşılacak')):['Paylaşım yok']));
