@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '17 * * * *'   # her saat; GitHub bazılarını atladığı için sık
     - cron: '37 20 * * *'  # 23:37'de başlar, 00:00'ı bekler: GitHub zamanlamaları geç başlatabiliyor
+    - cron: '37 23 * * *'  # 02:37'de başlar, 03:00'ı bekler (kullanıcı isteği)
   push: {branches: [main]}
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}
@@ -13,9 +14,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: github-pages}
     steps:
-      - name: Gece yarısını bekle (Türkiye 00:00 = 21:00 UTC)
-        if: github.event.schedule == '37 20 * * *'
-        run: if [ "$(date -u +%H)" = 20 ]; then sleep $(( 3605 - $(date +%s) % 3600 )); fi
+      - name: Türkiye 00:00 ve 03:00'ı bekle (21:00 ve 00:00 UTC)
+        if: github.event.schedule == '37 20 * * *' || github.event.schedule == '37 23 * * *'
+        run: if [ "$(date -u +%H)" = 20 ] || [ "$(date -u +%H)" = 23 ]; then sleep $(( 3605 - $(date +%s) % 3600 )); fi
       - uses: actions/checkout@v4
       - name: Özeti üret
         env: {GH_TOKEN: "${{ github.token }}"}
