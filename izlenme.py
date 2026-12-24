@@ -167,8 +167,15 @@ KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
 BOS_FOTO = "5dfe1d2f176914fd1445b63b0a9ed975"  # Buffer'ın fotoğrafsız hesap silueti
 
 
+def kullanici(ad):
+    """Instagram kullanıcı adı (ozet.py ADRES'ten); Instagram'ı olmayan hesapta None."""
+    return ADRES[ad].get("Instagram", "").strip("/").rsplit("/", 1)[-1] or None
+
+
 def profil_foto(ad, depo, dosya, kanal):
     """Hesabın profil fotoğrafı -> profil/<kanal>.jpg. Buffer'daki adres değişince yenilenir; siluet gelirse hesabın başka platformu denenir, o da yoksa sayfa baş harfi gösterir."""
+    if os.path.exists(f"profil/{kullanici(ad)}.jpg"):  # Buffer'da fotoğrafı olmayan hesaplara elle konan
+        return f"profil/{kullanici(ad)}.jpg"
     try:
         P = json.loads(oku(depo or "cocuk-shorts", "paylasim/" + (dosya if depo else "izlenme_ham.json")))["profil"]
         h = lambda s: ADRES[ad].get(PL[s], "").strip("/").rsplit("/", 1)[-1]
@@ -263,7 +270,7 @@ def main():
             if not depo:
                 v["dik"] = 1
             V.append(v)
-        cikti.append({"ad": ad, "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        cikti.append({"ad": ad, "kul": kullanici(ad), "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
     json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

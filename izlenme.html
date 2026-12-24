@@ -29,6 +29,7 @@ dialog{border:0;border-radius:12px;padding:12px;background:var(--card);color:inh
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(480px,100%),1fr));gap:22px 28px;margin-top:14px}
 .son h3{align-items:center;margin:0;padding:8px 12px;border:0;border-radius:10px;background:var(--k);color:#fff}.son h3 .ha{flex:1;font-weight:700;font-size:18px;color:#fff;white-space:normal}.son h3 .hs{color:#fff}
 .pr{flex:none;position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--k);border:2px solid #fff;color:#fff!important;font-weight:700!important;font-size:18px!important}.pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ku{display:block;font-size:14px;font-weight:400;overflow-wrap:anywhere}.k .ku{color:var(--soluk)}.son h3 .ha .ku{display:block;color:#fff;font-size:14px;font-weight:400;width:fit-content}
 .bs{display:flex;align-items:center;gap:12px}.k{border-left:6px solid var(--k)}.k h2{color:var(--k)}.k .pr{border-color:var(--k);width:44px;height:44px}
 .g .et{min-height:20px;font-size:13px;font-weight:700;color:var(--k)}.rk .on{outline:3px solid var(--k);outline-offset:1px}
 @media(max-width:560px){.uc{grid-template-columns:repeat(2,minmax(0,1fr))}.son h3{flex-wrap:wrap}}
@@ -65,14 +66,15 @@ function video(v,cok,once){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
 const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18'};
 const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true');if(h.profil){const i=$('img');i.alt='';i.src=h.profil;i.onerror=()=>i.remove();f.append(i)}return f};
+const kul=(h,a)=>{if(!h.kul)return null;const e=$(a?'a':'span','ku','@'+h.kul);if(a){e.href='https://www.instagram.com/'+h.kul+'/';e.target='_blank';e.rel='noopener'}return e};
 const izl=l=>topla(l.flatMap(P)).v,son3=h=>[...h.videolar].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,3).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
 function son(h){const L=son3(h),R=rekor(h),D=[...L.filter(v=>v!=R),R];
- const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),$('div','uc',...D.map(v=>{const n=$('div','n');
+ const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),$('div','uc',...D.map(v=>{const n=$('div','n');
   for(const a of h.platform)if(v.p[a])n.append($('span','pf l-'+a.toLowerCase(),$('span','gz',a),say(v.p[a][0])));
   const T=topla(P(v));if(T.f!=null)n.append(ok(T));
   return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',4);return s}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');d.style.setProperty('--k',RENK[h.ad]||'#3b2516');
- d.append($('summary','',$('div','bs',foto(h),$('div','',$('h2','',h.ad),$('small','',`${h.videolar.length} video`))),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
+ d.append($('summary','',$('div','bs',foto(h),$('div','',$('h2','',h.ad),kul(h),$('small','',`${h.videolar.length} video`))),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
  d.addEventListener('toggle',()=>{if(!d.open||ic.firstChild)return;
   const pl=$('div','pl');for(const p of h.platform){if(!h.videolar.some(v=>v.p[p])){pl.append($('div',p.toLowerCase(),$('span','pf l-'+p.toLowerCase(),p),$('span','','henüz okunmuyor')));continue}const x=topla(h.videolar.filter(v=>v.p[p]).map(v=>v.p[p]));pl.append($('div',p.toLowerCase(),$('span','pf l-'+p.toLowerCase(),p),$('b','',say(x.v)),ok(x)))}
   const l=$('div'),B={'En çok izlenen':(a,b)=>topla(P(b)).v-topla(P(a)).v,'En çok artan':(a,b)=>fark(b)-fark(a),'En yeni':(a,b)=>new Date(b.t)-new Date(a.t)},s=$('div','sec');
