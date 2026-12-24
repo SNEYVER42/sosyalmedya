@@ -24,11 +24,30 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r"
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
-          cp index.html ozet.json site/
+          python3 izlenme.py "$RUNNER_TEMP/d"
+          cp index.html izlenme.html ozet.json izlenme.json site/
+      - uses: actions/cache/restore@v4
+        with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
+      - name: Eksik ön izlemeleri üret   # Esnaf Sokağı ve Nur Yolu'nun kendi ön izleme sitesi yok; depoyu şişirmesin diye önbellekte durur
+        id: onizle
+        continue-on-error: true
+        run: |
+          mkdir -p onizleme
+          while IFS=$'\t' read -r f u; do
+            [ -s "onizleme/$f" ] && continue
+            command -v ffmpeg >/dev/null || { pip install -q imageio-ffmpeg </dev/null; sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as i; print(i.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg; }
+            curl -sfL -o /tmp/in.mp4 "$u" || { echo "yok: $f"; continue; }
+            ffmpeg -nostdin -v error -y -i /tmp/in.mp4 -vf scale=480:-2 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 80k -movflags +faststart "/tmp/out.mp4" && mv /tmp/out.mp4 "onizleme/$f" && echo yeni=1 >> "$GITHUB_OUTPUT"
+          done < onizle.txt
+          du -sh onizleme
+      - if: steps.onizle.outputs.yeni == '1'
+        uses: actions/cache/save@v4
+        with: {path: onizleme, key: 'onizleme-${{ github.run_id }}'}
+      - run: cp -r onizleme site/
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
-          git add ozet.json; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase; git push -q
+          git add ozet.json gecmis.json; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase; git push -q
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4

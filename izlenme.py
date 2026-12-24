@@ -1,0 +1,232 @@
+"""Depolardaki günlük izlenme dosyalarını (topla.py) video video birleştirir -> izlenme.json (izlenme.html okur), geçmiş -> gecmis.json.
+Kullanım: izlenme.py <depoların klasörü>. Başka sitede ön izlemesi olmayan videolar onizle.txt'ye yazılır, yayinla.yml üretir."""
+import csv, difflib, html, json, os, re, urllib.request
+from datetime import datetime, timedelta
+from functools import cache
+from urllib.parse import quote
+from ozet import ADRES, AYLAR, TR, git, oku, videolar
+
+PL = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}
+R, SITE, SAKLA = "randomania-videos", "https://sneyver42.github.io", 40
+finaller = cache(videolar)
+# İlk haftalarda elle paylaşılan videolar: metin başı -> dosya
+ELLE = {"Kapının önünde": "v6_canta.mp4", "İstanbul'un ilk kahvehanesi": "v3_kahve.mp4", "Türkçenin en uzun": "v3_kelime.mp4", "Muz ağacı": "v3_muz.mp4",
+        "Dünyanın en ücra adası": "s11_tristan.mp4", "Dünya'nın manyetik alanı": "v10_manyetik.mp4", "İnsan yerin ne kadar": "v13_kola.mp4", "Ördek neden böyle": "s06_ordek.mp4",
+        "Mors ve Titanic": "s19_mors.mp4", "1883'te saatler": "s03_saat1883.mp4", 'Tabelada "son durak"': "v15_durak_b1.mp4", "Çakarta'nın gizemi": "s05_cakarta.mp4",
+        "Herkesin aklından geçeni": "v11_akil_b1.mp4", "Karıncalar yolunu": "v12_karinca.mp4", "On milyon mu": "rnd7_vasiyet.mp4", "7 yılda bir vücut": "vucut.mp4",
+        "Pıtır sabah pencereyi": "b01_yuruyen_orman.mp4", "Bizans Perslere yenildiğinde": "s01-rum-kapakli.mp4"}
+
+
+def sade(x):
+    """Dosya adıyla kalmış başlıkları okunur yapar: v12_sessiz -> Sessiz."""
+    x = re.sub(r"^[a-z]+\d+_", "", x).replace("_", " ") if re.fullmatch(r"[a-z]+\d+_\w+", x) else x
+    return x[:1].upper() + x[1:]
+
+
+def benzer(a, b):
+    return difflib.SequenceMatcher(None, a.lower(), b[:len(a) + 5].lower()).ratio()
+
+
+def bul(g, plan, tek):
+    """Gönderi -> plan dosyası. plan: {dosya: {b: başlık, m: [metinler], g: [paylaşım günleri]}}. tek: hesap tek platformlu."""
+    if g["f"] in plan:
+        return g["f"]
+    if not g["m"]:
+        return None
+    f = next((f for m, f in ELLE.items() if g["m"].startswith(m)), None)
+    if f:
+        return f
+    for f, p in plan.items():
+        if any(x and g["m"][:40] == x[:40] for x in p["m"]) or len(p["b"]) > 5 and g["m"].startswith(p["b"]):
+            return f
+    if tek:
+        t = datetime.fromisoformat(g["t"])
+        gun = [f for f, p in plan.items() if f"paylaşıldı {t.day} {AYLAR[t.month - 1]}" in p["g"]]
+        en = max(gun, key=lambda f: benzer(plan[f]["b"], g["m"]), default=None)
+        if en and (len(gun) == 1 or benzer(plan[en]["b"], g["m"]) >= .5):
+            return en
+    # YouTube başlıkları plandakinden biraz farklı olabiliyor
+    en = max(plan, key=lambda f: benzer(plan[f]["b"], g["m"]), default=None)
+    return en if en and len(plan[en]["b"]) > 15 and benzer(plan[en]["b"], g["m"]) >= .7 else None
+
+
+def grupla(gonderi, plan):
+    """Aynı videonun farklı platformlardaki gönderilerini tek gruba toplar: önce dosya, sonra 35 dakikalık yakınlık, sonra gün."""
+    tek, G, kalan = len({g["s"] for g in gonderi}) == 1, [], []
+    for g in gonderi:
+        f = bul(g, plan, tek)
+        h = f and next((x for x in G if x["f"] == f), None)
+        if h:
+            h["g"].append(g)
+        elif f:
+            G.append({"f": f, "g": [g]})
+        else:
+            kalan.append(g)
+    uzak = lambda x, g: min(abs(datetime.fromisoformat(y["t"]) - datetime.fromisoformat(g["t"])) for y in x["g"])
+    for g in sorted(kalan, key=lambda g: (not g["m"], g["t"])):
+        aday = [] if tek else [x for x in G if uzak(x, g) <= timedelta(minutes=35) and g["s"] not in {y["s"] for y in x["g"] if y["v"]}]
+        if aday:
+            min(aday, key=lambda x: uzak(x, g))["g"].append(g)
+        elif g["m"]:  # metinsiz tekil kayıt = hikâye paylaşımı
+            G.append({"f": None, "g": [g]})
+    for x in G:  # plandaki o güne ait tek boşta video
+        if not x["f"] and not tek:
+            t = datetime.fromisoformat(x["g"][0]["t"])
+            bos = [f for f, p in plan.items() if f"paylaşıldı {t.day} {AYLAR[t.month - 1]}" in p["g"] and f not in {y["f"] for y in G}]
+            x["f"] = bos[0] if len(bos) == 1 else None
+    return G
+
+
+def onceki(gec, id_, t, olcum, gun):
+    """Önceki izlenme; bilinmiyorsa None. Önceki ölçümden sonra paylaşılan video 0'dan başlar."""
+    if gun is None:
+        return None
+    v = gec.get(id_, {}).get(gun)
+    return v if v is not None else 0 if t > olcum[gun] else None
+
+
+def satir(depo, yol):
+    return list(csv.reader(oku(depo, yol).splitlines()))[1:]
+
+
+def planlar():
+    q = [(x["file"].rsplit("/", 1)[-1], [(x.get(k) or "").strip() for k in ("ig", "tt", "yt_title")]) for x in json.loads(oku(R, "queue.json"))]
+    P = {}
+
+    def ekle(ad, f, b, m=(), g=()):
+        if f and f.endswith(".mp4"):
+            P.setdefault(ad, {})[f] = {"b": b or f[:-4], "m": list(m), "g": list(g)}
+    for r in satir(R, "paylasim/plan.csv"):
+        for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
+            if len(r) > 4:
+                ekle(ad, r[1], r[0], [y for f, m in q if f == r[1] for y in m], [r[i].strip()])
+    for r in satir(R, "paylasim/randomania.csv"):
+        if len(r) > 3:
+            ekle("Randomania", r[1], r[2], [y for f, m in q if f == r[1] for y in m], [r[3].strip()])
+    for f, m in q:
+        if f not in P["Randomania"]:
+            ekle("Randomania", f, (m[2] or m[0]).split("\n")[0].replace("#shorts", "").strip(), m)
+    for r in satir("animasyontarih-videos", "paylasim/plan.csv"):
+        if len(r) > 2:
+            ekle("Animasyon Tarih", r[1], r[0])
+    for v in json.loads(oku("SNEYVER42-esnaf-sokagi", "paylasim/kuyruk.json")):
+        ekle("Esnaf Sokağı", v["dosya"].rsplit("/", 1)[-1], re.split(r"[\n\U00010000-\U0010ffff\u2600-\u27bf]", v["aciklama"])[0].strip(), [v["aciklama"]])
+    for p in json.loads(oku("nur-yolu-videos", "paylasim/plan.json")):
+        ekle("Nur Yolu", p["dosya"], p.get("baslik") or p["metin"].split("\n")[0].rstrip("."), [p["metin"]])
+    for r in satir("cocuk-shorts", "paylasim/plan.csv"):
+        if len(r) > 2:
+            ekle("Kıpır Kukla", r[1], r[0])
+    return P
+
+
+def youtube_akis(kanal):
+    """Kanal akışından izlenmeler. shortcut: akış son 15 videoyu verir; eskisi Buffer'da da yoksa son bilinen sayıda kalır, o zaman YouTube API gerekir."""
+    with urllib.request.urlopen(f"https://www.youtube.com/feeds/videos.xml?channel_id={kanal}", timeout=30) as r:
+        G = r.read().decode().split("<entry>")[1:]
+    al = lambda d, g: html.unescape(re.search(d, g)[1])
+    return [{"id": "yt:" + al(r"<yt:videoId>([^<]+)", g), "k": kanal, "s": "youtube", "m": al(r"<title>([^<]+)", g), "f": "", "v": int(al(r'views="(\d+)"', g)),
+             "t": datetime.fromisoformat(al(r"<published>([^<]+)", g)).astimezone(TR).isoformat(timespec="minutes")} for g in G]
+
+
+def youtube_ekle(G, akis, sakla, ad):
+    """Buffer yeni kanallarda YouTube'u geç sayıyor: aynı anda yayınlanan videoda büyük sayı alınır, Buffer'da olmayan video saklanır."""
+    zaman = lambda g: datetime.fromisoformat(g["t"])
+    for y in akis:
+        g = next((g for g in G if g["s"] == "youtube" and abs(zaman(g) - zaman(y)) <= timedelta(minutes=10)), None)
+        if g:
+            g["v"] = max(g["v"], y["v"])
+            sakla.pop(y["id"], None)
+            ad[g["id"]] = [y["m"], y["id"][3:]]
+        else:
+            sakla[y["id"]] = y
+            ad[y["id"]] = [y["m"], y["id"][3:]]
+
+
+YT_KANAL = {"Nur Yolu": "UCWSRgxat2B2pbPDuRNvNqFg", "Kıpır Kukla": "UC8biopJT6TIQX-6K_S_8Zew"}
+# (hesap, depo, izlenme dosyası, dosyada birden çok hesap varsa Buffer kanalı)
+KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
+          ("Merak Köşesi", R, "izlenme_ham_insta.json", "6b1652f05ead0a865d4062ac"),
+          ("Bunu Biliyor musun", R, "izlenme_ham_insta.json", "6b16533b5ead0a865d4064c9"),
+          ("Gizli Dosya", R, "izlenme_ham_insta.json", "6b1653855ead0a865d40671a"),
+          ("Animasyon Tarih", "animasyontarih-videos", "izlenme_ham.json", None),
+          ("Esnaf Sokağı", "SNEYVER42-esnaf-sokagi", "izlenme_ham.json", None),
+          ("Nur Yolu", "nur-yolu-videos", "izlenme_ham.json", None),
+          ("Kıpır Kukla", "cocuk-shorts", "izlenme_ham.json", None)]
+
+
+def main():
+    gec = json.load(open("gecmis.json", encoding="utf-8")) if os.path.exists("gecmis.json") else {}
+    P, cikti, onizle = planlar(), [], []
+    onz = {d: {x.rsplit("/", 1)[-1] for x in git(d, "ls-tree", "--name-only", "HEAD", "previews/").splitlines()} for d in (R, "animasyontarih-videos", "cocuk-shorts")}
+    for ad, depo, dosya, kanal in KAYNAK:
+        try:
+            ham = json.loads(oku(depo, "paylasim/" + dosya))
+        except Exception as e:  # toplama henüz çalışmadıysa hesap atlanır, site yine yayınlanır
+            print("veri yok:", ad, type(e).__name__)
+            continue
+        gun = ham["zaman"][:10]
+        G = [g for g in ham["gonderi"] if g["s"] in PL and (not kanal or g["k"] == kanal)]
+        kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
+        if ad in YT_KANAL:
+            try:
+                youtube_ekle(G, youtube_akis(YT_KANAL[ad]), kayit["yt"], kayit.setdefault("ad", {}))
+            except Exception as e:
+                print("YouTube okunamadı:", e)
+            G += [g for g in kayit["yt"].values() if g["id"] not in {x["id"] for x in G}]
+            for g in G:
+                g["m"], g["y"] = kayit.get("ad", {}).get(g["id"], (g["m"], None))
+                if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
+                    g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
+        for g in G:
+            # 22 Aralık sayımı gönderi kimliği olmadan, "kanal|dakika" anahtarıyla eklendi
+            tohum = kayit["v"].pop(f'{g["k"]}|{g["t"][:16]}', None)
+            kayit["v"].setdefault(g["id"], {}).update({**(tohum or {}), gun: g["v"]})
+        kayit["olcum"][gun] = ham["zaman"]
+        sinir = (datetime.fromisoformat(gun) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")
+        kayit["olcum"] = {d: z for d, z in kayit["olcum"].items() if d >= sinir}
+        kayit["v"] = {k: y for k, x in kayit["v"].items() if (y := {d: v for d, v in x.items() if d >= sinir})}
+        once = max((d for d in kayit["olcum"] if d < gun), default=None)
+        V = []
+        for x in grupla(G, P.get(ad, {})):
+            p = {}
+            for g in x["g"]:
+                o, e = p.get(PL[g["s"]], [0, 0]), onceki(kayit["v"], g["id"], g["t"], kayit["olcum"], once)
+                p[PL[g["s"]]] = [o[0] + g["v"], None if e is None or o[1] is None else o[1] + e]
+            t = min(g["t"] for g in x["g"])
+            if not sum(v[0] for v in p.values()) and t < (datetime.fromisoformat(ham["zaman"]) - timedelta(days=2)).isoformat():
+                continue  # hiç izlenmemiş eski deneme gönderisi
+            f, plan = x["f"], P.get(ad, {}).get(x["f"])
+            v = {"b": sade(plan["b"]) if plan else re.split(r"\s*[#\U0001f000-\U0001faff\u2600-\u27bf]", max((g["m"] for g in x["g"]), key=lambda m: len(m.split("\n")[0])).split("\n")[0])[0][:80], "t": t, "p": p}
+            if f and f in finaller(depo):
+                v["i"] = f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"
+                if depo not in onz:
+                    v["o"] = "onizleme/" + quote(f)
+                    onizle.append(f'{f}\t{v["i"]}')
+                elif f in onz[depo]:
+                    v["o"] = f"{SITE}/{depo}/previews/{quote(f)}"
+            yt = next((g["y"] for g in x["g"] if g.get("y")), None)
+            if yt:
+                v["y"] = yt
+            V.append(v)
+        cikti.append({"ad": ad, "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
+    json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    open("onizle.txt", "w", encoding="utf-8").write("".join(x + "\n" for x in dict.fromkeys(onizle)))
+
+
+# Kendi kendini sınama
+_g = lambda s, t, m="", f="": {"id": s + t, "k": "", "s": s, "m": m, "f": f, "v": 1, "t": f"2026-01-01T{t}+03:00"}
+_p = {"a.mp4": {"b": "Büyük Yeşil Duvar", "m": [], "g": []}}
+_r = grupla([_g("instagram", "20:00", "x", "a.mp4"), _g("tiktok", "20:05", "bambaşka"), _g("youtube", "20:07"), _g("tiktok", "23:00", "tek")], _p)
+assert [len(x["g"]) for x in _r] == [3, 1] and _r[0]["f"] == "a.mp4"
+_o = {"2026-01-01": "2026-01-01T09:00+03:00"}
+assert onceki({"i": {"2026-01-01": 5}}, "i", "2025-12-30T10:00+03:00", _o, "2026-01-01") == 5
+assert onceki({}, "i", "2026-01-01T20:00+03:00", _o, "2026-01-01") == 0 and onceki({}, "i", "2025-12-30T20:00+03:00", _o, "2026-01-01") is None
+_y, _s = [_g("youtube", "20:00")], {}
+youtube_ekle(_y, [{**_g("youtube", "20:03"), "v": 8}, {**_g("youtube", "22:00"), "v": 5}], _s, {})
+assert _y[0]["v"] == 8 and len(_s) == 1
+assert sade("v12_sessiz") == "Sessiz" and sade("Kalem") == "Kalem"
+
+if __name__ == "__main__":
+    main()

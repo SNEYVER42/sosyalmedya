@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video izlenmeleri</title>
+<style>
+:root{color-scheme:light;--bg:#f4ead8;--ink:#3b2516;--card:#fffaf0;--cizgi:#e6d8bf;--soluk:#75604d;--yesil:#16703e;--mavi:#1d5fc4;--kirmizi:#b3261e}
+*{box-sizing:border-box;min-width:0}body{margin:0 auto;max-width:860px;padding:0 14px 40px;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+header{padding:20px 0 14px}h1{margin:0;font-size:28px}header p{margin:4px 0 0;color:var(--soluk);font-size:15px}a{color:var(--mavi)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:12px;font-size:17px}.top b{font-size:34px;line-height:1.1}
+b,.ok{font-variant-numeric:tabular-nums}.ok{font-weight:700;white-space:nowrap}.up{color:var(--yesil)}.down{color:var(--kirmizi)}.sabit{color:var(--soluk);font-weight:400}
+.k{background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;margin:0 0 10px}
+.k>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 18px;gap:0 12px;align-items:center;padding:14px 16px;min-height:64px}
+summary::-webkit-details-marker{display:none}.k>summary::after{content:'';width:10px;height:10px;border:solid var(--soluk);border-width:0 3px 3px 0;transform:rotate(45deg);margin:-6px 0 0 2px}.k[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.k h2{margin:0;font-size:20px}.k small{display:block;color:var(--soluk);font-size:14px}.sag{text-align:right}.sag b{display:block;font-size:20px}.sag .ok{font-size:15px}
+.ic{padding:0 16px 14px}.pl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 12px}.pl div{padding:8px 12px;border-radius:8px;color:#fff}.pl span,.pl b{display:block}.pl b{font-size:20px}.pl .ok{font-size:15px;color:#fff}
+.instagram{background:#a12a78}.youtube{background:#c40000}.tiktok{background:#010101}
+.sec{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px}button{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:none;color:inherit;font:600 16px system-ui,sans-serif;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
+.v{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--cizgi)}
+.on{position:relative;width:72px;height:128px;min-height:0;padding:0;border:0;border-radius:8px;overflow:hidden;background:#2a1a10;display:block}.on.yatay{height:42px}.on video,.on img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.on::after{content:'';position:absolute;left:50%;top:50%;translate:-50% -50%;width:34px;height:34px;border-radius:50%;background:#000a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M13 9l12 8-12 8z' fill='%23fff'/%3E%3C/svg%3E")}.on.bos::after{display:none}
+.v h3{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}.v p{margin:2px 0 6px;color:var(--soluk);font-size:14px}
+.s{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 10px;font-size:16px}.s>b{text-align:right}.s .t{font-weight:700}
+.ind{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:16px;margin-right:18px}[hidden]{display:none}
+dialog{border:0;border-radius:12px;padding:12px;background:var(--card);color:inherit;width:min(420px,94vw);max-height:96dvh}dialog::backdrop{background:#000b}dialog video{width:100%;max-height:70dvh;border-radius:8px;background:#000;display:block}dialog h3{margin:0 0 8px;font-size:17px}dialog div{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+footer{margin-top:18px;font-size:14px;color:var(--soluk)}
+@media(max-width:420px){body{padding-inline:10px}.k>summary,.ic{padding-inline:12px}.s{font-size:14px;gap:0 6px}.v{grid-template-columns:64px minmax(0,1fr);gap:10px}.on{width:64px;height:114px}.sec button{padding:0 9px;font-size:15px}}
+</style></head><body>
+<header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div></header>
+<main id="g"></main>
+<footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, bir önceki güne ait ölçüme göredir. İzlenmeler günde bir kez, sabah ölçülür.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
+<dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
+<script>
+const $=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(y=>y!=null));return e},id=x=>document.getElementById(x);
+const say=n=>n.toLocaleString('tr-TR'),tz={timeZone:'Europe/Istanbul'},tar=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{...tz,day:'numeric',month:'long',...o}),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...tz,hour:'2-digit',minute:'2-digit'});
+// [şimdi, önceki] listesi -> {v: toplam, f: fark | null, o: önceki toplam}; öncekisi bilinmeyenler farka girmez
+const topla=l=>{let v=0,f=null,o=0;for(const [a,b] of l){v+=a;if(b!=null){f=(f??0)+a-b;o+=b}}return{v,f,o}};
+function ok({f,o}){if(f==null)return $('span','ok sabit','ilk ölçüm');if(!f)return $('span','ok sabit','değişmedi');
+ const y=o?Math.abs(f)/o*100:null;return $('span','ok '+(f>0?'up':'down'),`${f>0?'▲ +':'▼ −'}${say(Math.abs(f))}`+(y==null?' (yeni)':` (%${y.toLocaleString('tr-TR',{maximumFractionDigits:y<10?1:0})})`))}
+const P=v=>Object.values(v.p),fark=v=>topla(P(v)).f??-1e9;
+const goz=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.src=e.target.dataset.src;goz.unobserve(e.target)}},{rootMargin:'300px'});
+function ac(v){id('dt').textContent=v.b;id('dv').src=v.o;id('di').hidden=!v.i;if(v.i)id('di').href=v.i;id('d').showModal();id('dv').play().catch(()=>{})}
+id('dk').onclick=()=>id('d').close();id('d').onclick=e=>{if(e.target==id('d'))id('d').close()};id('d').onclose=()=>{id('dv').pause();id('dv').removeAttribute('src');id('dv').load()};
+function onizleme(v){
+ if(v.o){const b=$('button','on'),m=$('video');m.muted=true;m.playsInline=true;m.preload='metadata';m.dataset.src=v.o+'#t=0.5';m.onerror=()=>b.classList.add('bos');goz.observe(m);b.append(m);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
+ if(v.y){const a=$('a','on'+(v.i?'':' yatay')),i=$('img');i.alt='';i.loading='lazy';i.src=`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/mqdefault.jpg`;a.append(i);a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.y);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',"YouTube'da izle: "+v.b);return a}
+ return $('span','on bos')}
+function video(v,cok){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c,a),$('b','',say(x.v)),ok(x));
+ for(const a of cok)if(v.p[a])sat(a,topla([v.p[a]]));if(P(v).length>1)sat('Toplam',topla(P(v)),'t');
+ const l=$('p');if(v.o){const b=$('a','ind','▶ İzle');b.href=v.o;b.onclick=e=>{e.preventDefault();ac(v)};l.append(b)}
+ if(v.i){const a=$('a','ind','⬇ İndir');a.href=v.i;l.append(a)}
+ return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`),s,l))}
+function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');
+ d.append($('summary','',$('div','',$('h2','',h.ad),$('small','',`${h.videolar.length} video`)),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
+ d.addEventListener('toggle',()=>{if(!d.open||ic.firstChild)return;
+  const pl=$('div','pl');for(const p of h.platform){const x=topla(h.videolar.filter(v=>v.p[p]).map(v=>v.p[p]));pl.append($('div',p.toLowerCase(),$('span','',p),$('b','',say(x.v)),ok(x)))}
+  const l=$('div'),B={'En çok izlenen':(a,b)=>topla(P(b)).v-topla(P(a)).v,'En çok artan':(a,b)=>fark(b)-fark(a),'En yeni':(a,b)=>new Date(b.t)-new Date(a.t)},s=$('div','sec');
+  const sirala=b=>{for(const x of s.children)x.setAttribute('aria-pressed',x==b);l.replaceChildren(...[...h.videolar].sort(B[b.textContent]).map(v=>video(v,h.platform)))};
+  for(const a in B){const b=$('button','',a);b.onclick=()=>sirala(b);s.append(b)}
+  ic.append(pl,$('p','',h.once?`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}, karşılaştırılan ölçüm ${tar(h.once)} ${saat(h.once)}.`:`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}. Artışlar bir sonraki günün ölçümünde görünür.`),s,l);sirala(s.firstChild)});
+ return d}
+fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(({kanallar:K})=>{
+ if(!K.length)throw 'henüz ölçüm yok';
+ const v=h=>topla(h.videolar.flatMap(P)).v;K.sort((a,b)=>v(b)-v(a));
+ const T=topla(K.flatMap(h=>h.videolar.flatMap(P)));id('top').append($('b','',say(T.v)),'toplam izlenme',ok(T));
+ id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${tar(K.map(h=>h.zaman).sort().at(-1),{weekday:'long'})}.`;
+ id('g').append(...K.map(kanal))
+}).catch(e=>{id('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});
+</script></body></html>
