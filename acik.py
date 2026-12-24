@@ -37,19 +37,21 @@ def ytdlp(*a):
 
 
 def kapaklar(D):
-    """Eksik TikTok kapaklarını indirir (TikTok'un oEmbed adresi); kapağı olmayan video sayfada boş kutu görünür."""
+    """Eksik TikTok kapaklarını indirir; adresler birkaç günde öldüğü için liste yeniden okunur; kapağı olmayan video sayfada boş kutu görünür."""
     yok = [(ad, g["id"][3:]) for ad, d in D.items() for g in d["gonderi"] if g["s"] == "tiktok" and not os.path.exists(f"kapak/{g['id'][3:]}.jpg")]
     if not yok:
         return
-    pip("pillow", "pillow-heif")
+    pip("yt-dlp[default,curl-cffi]", "pillow", "pillow-heif")
     from PIL import Image
     import pillow_heif
     pillow_heif.register_heif_opener()
     al = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
     os.makedirs("kapak", exist_ok=True)
-    for ad, x in yok:
+    adres = {x["id"]: next((t["url"] for t in x.get("thumbnails") or [] if t["id"] == "cover"), None) for ad in {a for a, _ in yok}
+             for x in json.loads(ytdlp("--flat-playlist", "-J", f"https://www.tiktok.com/@{HESAP[ad]['tiktok']}"))["entries"]}
+    for _, x in yok:
         try:
-            r = Image.open(io.BytesIO(al(json.loads(al(f"https://www.tiktok.com/oembed?url=https://www.tiktok.com/@{HESAP[ad]['tiktok']}/video/{x}"))["thumbnail_url"]))).convert("RGB")
+            r = Image.open(io.BytesIO(al(adres[x]))).convert("RGB")
             r.thumbnail((216, 384)); r.save(f"kapak/{x}.jpg", quality=80)
         except Exception as e:
             print(f"::warning::kapak yok {x}: {type(e).__name__} {e}"[:300])
