@@ -51,8 +51,8 @@ def bul(g, plan, tek):
     return en if en and len(plan[en]["b"]) > 15 and benzer(plan[en]["b"], g["m"]) >= .7 else None
 
 
-def grupla(gonderi, plan):
-    """Aynı videonun farklı platformlardaki gönderilerini tek gruba toplar: önce dosya, sonra 35 dakikalık yakınlık, sonra gün."""
+def grupla(gonderi, plan, pencere=35):
+    """Aynı videonun farklı platformlardaki gönderilerini tek gruba toplar: önce dosya, sonra `pencere` dakikalık yakınlık, sonra gün."""
     tek, G, kalan = len({g["s"] for g in gonderi}) == 1, [], []
     for g in gonderi:
         f = bul(g, plan, tek)
@@ -65,7 +65,7 @@ def grupla(gonderi, plan):
             kalan.append(g)
     uzak = lambda x, g: min(abs(datetime.fromisoformat(y["t"]) - datetime.fromisoformat(g["t"])) for y in x["g"])
     for g in sorted(kalan, key=lambda g: (not g["m"], g["t"])):
-        aday = [] if tek else [x for x in G if uzak(x, g) <= timedelta(minutes=35) and g["s"] not in {y["s"] for y in x["g"] if y["v"]}]
+        aday = [] if tek else [x for x in G if uzak(x, g) <= timedelta(minutes=pencere) and g["s"] not in {y["s"] for y in x["g"] if y["v"]}]
         if aday:
             min(aday, key=lambda x: uzak(x, g))["g"].append(g)
         elif g["m"]:  # metinsiz tekil kayıt = hikâye paylaşımı
@@ -211,7 +211,7 @@ def main():
         kayit["v"] = {k: y for k, x in kayit["v"].items() if (y := {d: v for d, v in x.items() if d >= sinir})}
         once = max((d for d in kayit["olcum"] if d < gun), default=None)
         V = []
-        for x in grupla(G, P.get(ad, {})):
+        for x in grupla(G, P.get(ad, {}), 35 if depo else 120):
             p = {}
             for g in x["g"]:
                 o, e = p.get(PL[g["s"]], [0, 0]), onceki(kayit["v"], g["id"], g["t"], kayit["olcum"], once)
@@ -250,6 +250,7 @@ def main():
 _g = lambda s, t, m="", f="": {"id": s + t, "k": "", "s": s, "m": m, "f": f, "v": 1, "t": f"2026-01-01T{t}+03:00"}
 _p = {"a.mp4": {"b": "Büyük Yeşil Duvar", "m": [], "g": []}}
 _r = grupla([_g("instagram", "20:00", "x", "a.mp4"), _g("tiktok", "20:05", "bambaşka"), _g("youtube", "20:07"), _g("tiktok", "23:00", "tek")], _p)
+assert len(grupla([_g("instagram", "20:00", "x", "a.mp4"), _g("tiktok", "21:02")], _p, 120)) == 1
 assert [len(x["g"]) for x in _r] == [3, 1] and _r[0]["f"] == "a.mp4"
 _o = {"2026-01-01": "2026-01-01T09:00+03:00"}
 assert onceki({"i": {"2026-01-01": 5}}, "i", "2025-12-30T10:00+03:00", _o, "2026-01-01") == 5

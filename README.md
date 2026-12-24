@@ -10,7 +10,7 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 
 - Her video deposundaki `izlenme-topla.yml` günde bir `topla.py`'yi çalıştırır, Buffer izlenmelerini `paylasim/izlenme_ham*.json`'a yazar.
 - `yayinla.yml` saatte bir `izlenme.py` ile bunları video video birleştirir (`izlenme.json`), geçmişi `gecmis.json`'da 40 gün tutar. Artış = son ölçüm ile önceki günün ölçümü.
-- Buffer'da olmayan hesaplar (Ya Tutarsa, Evin Sesi): TikTok ve YouTube'u `acik.py` herkese açık sayfadan günde bir okur (`izlenme_acik.json`, kapaklar `kapak/`). Instagram girişsiz okunamıyor; hesap Kıpır Kukla'nın Buffer'ına bağlanınca kendiliğinden eklenir.
+- Buffer'da olmayan hesaplar (Ya Tutarsa, Evin Sesi): TikTok ve YouTube'u `acik.py` herkese açık sayfadan günde bir okur (`izlenme_acik.json`, kapaklar `kapak/`). Instagram'ları Kıpır Kukla'nın Buffer'ından yalnız okunur; o hesaplara paylaşım planlanmaz.
 - Yeni hesap: `izlenme.py` içinde `KAYNAK` ve `planlar()`, hesabın deposuna `izlenme-topla.yml`.
 
 ## Hesap tablosu (hesaplar.json)
