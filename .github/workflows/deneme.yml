@@ -1,0 +1,19 @@
+name: deneme
+on: {push: {branches: [deneme], paths: ['.github/workflows/deneme.yml']}}
+permissions: {contents: write}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q "yt-dlp[default,curl-cffi]"
+          mkdir -p dn; cd dn
+          for h in evin.sesi yatutarsa.ai; do yt-dlp --flat-playlist -J "https://www.tiktok.com/@$h" > "tt_$h.json" 2> "tt_$h.err" || true; done
+          yt-dlp --flat-playlist -J "https://www.youtube.com/@YaTutarsaA%C4%B0" > yt.json 2> yt.err || true
+          for h in ya.tutarsa.ai evin.sesi; do
+            curl -s -o "ig_$h.json" -w '%{http_code}\n' -H 'x-ig-app-id: 936619743392459' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36' "https://www.instagram.com/api/v1/users/web_profile_info/?username=$h" > "ig_$h.kod" || true
+          done
+          cd ..; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add dn; git commit -qm sonuc; git push -q
