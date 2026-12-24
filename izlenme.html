@@ -37,9 +37,9 @@ dialog{border:0;border-radius:12px;padding:12px;background:var(--card);color:inh
 footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 @media(max-width:420px){body{padding-inline:10px}.k>summary,.ic{padding-inline:12px}.s{font-size:14px;gap:0 6px}.v{grid-template-columns:64px minmax(0,1fr);gap:10px}.on{width:64px;height:114px}.sec button{padding:0 9px;font-size:15px}}
 .hz{border-top:1px solid var(--cizgi);padding:8px 0}.hz>summary{cursor:pointer;font-weight:700;min-height:36px}.hz table{border-collapse:collapse;width:100%;max-width:720px;font-size:15px}.hz th,.hz td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--cizgi)}.hz th:first-child,.hz td:first-child{text-align:left}.hz h3{margin:14px 0 4px;font-size:16px}.hz ol{margin:0;padding-left:22px}#hf{margin-bottom:16px;--k:var(--mavi)}
+.du{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 12px 0;font-size:15px}.du .tam{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du .kotu{color:var(--kirmizi);font-weight:700}
 </style></head><body>
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div></header>
-<section id="bugun" aria-label="Bugün ne oldu" hidden></section>
 <details class="k" id="hf" hidden><summary><div><h2>Haftalık özet</h2><small id="ha"></small></div><span></span></summary><div class="ic" id="hi"></div></details>
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler günde iki kez ölçülür: sabah ve akşam.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
@@ -73,8 +73,15 @@ const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true
 const kul=(h,a)=>{if(!h.kul)return null;const e=$(a?'a':'span','ku','@'+h.kul);if(a){e.href='https://www.instagram.com/'+h.kul+'/';e.target='_blank';e.rel='noopener'}return e};
 const tkl=h=>Object.values(h.takip||{}),tk=h=>tkl(h).length?topla(tkl(h)):null,tkok=x=>$('span','ok '+(x.f>0?'up':'down'),`${x.f>0?'▲ +':'▼ −'}${say(Math.abs(x.f))}`);
 const izl=l=>topla(l.flatMap(P)).v,son3=h=>[...h.videolar].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,3).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
-function son(h){const L=son3(h),R=rekor(h),D=[...L.filter(v=>v!=R),R];
- const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),$('div','uc',...D.map(v=>{const n=$('div','n');
+// hesabın durum satırı: takipçi, en çok artan video, kalan stok, çıkmayan videolar
+function durum(h,d){const s=$('div','du'),T=tk(h),A=h.videolar.map(v=>[v,topla(P(v)).f??0]).sort((a,b)=>b[1]-a[1])[0];
+ if(T)s.append($('span','','👥 ',$('b','',say(T.v)),' takipçi',...(T.f?[' ',tkok(T)]:[])));
+ if(d)s.append($('span',d.gun<10?'kotu':'',d.gun>0?`${d.gun<10?'⚠':'🎬'} ${d.gun} günlük video kaldı`:d.gun==0?'⚠ Son video bugün':'⚠ Planlı video yok'));
+ if(A&&A[1]>0)s.append($('span','tam',$('span','ok up',`▲ +${say(A[1])}`),` en çok artan: ${A[0].b}`));
+ if(d)for(const x of d.hata)s.append($('span','tam kotu',`⚠ ${tar(x.t)} çıkmadı (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
+ return s}
+function son(h,D){const L=son3(h),R=rekor(h),V=[...L.filter(v=>v!=R),R];
+ const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');
   for(const a of h.platform)if(v.p[a])n.append($('span','pf l-'+a.toLowerCase(),$('span','gz',a),say(v.p[a][0])));
   const T=topla(P(v));if(T.f!=null)n.append(ok(T));
   return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',4);return s}
@@ -87,13 +94,13 @@ function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('
   for(const a in B){const b=$('button','',a);b.onclick=()=>sirala(b);s.append(b)}
   ic.append(pl,$('p','',h.once?`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}, karşılaştırılan ölçüm ${tar(h.once)} ${saat(h.once)}.`:`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}. Artışlar bir sonraki ölçümde görünür.`),s,l);sirala(s.firstChild)});
  return d}
-fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(({kanallar:K})=>{
+Promise.all([fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}),hesapDurumu().catch(()=>({}))]).then(([{kanallar:K},D])=>{
  if(!K.length)throw 'henüz ölçüm yok';
  const v=h=>topla(h.videolar.flatMap(P)).v;K.sort((a,b)=>v(b)-v(a));
  const T=topla(K.flatMap(h=>h.videolar.flatMap(P)));id('top').append($('b','',say(T.v)),'toplam izlenme',ok(T));
  id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${tar(K.map(h=>h.zaman).sort().at(-1),{weekday:'long'})}.`;
  id('g').append(...K.map(kanal));
- id('sg').append(...K.filter(h=>h.videolar.length).sort((a,b)=>izl(son3(b))-izl(son3(a))).map(son));id('s').hidden=false
+ id('sg').append(...K.filter(h=>h.videolar.length).sort((a,b)=>izl(son3(b))-izl(son3(a))).map(h=>son(h,D)));id('s').hidden=false
 }).catch(e=>{id('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});
 const sn=n=>(n>0?'▲ +':n<0?'▼ −':'')+say(Math.abs(n)),yon=n=>'ok '+(n>0?'up':n<0?'down':'sabit');
 fetch('haftalik.json?'+Date.now()).then(r=>r.ok?r.json():[]).then(L=>{id('hf').hidden=false;
