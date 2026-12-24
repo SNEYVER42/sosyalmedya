@@ -23,7 +23,7 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 .kr{--k:#75604d;order:4}.kr.oto{--k:#1f7a47;order:3}.kr.kar{--k:#1d5fc4;order:2}
 .kr.ben{--k:#b84a00;order:1}.kb{display:flex;align-items:center;background:var(--k);color:#fff;padding:8px 4px 8px 12px}.kb>div{flex:1;min-width:0}.kb .ad{font-size:20px;font-weight:700}.kb .pn{font-size:14px;display:flex;flex-wrap:wrap;gap:0 5px;align-items:center}.kb .pn .hc{font-weight:700}.et{line-height:1.2}
 .kr{display:flex;flex-direction:column}.bl{padding:12px;border-top:1px solid var(--cizgi)}.kb+.bl{border-top:0}.kay:not(.dz) .bl{padding:9px 12px}.sl .et{opacity:.35}.mb{padding:8px 14px 0;text-align:right;font-size:13px;font-weight:700;color:var(--soluk)}.mb+.bl{border-top:0;padding-top:4px!important}.et .ml{margin-left:auto}
-.al{display:flex;justify-content:space-between;gap:8px;margin:3px 0 0 39px;font-size:13px;color:var(--soluk)}.al span,.al b{color:#15803d;font-weight:700}.al.el span,.al.el b{color:#ff7300}.al.sn span,.al.sn b{color:#d0021b}.sl .al span{color:var(--soluk);font-weight:400}.bf{margin-top:auto}.et{display:flex;align-items:center;gap:9px;font-size:17px}
+.al{display:flex;justify-content:space-between;gap:8px;margin:3px 0 0 39px;font-size:13px;color:var(--soluk)}.al span,.al b{color:#15803d;font-weight:700}.al.el span,.al.el b{color:#ff7300}.al.sn span,.al.sn b{color:#1d5fc4}.al span,.al b{white-space:nowrap}.al b.az3{padding:0 5px;margin:0 -5px;border-radius:99px;background:#e00019;color:#fff;animation:yan 1.4s ease-in-out infinite}@keyframes yan{50%{box-shadow:0 0 0 4px #e0001955}}@media(prefers-reduced-motion:reduce){.al b.az3{animation:none}}.sl .al span{color:var(--soluk);font-weight:400}.bf{margin-top:auto}.et{display:flex;align-items:center;gap:9px;font-size:17px}
 .et i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--z)}.et i::before{content:'';width:18px;height:18px;background:#fff;-webkit-mask:var(--l) center/contain no-repeat;mask:var(--l) center/contain no-repeat}
 .i-instagram{--l:url(logolar/instagram.svg);--z:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af)}.i-tiktok{--l:url(logolar/tiktok.svg);--z:#010101}.i-youtube{--l:url(logolar/youtube.svg);--z:#e60000}.i-buffer{--l:url(logolar/buffer.svg);--z:#2c4bff}
 .st{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;margin-top:8px;font-size:15px}.st>span{color:var(--soluk)}
@@ -37,7 +37,7 @@ footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 @media(max-width:640px){.kay{grid-auto-rows:auto}}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
-<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span></p><div class="kay"></div>
+<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span><span style="--r:#e00019">3 günden az kaldı</span></p><div class="kay"></div>
 <div class="dg"><button id="hz">Düzenle</button><button id="he" hidden>+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
 <main id="g"></main>
 <footer>GitHub bu sayfayı her saat ve gece 00:00'da kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
@@ -88,6 +88,10 @@ ozet.then(v=>{
 }).catch(e=>{document.getElementById('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});
 // Tarih = Buffer'da her günü dolu giden planın son günü; sıradaki stok ve aradan sonraki tek tük videolar sayılmaz
 function kesintisiz(gunler,bugun){const ert=g=>new Date(Date.parse(g)+864e5).toISOString().slice(0,10),d=new Set(gunler);let g=d.has(bugun)?bugun:ert(bugun),son='';while(d.has(g)){son=g;g=ert(g)}return son}
+// "12 Ocak" -> bugünden kaç gün sonra; yıl yazmadığı için en yakın yıl alınır, okunamazsa null
+function kalanGun(t,bugun){const m=/^(\d+) (\S+)/.exec(t),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'].indexOf(m?m[2].toLocaleLowerCase('tr'):'');if(ay<0)return null;
+ const b=Date.parse(bugun),y=+bugun.slice(0,4);return [y-1,y,y+1].map(x=>Math.round((Date.UTC(x,ay,+m[1])-b)/864e5)).sort((p,q)=>Math.abs(p)-Math.abs(q))[0]}
+console.assert(kalanGun('2 Ocak','2026-12-31')==2&&kalanGun('30 Aralık','2027-01-01')==-2&&kalanGun('yakında','2027-01-01')===null)
 console.assert(kesintisiz(['2026-12-31','2027-01-01','2027-01-14'],'2026-12-30')=='2027-01-01'&&kesintisiz(['2027-01-14'],'2026-12-30')=='')
 // Hesap tablosu: hesaplar.json'dan okunur, düzenleme önce bu tarayıcıda taslak kalır, GitHub'a yapıştırılınca herkese geçer
 fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(async v=>{
@@ -111,7 +115,7 @@ fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.jso
     e.append($('i','i-'+ad.toLowerCase()),$('b','',ad));d.append(e);
     if(dz){satir(d,'Mail',mail);if(j<4){satir(d,'Paylaşım',kutu(j+4,'','boş'));satir(d,'Son gün',kutu(j+7,'','kendiliğinden'))}}
     else{e.append(mail);if(j<4){const t=r[j+7]||sonGun(r[0],ad,plan),a=$('div','al'+(!plan||plan.includes('otomatik')?'':plan.startsWith('Elle')?' el':' sn'));a.append($('span','',plan||'Kullanılmıyor'));
-     if(plan)a.append($('b','',!t?'Tarih yok':plan.startsWith('Elle')?'Hazır: '+t:t+(/Eylül|Ekim/.test(t)?'’e':'’a')+' kadar'));d.append(a)}}
+     const kg=t?kalanGun(t,bg):-1;if(plan)a.append($('b',kg!=null&&kg<3?'az3':'',!t?'Tarih yok':plan.startsWith('Elle')?'Hazır: '+t:t+(/Eylül|Ekim/.test(t)?'’e':'’a')+' kadar'));d.append(a)}}
     k.append(d)}
    if(dz){const x=$('button','','Sil');x.setAttribute('aria-label',`${r[0]||'Yeni hesap'} kutusunu sil`);x.onclick=()=>{if(confirm(`“${r[0]||'Yeni hesap'}” silinsin mi?`)){s.splice(i,1);ciz()}};bas.append(x)}return k}));durum()};
  id('hz').onclick=()=>{const dz=kay.classList.toggle('dz');id('hz').textContent=dz?'Düzenlemeyi bitir':'Düzenle';id('he').hidden=!dz;ciz()};
