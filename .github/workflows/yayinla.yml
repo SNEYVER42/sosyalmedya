@@ -24,7 +24,7 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r"
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
-          python3 acik.py || true   # Buffer'da olmayan hesaplar; olmazsa son ölçüm kalır
+          python3 acik.py 2>acik.err || echo "::warning::acik.py bozuldu: $(tail -1 acik.err)"; ls kapak 2>/dev/null | wc -l | sed "s/^/::notice::kapak sayısı /"   # Buffer'da olmayan hesaplar; olmazsa son ölçüm kalır
           # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
           python3 izlenme.py "$RUNNER_TEMP/d" || { git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
           cp index.html izlenme.html ozet.json izlenme.json hesaplar.json site/
