@@ -1,6 +1,6 @@
 """Buffer'da olmayan hesapların herkese açık TikTok ve YouTube izlenmeleri -> izlenme_acik.json, TikTok kapakları -> kapak/.
 yayinla.yml her saat çalıştırır; sabah 08:00'den sonra günde bir kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
-import difflib, io, json, os, re, subprocess, sys, urllib.request
+import difflib, io, json, os, re, site, subprocess, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
 HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"}}
@@ -57,6 +57,7 @@ def kapaklar(D):
 
 def pip(*a):
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", *a], check=True)
+    site.addsitedir(site.getusersitepackages())  # klasör yeni açıldıysa bu çalışma onu görmez
 
 
 def tiktok(ad):
