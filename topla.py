@@ -1,4 +1,4 @@
-"""Buffer'daki plan (planlı, hatalı, bugün giden) ve günde bir gönderilmiş paylaşımların izlenmeleri -> OUT (json). Yalnız okur.
+"""Buffer'daki plan (planlı, hatalı, bugün giden) ve günde iki kez (sabah, akşam) gönderilmiş paylaşımların izlenmeleri -> OUT (json). Yalnız okur.
 Diğer depoların izlenme-topla.yml iş akışı bu dosyayı indirip kendi anahtarıyla çalıştırır. Env: BUFFER_TOKEN, OUT."""
 import json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -19,8 +19,9 @@ eski = {}
 if os.path.exists(os.environ["OUT"]):
     with open(os.environ["OUT"], encoding="utf-8") as f:
         eski = json.load(f)
-# izlenme günde bir ölçülür ki aralık 24 saat kalsın; plan her çalışmada yenilenir
-olc = not eski or eski["zaman"][:10] != simdi.strftime("%Y-%m-%d") and simdi.hour >= 8
+# izlenme günde iki kez ölçülür: 08:00'den sonra sabah, 18:00'den sonra akşam (acik.py yuva() ile aynı kural); plan her çalışmada yenilenir
+yuva = lambda t: (t.date(), t.hour >= 18)
+olc = not eski or simdi.hour >= 8 and yuva(datetime.fromisoformat(eski["zaman"])) != yuva(simdi)
 plan, profil = [], {}
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     kanallar = gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name avatar}}', {"o": o["id"]})["channels"]

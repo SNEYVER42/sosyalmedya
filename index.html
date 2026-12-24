@@ -36,11 +36,13 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 @media(max-width:640px){.kay{grid-auto-rows:auto}}
 </style></head><body>
-<header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
+<header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri, takipçiler ve haftalık özet</a></p></header>
+<section id="bugun" aria-label="Bugün ne oldu" hidden></section>
 <details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span><span class="em">✅ Yeterli: 4 gün ve üstü</span><span class="em">⚠️ Riskli: 3 gün</span><span class="em">🚨 Az: 2 gün ve altı</span></p><div class="kay"></div>
 <div class="dg"><button id="hz">Düzenle</button><button id="he" hidden>+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
 <main id="g"></main>
 <footer>GitHub bu sayfayı her saat ve gece 00:00'da kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
+<script src="bugun.js"></script>
 <script>
 const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const TZ={timeZone:'Europe/Istanbul'},gun=d=>new Date(d).toLocaleDateString('sv-SE',TZ),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...TZ,hour:'2-digit',minute:'2-digit'});
@@ -68,7 +70,7 @@ ozet.then(v=>{
   const k=$('article','h'),gel=h.planli.filter(p=>new Date(p.t)>simdi),bg=h.planli.filter(p=>gun(p.t)==bugun);
   const sm=$('ul','sm');for(const [x,u] of Object.entries(h.platform)){const l=$('li',x.toLowerCase()),a=$(u?'a':'span','',x);if(u){a.href=u;a.target='_blank';a.rel='noopener'}l.append(a);sm.append(l)}
   k.append($('h2','',h.ad),$('p','pl',h.adres),sm,
-   $('p','bit'+(h.kalan<14?' az':''),h.kalan<0?'Yeni video bekleniyor':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
+   $('p','bit'+(h.kalan<10?' az':''),h.kalan<0?'Yeni video bekleniyor':h.kalan==0?'Son video bugün, yeni video gerek':`Son video: ${tar(h.bitis,{year:'numeric'})}`));
   const s=$('dl');const sat=(a,c,...n)=>{const d=$('div'),y=$('dd',c);y.append(...n);d.append($('dt','',a),y);s.append(d)};
   sat('Bugün','',...(bg.length?bg.map(p=>new Date(p.t)<=simdi?$('span','p',saat(p.t)+' paylaşıldı'):$('span','m',saat(p.t)+' paylaşılacak')):['Paylaşım yok']));
   sat('Her gün','',h.gunde?`${h.gunde} video`:'Düzenli değil');
@@ -89,8 +91,6 @@ ozet.then(v=>{
 // Tarih = Buffer'da her günü dolu giden planın son günü; sıradaki stok ve aradan sonraki tek tük videolar sayılmaz
 function kesintisiz(gunler,bugun){const ert=g=>new Date(Date.parse(g)+864e5).toISOString().slice(0,10),d=new Set(gunler);let g=d.has(bugun)?bugun:ert(bugun),son='';while(d.has(g)){son=g;g=ert(g)}return son}
 // "12 Ocak" -> bugünden kaç gün sonra; yıl yazmadığı için en yakın yıl alınır, okunamazsa null
-function kalanGun(t,bugun){const m=/^(\d+) (\S+)/.exec(t),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'].indexOf(m?m[2].toLocaleLowerCase('tr'):'');if(ay<0)return null;
- const b=Date.parse(bugun),y=+bugun.slice(0,4);return [y-1,y,y+1].map(x=>Math.round((Date.UTC(x,ay,+m[1])-b)/864e5)).sort((p,q)=>Math.abs(p)-Math.abs(q))[0]}
 console.assert(kalanGun('2 Ocak','2026-12-31')==2&&kalanGun('30 Aralık','2027-01-01')==-2&&kalanGun('yakında','2027-01-01')===null)
 console.assert(kesintisiz(['2026-12-31','2027-01-01','2027-01-14'],'2026-12-30')=='2027-01-01'&&kesintisiz(['2027-01-14'],'2026-12-30')=='')
 // Hesap tablosu: hesaplar.json'dan okunur, düzenleme önce bu tarayıcıda taslak kalır, GitHub'a yapıştırılınca herkese geçer

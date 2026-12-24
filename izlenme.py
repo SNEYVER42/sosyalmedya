@@ -1,10 +1,10 @@
 """Depolardaki günlük izlenme dosyalarını (topla.py) video video birleştirir -> izlenme.json (izlenme.html okur), geçmiş -> gecmis.json.
 Kullanım: izlenme.py <depoların klasörü>. Başka sitede ön izlemesi olmayan videolar onizle.txt'ye yazılır, yayinla.yml üretir."""
-import csv, difflib, hashlib, html, json, os, re, time, urllib.request
+import csv, difflib, hashlib, html, json, os, re, statistics, time, urllib.request
 from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import quote
-from acik import kisa
+from acik import kisa, yuva
 from ozet import ADRES, AYLAR, TR, git, oku, videolar
 
 PL = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}
@@ -84,6 +84,54 @@ def onceki(gec, id_, t, olcum, gun):
         return None
     v = gec.get(id_, {}).get(gun)
     return v if v is not None else 0 if t > olcum[gun] else None
+
+
+def onceki_yuva(olcum, gun):
+    """Karşılaştırılacak ölçüm: dünün aynı yuvası (24 saat); o yoksa ondan önceki son ölçüm."""
+    dun = (datetime.fromisoformat(gun[:10]) - timedelta(days=1)).strftime("%Y-%m-%d") + gun[10:]
+    return dun if dun in olcum else max((d for d in olcum if d < gun), default=None)
+
+
+def hafta_araligi(olcum, pzt):
+    """Pazartesi -> (geçen pazartesinin ilk ölçümü, bu pazartesinin ilk ölçümü); yeterli ölçüm yoksa None."""
+    ilk = lambda d: min((x for x in olcum if x >= d), default=None)
+    a, b = ilk((datetime.fromisoformat(pzt) - timedelta(days=7)).strftime("%Y-%m-%d")), ilk(pzt)
+    return (a, b) if a and b and a < pzt else None
+
+
+def haftalik(cikti, gec, takip, simdi):
+    """Her pazartesi, bütün hesaplar ölçülünce bir özet ekler -> haftalik.json (en yeni başta)."""
+    H = json.load(open("haftalik.json", encoding="utf-8")) if os.path.exists("haftalik.json") else []
+    pzt = (simdi - timedelta(days=simdi.weekday())).strftime("%Y-%m-%d")
+    if any(h["bit"] == pzt for h in H) or simdi.strftime("%Y-%m-%d") == pzt and any(h["zaman"][:10] < pzt for h in cikti):
+        return H
+    hes, vid, saat, bas = [], [], {}, None
+    for h in cikti:
+        k = gec[h["ad"]]
+        r = hafta_araligi(k["olcum"], pzt)
+        if not r:
+            continue
+        a, b = r
+        bas, art, gon = min(bas or a[:10], a[:10]), 0, 0
+        for v in h["videolar"]:
+            f = [k["v"][i][b] - o for i, t in v["_"] if b in k["v"].get(i, {}) and (o := onceki(k["v"], i, t, k["olcum"], a)) is not None]
+            art += sum(f)
+            gon += k["olcum"][a] < v["t"] <= k["olcum"][b]
+            if sum(f) > 0:
+                vid.append({"ad": h["ad"], "b": v["b"], "f": sum(f)})
+        t = takip.get(h["ad"], {})
+        tf = [x[r2[1]] - x[r2[0]] for x in t.values() if (r2 := hafta_araligi(x, pzt))]
+        hes.append({"ad": h["ad"], "f": art, "g": gon, "tk": sum(tf) if tf else None})
+        # saat: son 30 günün en az 2 günlük videoları, hesabın kendi ortancasına oranla (büyük hesap sonucu ezmesin)
+        son = [(int(v["t"][11:13]), sum(x[0] for x in v["p"].values())) for v in h["videolar"] if timedelta(days=2) < simdi - datetime.fromisoformat(v["t"]) < timedelta(days=30)]
+        orta = statistics.median([x for _, x in son]) if len(son) > 4 else 0
+        for s, x in son if orta else ():
+            saat.setdefault(s, []).append(x / orta)
+    if hes:
+        S = sorted(({"s": s, "n": len(x), "x": round(statistics.median(x), 2)} for s, x in saat.items() if len(x) >= 5), key=lambda x: -x["x"])
+        H.insert(0, {"bas": bas, "bit": pzt, "hes": sorted(hes, key=lambda x: -x["f"]), "video": sorted(vid, key=lambda x: -x["f"])[:5], "saat": S[:3]})
+        json.dump(H[:52], open("haftalik.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    return H
 
 
 def satir(depo, yol):
@@ -197,6 +245,7 @@ def profil_foto(ad, depo, dosya, kanal):
 
 def main():
     gec = json.load(open("gecmis.json", encoding="utf-8")) if os.path.exists("gecmis.json") else {}
+    takip = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}
     P, cikti, onizle = planlar(), [], []
     onz = {d: {x.rsplit("/", 1)[-1] for x in git(d, "ls-tree", "--name-only", "HEAD", "previews/").splitlines()} for d in (R, "animasyontarih-videos", "cocuk-shorts")}
     for ad, depo, dosya, kanal in KAYNAK:
@@ -214,7 +263,7 @@ def main():
         except Exception as e:  # toplama henüz çalışmadıysa hesap atlanır, site yine yayınlanır
             print("veri yok:", ad, type(e).__name__)
             continue
-        gun = ham["zaman"][:10]
+        gun = yuva(ham["zaman"])
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
@@ -237,10 +286,10 @@ def main():
         for g in G:
             kayit["v"].setdefault(g["id"], {})[gun] = g["v"]
         kayit["olcum"][gun] = ham["zaman"]
-        sinir = (datetime.fromisoformat(gun) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")
+        sinir = (datetime.fromisoformat(gun[:10]) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")
         kayit["olcum"] = {d: z for d, z in kayit["olcum"].items() if d >= sinir}
         kayit["v"] = {k: y for k, x in kayit["v"].items() if (y := {d: v for d, v in x.items() if d >= sinir})}
-        once = max((d for d in kayit["olcum"] if d < gun), default=None)
+        once = onceki_yuva(kayit["olcum"], gun)
         V = []
         for x in grupla(G, P.get(ad, {}), 35 if depo else 120):
             p = {}
@@ -251,7 +300,7 @@ def main():
             if not sum(v[0] for v in p.values()) and t < (datetime.fromisoformat(ham["zaman"]) - timedelta(days=2)).isoformat():
                 continue  # hiç izlenmemiş eski deneme gönderisi
             f, plan = x["f"], P.get(ad, {}).get(x["f"])
-            v = {"b": sade(plan["b"]) if plan else re.split(r"\s*[#\U0001f000-\U0001faff\u2600-\u27bf]", max((g["m"] for g in x["g"]), key=lambda m: len(m.split("\n")[0])).split("\n")[0])[0][:80], "t": t, "p": p}
+            v = {"b": sade(plan["b"]) if plan else re.split(r"\s*[#\U0001f000-\U0001faff\u2600-\u27bf]", max((g["m"] for g in x["g"]), key=lambda m: len(m.split("\n")[0])).split("\n")[0])[0][:80], "t": t, "p": p, "_": [(g["id"], g["t"]) for g in x["g"]]}
             if depo and f and f in finaller(depo):
                 v["i"] = f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"
                 if depo not in onz and t > (datetime.fromisoformat(ham["zaman"]) - timedelta(days=120)).isoformat():  # site 1 GB sınırını aşmasın
@@ -270,8 +319,15 @@ def main():
             if not depo:
                 v["dik"] = 1
             V.append(v)
-        cikti.append({"ad": ad, "kul": kullanici(ad), "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        tk = {p: [x[y := max(x)], x.get(onceki_yuva(x, y))] for p, x in takip.get(ad, {}).items() if x}
+        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad), "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
+    try:
+        haftalik(cikti, gec, takip, datetime.now(TR))
+    except Exception as e:  # özet bozulursa izlenmeler yine yayınlansın
+        print("::warning::haftalık özet yazılamadı:", type(e).__name__, e)
+    for v in (v for h in cikti for v in h["videolar"]):
+        del v["_"]
     json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open("onizle.txt", "w", encoding="utf-8").write("".join(x + "\n" for x in dict.fromkeys(onizle)))
@@ -289,6 +345,8 @@ assert onceki({}, "i", "2026-01-01T20:00+03:00", _o, "2026-01-01") == 0 and once
 _y, _s = [_g("youtube", "20:00")], {}
 youtube_ekle(_y, [{**_g("youtube", "20:03"), "v": 8}, {**_g("youtube", "22:00"), "v": 5}], _s, {})
 assert _y[0]["v"] == 8 and len(_s) == 1
+assert onceki_yuva({"2026-12-24", "2026-12-24a", "2026-12-25"}, "2026-12-25a") == "2026-12-24a" and onceki_yuva({"2026-12-24"}, "2026-12-24a") == "2026-12-24" and onceki_yuva({"2026-12-24"}, "2026-12-24") is None
+assert hafta_araligi(["2026-12-24", "2026-12-24a", "2026-12-28", "2026-12-28a"], "2026-12-28") == ("2026-12-24", "2026-12-28") and hafta_araligi(["2026-12-28"], "2026-12-28") is None
 assert sade("v12_sessiz") == "Sessiz" and sade("Kalem") == "Kalem"
 
 if __name__ == "__main__":

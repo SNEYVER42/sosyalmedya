@@ -1,9 +1,45 @@
-"""Buffer'da olmayan hesapların herkese açık TikTok ve YouTube izlenmeleri -> izlenme_acik.json, TikTok kapakları -> kapak/.
-yayinla.yml her saat çalıştırır; sabah 08:00'den sonra günde bir kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
-import difflib, io, json, os, re, site, subprocess, sys, urllib.request
+"""Buffer'da olmayan hesapların herkese açık TikTok ve YouTube izlenmeleri -> izlenme_acik.json, TikTok kapakları -> kapak/; bütün hesapların takipçi sayısı -> takipci.json.
+yayinla.yml her saat çalıştırır; sabah (08:00'den sonra) ve akşam (18:00'den sonra) birer kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
+import difflib, io, json, os, re, site, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
 HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"}}
+
+
+def yuva(z):
+    """Ölçüm yuvası: '2026-12-25T09:10' -> '2026-12-25' (sabah), '2026-12-25T19:10' -> '2026-12-25a' (akşam)."""
+    return z[:10] + ("a" if int(z[11:13]) >= 18 else "")
+
+
+def takip_sayisi(p, m):
+    """Sayfa metninden takipçi sayısı; bulunamazsa None. YouTube 1.000'den sonra yuvarlak verir (1.2K)."""
+    x = re.search({"TikTok": r'"followerCount":(\d+)', "Instagram": r'followers_count\\*":\s*(\d+)', "YouTube": r"([\d.,]+)([KMB]?) subscribers?\b"}[p], m)
+    if not x:
+        return None
+    return round(float(x[1].replace(",", "")) * {"": 1, "K": 1e3, "M": 1e6, "B": 1e9}[x[2]]) if p == "YouTube" else int(x[1])
+
+
+def takipciler(simdi):
+    """Okunamayan hesap boş kalır, sonraki saat yeniden denenir."""
+    from ozet import ADRES
+    T, y = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}, yuva(simdi.isoformat())
+    yok = [(ad, p, u) for ad, a in ADRES.items() for p, u in a.items() if y not in T.get(ad, {}).get(p, {})]
+    if simdi.hour < 8 or not yok:
+        return
+    pip("curl-cffi")
+    from curl_cffi import requests
+    for ad, p, u in yok:
+        try:
+            r = requests.get(u.rstrip("/") + "/embed/" if p == "Instagram" else u, impersonate="chrome", headers={"Accept-Language": "en"}, timeout=30)
+            n = takip_sayisi(p, r.text)
+            if n is None:
+                raise ValueError(f"sayı yok, HTTP {r.status_code}")
+            g = T.setdefault(ad, {}).setdefault(p, {}); g[y] = n
+            T[ad][p] = dict(sorted(g.items())[-80:])  # 40 gün
+        except Exception as e:
+            print(f"::warning::takipçi okunamadı {ad} {p}: {type(e).__name__} {e}"[:200])
+        time.sleep(2)
+    json.dump(T, open("takipci.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
 def temiz(m):
@@ -92,10 +128,14 @@ def youtube(kanal, tt, eski):
 
 def main():
     simdi = datetime.now(TR)
+    try:
+        takipciler(simdi)
+    except Exception as e:  # izlenme ölçümünü durdurmasın
+        print("::warning::takipçi sayıları okunamadı:", type(e).__name__, e)
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
-    kalan = [ad for ad in HESAP if D.get(ad, {}).get("zaman", "")[:10] != simdi.strftime("%Y-%m-%d")]
+    kalan = [ad for ad in HESAP if ad not in D or yuva(D[ad]["zaman"]) != yuva(simdi.isoformat())]
     if simdi.hour < 8 or not kalan:
-        print("Bugün ölçülmüş ya da saat erken"); return kapaklar(D)
+        print("Bu yuva ölçülmüş ya da saat erken"); return kapaklar(D)
     pip("yt-dlp[default,curl-cffi]")
     for ad in kalan:
         h, eski = HESAP[ad], {g["id"]: g for g in D.get(ad, {}).get("gonderi", [])}
@@ -117,6 +157,8 @@ def main():
     kapaklar(D)
 
 
+assert yuva("2026-12-25T09:10") < yuva("2026-12-25T18:00+03:00") < yuva("2026-12-26T08:00")
+assert takip_sayisi("Instagram", r'\"followers_count\":42,') == 42 and takip_sayisi("YouTube", "1.2K subscribers") == 1200 and takip_sayisi("YouTube", "x") is None
 assert temiz("🚘 A! 😂 | BÖLÜM 3 #araba") == "A! | BÖLÜM 3" and temiz("X | Ya Tutarsa #9") == "X | Ya Tutarsa #9" and kisa("#onthisday ") == "Başlıksız video"
 _e = esle([{"id": "a", "m": "Bina Tuttu | Ya Tutarsa #2"}, {"id": "b", "m": "Kasa Kapandı | Ya Tutarsa #6"}], [{"id": "c", "m": "Bina Tuttu | Ya Tutarsa #2 Kredi reddedildi"}])
 assert _e == {"a": "c"}

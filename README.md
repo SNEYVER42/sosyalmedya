@@ -8,10 +8,13 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 
 ## İzlenmeler (izlenme.html)
 
-- Her video deposundaki `izlenme-topla.yml` 3 saatte bir `topla.py`'yi çalıştırır: Buffer planını her seferinde, izlenmeleri 08:00'den sonra günde bir `paylasim/izlenme_ham*.json`'a yazar.
+- Her video deposundaki `izlenme-topla.yml` 3 saatte bir `topla.py`'yi çalıştırır: Buffer planını her seferinde, izlenmeleri günde iki kez (sabah 08:00'den, akşam 18:00'den sonra) `paylasim/izlenme_ham*.json`'a yazar.
 - Kartlardaki otomatik planlama kutusu: `ozet.py` içinde `OTO` ve `otomasyon()` (planlayıcının son zamanlanmış çalışması, Buffer'daki planlı ve hatalı gönderiler). 36 saat çalışmazsa kırmızı olur.
-- `yayinla.yml` saatte bir `izlenme.py` ile bunları video video birleştirir (`izlenme.json`), geçmişi `gecmis.json`'da 40 gün tutar. Artış = son ölçüm ile önceki günün ölçümü.
-- Buffer'da olmayan hesaplar (Ya Tutarsa, Evin Sesi): TikTok ve YouTube'u `acik.py` herkese açık sayfadan günde bir okur (`izlenme_acik.json`, kapaklar `kapak/`). Instagram'ları Kıpır Kukla'nın Buffer'ından yalnız okunur; o hesaplara paylaşım planlanmaz.
+- `yayinla.yml` saatte bir `izlenme.py` ile bunları video video birleştirir (`izlenme.json`), geçmişi `gecmis.json`'da 40 gün tutar. Anahtar `2026-12-25` sabah, `2026-12-25a` akşam. Artış = son ölçüm ile 24 saat önceki aynı yuva.
+- Takipçiler: `acik.py` `takipciler()` bütün hesapların herkese açık sayfasından okur (`takipci.json`); Instagram `/embed/` sayfasından gelir.
+- Haftalık özet: `izlenme.py` `haftalik()` her pazartesi bütün hesaplar ölçülünce `haftalik.json`'a ekler.
+- “Bugün ne oldu” kutusu iki sayfada ortak: `bugun.js` (artan videolar, takipçi, son 3 günde çıkmayanlar, 10 günden az videosu kalanlar).
+- Buffer'da olmayan hesaplar (Ya Tutarsa, Evin Sesi): TikTok ve YouTube'u `acik.py` herkese açık sayfadan günde iki kez okur (`izlenme_acik.json`, kapaklar `kapak/`). Instagram'ları Kıpır Kukla'nın Buffer'ından yalnız okunur; o hesaplara paylaşım planlanmaz.
 - Yeni hesap: `izlenme.py` içinde `KAYNAK` ve `planlar()`, hesabın deposuna `izlenme-topla.yml`.
 
 ## Hesap tablosu (hesaplar.json)
