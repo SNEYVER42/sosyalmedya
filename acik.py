@@ -1,5 +1,5 @@
 """Buffer'da olmayan hesapların herkese açık TikTok ve YouTube izlenmeleri -> izlenme_acik.json, TikTok kapakları -> kapak/; bütün hesapların takipçi sayısı -> takipci.json.
-yayinla.yml her saat çalıştırır; sabah (08:00'den sonra) ve akşam (18:00'den sonra) birer kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
+yayinla.yml her saat çalıştırır; 07:00'de ve 20:00'de birer kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
 import difflib, io, json, os, re, site, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
@@ -7,8 +7,8 @@ HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJ
 
 
 def yuva(z):
-    """Ölçüm yuvası: '2026-12-25T09:10' -> '2026-12-25' (sabah), '2026-12-25T19:10' -> '2026-12-25a' (akşam)."""
-    return z[:10] + ("a" if int(z[11:13]) >= 18 else "")
+    """Ölçüm yuvası: '2026-12-25T09:10' -> '2026-12-25' (sabah), '2026-12-25T20:04' -> '2026-12-25a' (akşam)."""
+    return z[:10] + ("a" if int(z[11:13]) >= 20 else "")
 
 
 def takip_sayisi(p, m):
@@ -24,7 +24,7 @@ def takipciler(simdi):
     from ozet import ADRES
     T, y = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}, yuva(simdi.isoformat())
     yok = [(ad, p, u) for ad, a in ADRES.items() for p, u in a.items() if y not in T.get(ad, {}).get(p, {})]
-    if simdi.hour < 8 or not yok:
+    if simdi.hour < 7 or not yok:
         return
     pip("curl-cffi")
     from curl_cffi import requests
@@ -134,7 +134,7 @@ def main():
         print("::warning::takipçi sayıları okunamadı:", type(e).__name__, e)
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
     kalan = [ad for ad in HESAP if ad not in D or yuva(D[ad]["zaman"]) != yuva(simdi.isoformat())]
-    if simdi.hour < 8 or not kalan:
+    if simdi.hour < 7 or not kalan:
         print("Bu yuva ölçülmüş ya da saat erken"); return kapaklar(D)
     pip("yt-dlp[default,curl-cffi]")
     for ad in kalan:
@@ -157,7 +157,7 @@ def main():
     kapaklar(D)
 
 
-assert yuva("2026-12-25T09:10") < yuva("2026-12-25T18:00+03:00") < yuva("2026-12-26T08:00")
+assert yuva("2026-12-25T09:10") < yuva("2026-12-25T20:00+03:00") < yuva("2026-12-26T08:00")
 assert takip_sayisi("Instagram", r'\"followers_count\":42,') == 42 and takip_sayisi("YouTube", "1.2K subscribers") == 1200 and takip_sayisi("YouTube", "x") is None
 assert temiz("🚘 A! 😂 | BÖLÜM 3 #araba") == "A! | BÖLÜM 3" and temiz("X | Ya Tutarsa #9") == "X | Ya Tutarsa #9" and kisa("#onthisday ") == "Başlıksız video"
 _e = esle([{"id": "a", "m": "Bina Tuttu | Ya Tutarsa #2"}, {"id": "b", "m": "Kasa Kapandı | Ya Tutarsa #6"}], [{"id": "c", "m": "Bina Tuttu | Ya Tutarsa #2 Kredi reddedildi"}])

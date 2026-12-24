@@ -5,19 +5,37 @@ on:
     - cron: '17 * * * *'   # her saat; GitHub bazılarını atladığı için sık
     - cron: '37 20 * * *'  # 23:37'de başlar, 00:00'ı bekler: GitHub zamanlamaları geç başlatabiliyor
     - cron: '37 23 * * *'  # 02:37'de başlar, 03:00'ı bekler (kullanıcı isteği)
+    - cron: '40 21 * * *'  # 07:00 ölçümü
+    - cron: '10 23 * * *'
+    - cron: '40 10 * * *'  # 20:00 ölçümü
+    - cron: '10 12 * * *'
   push: {branches: [main]}
   workflow_dispatch:
 permissions: {contents: write, pages: write, id-token: write}
-concurrency: {group: pages, cancel-in-progress: false}
 jobs:
+  bekle:   # GitHub zamanlamaları 3-5 saat geç başlıyor; erken kurulur, tam saatte ölçülsün diye burada beklenir
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - env: {S: '${{ github.event.schedule }}'}
+        run: |
+          case "$S" in
+            '37 20 * * *') H=00:00;;
+            '37 23 * * *') H=03:00;;
+            '40 21 * * *'|'10 23 * * *') H=07:04;;
+            '40 10 * * *'|'10 12 * * *') H=20:04;;
+            *) exit 0;;
+          esac
+          s=$(( ($(TZ=Europe/Istanbul date -d "$H" +%s) - $(date +%s) + 86400) % 86400 ))
+          echo "::notice::hedef $H, bekleme $s sn"; if [ $s -le 20000 ]; then sleep $s; fi
   yayinla:
+    needs: bekle
+    concurrency: {group: pages, cancel-in-progress: false}
     runs-on: ubuntu-latest
     environment: {name: github-pages}
     steps:
-      - name: Türkiye 00:00 ve 03:00'ı bekle (21:00 ve 00:00 UTC)
-        if: github.event.schedule == '37 20 * * *' || github.event.schedule == '37 23 * * *'
-        run: if [ "$(date -u +%H)" = 20 ] || [ "$(date -u +%H)" = 23 ]; then sleep $(( 3605 - $(date +%s) % 3600 )); fi
       - uses: actions/checkout@v4
+        with: {ref: main}   # beklemeden önceki eski kopya değil, son hali
       - name: Özeti üret
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |

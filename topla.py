@@ -19,9 +19,9 @@ eski = {}
 if os.path.exists(os.environ["OUT"]):
     with open(os.environ["OUT"], encoding="utf-8") as f:
         eski = json.load(f)
-# izlenme günde iki kez ölçülür: 08:00'den sonra sabah, 18:00'den sonra akşam (acik.py yuva() ile aynı kural); plan her çalışmada yenilenir
-yuva = lambda t: (t.date(), t.hour >= 18)
-olc = not eski or simdi.hour >= 8 and yuva(datetime.fromisoformat(eski["zaman"])) != yuva(simdi)
+# izlenme günde iki kez ölçülür: 07:00 ve 20:00 (acik.py yuva() ile aynı kural); plan her çalışmada yenilenir
+yuva = lambda t: (t.date(), t.hour >= 20)
+olc = not eski or simdi.hour >= 7 and yuva(datetime.fromisoformat(eski["zaman"])) != yuva(simdi)
 plan, profil = [], {}
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     kanallar = gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name avatar}}', {"o": o["id"]})["channels"]
