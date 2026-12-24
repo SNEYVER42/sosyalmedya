@@ -19,17 +19,19 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 .tt{margin-top:14px;padding:12px;border-radius:10px;background:#010101;color:#fff;box-shadow:-3px 0 #25f4ee,3px 0 #fe2c55}.tt .in{color:#25f4ee}.tt summary{padding:0}.tt[open] summary{margin-bottom:8px}.tt p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .tt button{width:100%;min-height:44px;border:0;border-radius:8px;background:#d81b45;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
 #hs{margin:0 0 16px}#hs>summary{padding:0;font-size:18px;font-weight:700}#hs p{margin:10px 0;color:var(--soluk);font-size:15px}
-.kay{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:14px}.kr{border:1px solid var(--cizgi);border-radius:10px;background:#fff;overflow:hidden}
-.kb{display:flex;align-items:center;background:#f0e4cc;font-size:18px;font-weight:700}.kb .hc{flex:1}.sr{display:grid;grid-template-columns:112px 1fr;align-items:center;border-top:1px solid var(--cizgi);font-size:16px}.sr .hc{font-weight:700}
-.et{margin-left:10px;color:var(--soluk);font-size:15px}.et.instagram,.et.tiktok,.et.youtube{justify-self:start;padding:3px 9px;border-radius:6px;color:#fff;font-size:13px;font-weight:700}
-.hc{min-height:42px;min-width:80px;padding:10px;overflow-wrap:anywhere}.hc:empty::before{content:'—';color:var(--soluk);font-weight:400}.hc:hover{background:#f7edd9}.hc:focus{outline:2px solid var(--mavi);outline-offset:-2px;background:#fff}
-#hs button{min-height:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:8px;background:#fff;color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}#hs .kb button{border:0;background:none;color:var(--kirmizi)}
+.kay{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px;align-items:start}.kr{border:2px solid var(--k);border-radius:12px;background:#fff;overflow:hidden}
+.kr{--k:#75604d}.kr.oto{--k:#1f7a47}.kr.ben{--k:#b84a00}.kb{display:flex;align-items:center;background:var(--k);color:#fff;padding:8px 4px 8px 12px}.kb>div{flex:1;min-width:0}.kb .ad{font-size:20px;font-weight:700}.kb .pn{font-size:14px}
+.sr{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:6px;padding:7px 12px;border-top:1px solid var(--cizgi);font-size:16px}.sr:first-of-type{border-top:0}.et{display:flex;align-items:center;gap:8px}.et img{width:20px;height:20px}
+.hc{min-width:20px;overflow-wrap:anywhere}.sr .hc{justify-self:start;padding:4px 12px;border-radius:99px;background:var(--r,#ece7de);color:#1d1d1d;font-weight:700}.bos{display:none}
+.dz .bos{display:grid}.dz .hc{min-height:32px;border:1px dashed #0006;padding:4px 10px;border-radius:8px;justify-self:stretch}.dz .kb .hc{border-color:#fff9;margin:2px 0}.dz .hc:empty::before{content:'boş';opacity:.7;font-weight:400}.hc:focus{outline:3px solid var(--mavi)}
+.ac{display:flex;flex-wrap:wrap;gap:6px 18px}.ac span::before{content:'';display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:4px;background:var(--r);vertical-align:-2px}
+#hs button{min-height:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:8px;background:#fff;color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}#hs .kb button{border:0;background:none;color:#fff;text-decoration:underline}
 .dg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#hs .kyd{background:var(--mavi);color:#fff}#hs [hidden]{display:none}
 footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
-<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><div class="kay"></div>
-<div class="dg"><button id="he">+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
+<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">GitHub kendisi planlıyor</span><span style="--r:#b84a00">Sen planlıyorsun</span><span style="--r:#a9d3ff">Aynı renk = aynı giriş</span></p><div class="kay"></div>
+<div class="dg"><button id="hz">Düzenle</button><button id="he" hidden>+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
 <main id="g"></main>
 <footer>GitHub bu sayfayı her saat ve gece 00:00'da kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
 <script>
@@ -74,12 +76,17 @@ fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.jso
  const al=()=>{try{return localStorage.hesaplar}catch{}},sakla=x=>{try{x?localStorage.hesaplar=x:localStorage.removeItem('hesaplar');return true}catch{return false}};
  let s=v.satirlar;try{const t=JSON.parse(al()||'null');if(t)s=t.satirlar.map(r=>v.sutunlar.map(a=>r[t.sutunlar.findIndex(b=>b==a||b==a+' hesabı')]??''))}catch{}
  const durum=()=>{const f=yaz(s)!=asil,ok=sakla(f?yaz(s):'');id('hk').hidden=id('hg').hidden=!f;
-  id('hd').textContent=!f?'Her kutuda o hesabın hangi girişle açıldığı yazar. — işareti: boş. Değiştirmek için yazıya dokun.':ok?'Değişiklik yalnız bu cihazda kayıtlı. Diğer cihazlarda da görünsün istersen “Tüm cihazlara kaydet”e bas.':'Bu tarayıcı kayıt tutmuyor. Sayfayı kapatmadan “Tüm cihazlara kaydet”e bas.'};
- const kay=document.querySelector('.kay'),ciz=()=>{kay.replaceChildren(...s.map((r,i)=>{const k=$('div','kr'),bas=$('div','kb');k.append(bas);
-   v.sutunlar.forEach((ad,j)=>{const h=$('div','hc',r[j]);h.contentEditable='plaintext-only';h.setAttribute('role','textbox');h.setAttribute('aria-label',`${r[0]||'Yeni hesap'}, ${ad}`);
-    h.oninput=()=>{r[j]=h.textContent.replace(/\s+/g,' ').trim();if(!r[j])h.replaceChildren();durum()};h.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();h.blur()}};
-    if(!j)return bas.append(h);const d=$('div','sr');d.append($('span','et '+ad.toLowerCase(),ad),h);k.append(d)});
-   const x=$('button','','Sil');x.setAttribute('aria-label',`${r[0]||'Yeni hesap'} kutusunu sil`);x.onclick=()=>{if(confirm(`“${r[0]||'Yeni hesap'}” silinsin mi?`)){s.splice(i,1);ciz()}};bas.append(x);return k}));durum()};
+  id('hd').textContent=!f?'Her kutuda, o kanalın hangi girişle açıldığı yazar.':ok?'Değişiklik yalnız bu cihazda kayıtlı. Diğer cihazlarda da görünsün istersen “Tüm cihazlara kaydet”e bas.':'Bu tarayıcı kayıt tutmuyor. Sayfayı kapatmadan “Tüm cihazlara kaydet”e bas.'};
+ const kay=document.querySelector('.kay'),RENK=['#a9d3ff','#ffd27a','#c9b8ff','#a8e6b4','#ffb3b3','#8fe3e0','#f5b5e6','#dfe57a','#ffc09a','#c3cfdd','#e2c6a0','#b9f08a'];
+ const ciz=()=>{const dz=kay.classList.contains('dz'),girisler=[...new Set(s.flatMap(r=>r.slice(1,5)).filter(x=>x&&x!='Yok'))];
+  kay.replaceChildren(...s.map((r,i)=>{const p=r[5].toLocaleLowerCase('tr'),k=$('div','kr '+(p.includes('github')?'oto':p.includes('ben')?'ben':'')),bas=$('div','kb'),ust=$('div');bas.append(ust);k.append(bas);
+   const kutu=(j,c)=>{const ad=v.sutunlar[j],h=$('div','hc '+c,r[j]);if(!dz)return h;h.contentEditable='plaintext-only';h.setAttribute('role','textbox');h.setAttribute('aria-label',`${r[0]||'Yeni hesap'}, ${ad}`);
+    h.oninput=()=>{r[j]=h.textContent.replace(/\s+/g,' ').trim();if(!r[j])h.replaceChildren();durum()};h.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();h.blur()}};return h};
+   ust.append(kutu(0,'ad'),kutu(5,'pn'));
+   for(const j of [1,2,3,4,6]){const ad=v.sutunlar[j],d=$('div','sr'+(r[j]?'':' bos')),e=$('span','et'),h=kutu(j,''),g=j<5?girisler.indexOf(r[j]):-1;if(g>=0)h.style.setProperty('--r',RENK[g%RENK.length]);
+    if(j<4){const m=$('img');m.src=`logolar/${ad.toLowerCase()}.svg`;m.alt='';e.append(m)}e.append(ad);d.append(e,h);k.append(d)}
+   if(dz){const x=$('button','','Sil');x.setAttribute('aria-label',`${r[0]||'Yeni hesap'} kutusunu sil`);x.onclick=()=>{if(confirm(`“${r[0]||'Yeni hesap'}” silinsin mi?`)){s.splice(i,1);ciz()}};bas.append(x)}return k}));durum()};
+ id('hz').onclick=()=>{const dz=kay.classList.toggle('dz');id('hz').textContent=dz?'Düzenlemeyi bitir':'Düzenle';id('he').hidden=!dz;ciz()};
  id('he').onclick=()=>{s.push(v.sutunlar.map(()=>''));ciz();kay.lastChild.querySelector('.hc').focus()};
  id('hg').onclick=()=>{if(confirm('Bu cihazdaki değişiklikler silinsin mi?')){s=JSON.parse(asil).satirlar;ciz()}};
  id('hk').onclick=()=>navigator.clipboard.writeText(yaz(s)).then(()=>{id('hd').textContent='Tablo kopyalandı. Açılan GitHub sayfasında yazının tamamını seç, yapıştır ve “Commit changes”e bas. 1–2 dakikada her yerde görünür.';open('https://github.com/SNEYVER42/sosyalmedya/edit/main/hesaplar.json','_blank','noopener')},()=>{id('hd').textContent='Kopyalanamadı. Tarayıcıda panoya izin verip yeniden dene.'});
