@@ -69,6 +69,8 @@ jobs:
         uses: actions/cache/save@v6
         with: {path: onizleme, key: 'onizleme-${{ github.run_id }}'}
       - run: mkdir -p kapak profil && cp -r onizleme logolar kapak profil site/
+      - name: 3D stil galerisi   # ayrı dalda durur, main şişmesin; inmezse asıl site yine yayınlanır
+        run: mkdir -p site/stiller && curl -sfL --retry 3 https://codeload.github.com/SNEYVER42/sosyalmedya/tar.gz/refs/heads/stiller | tar xz --strip-components=1 -C site/stiller || echo "::warning::stiller inmedi"
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"

@@ -23,3 +23,7 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 - Sayfada yapılan değişiklik o tarayıcıda taslak kalır; “Tüm cihazlara kaydet” metni kopyalar ve bu dosyanın GitHub düzenleme sayfasını açar.
 - Sayfa herkese açık: şifre ve tam e-posta yazılmaz.
 - Platform başına üç bilgi var: giriş, “planı” (Buffer otomatik / Elle paylaşım / YouTube Studio / Sen planlıyorsun) ve “son gün”. Son gün boşsa kendiliğinden gelir: Buffer'da canlı planın aralıksız dolu son günü (`ozet.py` `buffer_gunleri`), elle TikTok'ta hazır video listesinin sonu. YouTube Studio ve “Sen planlıyorsun” tarihleri okunamaz, elle yazılır.
+
+## 3D stiller (stiller/)
+
+- https://sneyver42.github.io/sosyalmedya/stiller/ : 630 C++ stilinin 5 sn'lik örnekleri (petergpt/cpp-3d-styles, MIT). Dosyalar `stiller` dalında (~96 MB); `yayinla.yml` siteye ekler.
