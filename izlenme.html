@@ -44,7 +44,7 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler günde iki kez ölçülür: sabah ve akşam.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" allowfullscreen hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
-<script src="bugun.js"></script>
+<script src="bugun.js?v=2"></script>
 <script>
 const $=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(y=>y!=null));return e},id=x=>document.getElementById(x);
 const say=n=>n.toLocaleString('tr-TR'),tz={timeZone:'Europe/Istanbul'},tar=(d,o)=>new Date(d).toLocaleDateString('tr-TR',{...tz,day:'numeric',month:'long',...o}),saat=d=>new Date(d).toLocaleTimeString('tr-TR',{...tz,hour:'2-digit',minute:'2-digit'});

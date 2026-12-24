@@ -1,4 +1,4 @@
-// Hesap başına uyarılar: kaç günlük video kaldı, son 3 günde hangi videolar çıkmadı. index.html yalnız kalanGun'u kullanır.
+// Hesap başına uyarılar: kaç günlük video kaldı, son 3 günde hangi videolar çıkmadı. index.html yalnız kalanGun'u kullanır. Bu dosya değişince iki sayfadaki ?v= sayısını artır: tarayıcı eskisini önbellekten kullanıp sayfayı bozuyor.
 function kalanGun(t,bugun){const m=/^(\d+) (\S+)/.exec(t),ay=['ocak','şubat','mart','nisan','mayıs','haziran','temmuz','ağustos','eylül','ekim','kasım','aralık'].indexOf(m?m[2].toLocaleLowerCase('tr'):'');if(ay<0)return null;
  const b=Date.parse(bugun),y=+bugun.slice(0,4);return [y-1,y,y+1].map(x=>Math.round((Date.UTC(x,ay,+m[1])-b)/864e5)).sort((p,q)=>Math.abs(p)-Math.abs(q))[0]}
 // -> {hesap: {gun: sayı, hata: [{s,t,b}]}}
