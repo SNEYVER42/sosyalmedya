@@ -48,11 +48,11 @@ jobs:
       - if: steps.onizle.outputs.yeni == '1'
         uses: actions/cache/save@v4
         with: {path: onizleme, key: 'onizleme-${{ github.run_id }}'}
-      - run: mkdir -p kapak && cp -r onizleme logolar kapak site/
+      - run: mkdir -p kapak profil && cp -r onizleme logolar kapak profil site/
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
-          git add ozet.json gecmis.json; for x in izlenme_acik.json kapak; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase -X theirs; git push -q   # aynı anda çalışan iki yayında yeni özet kazanır
+          git add ozet.json gecmis.json; for x in izlenme_acik.json kapak profil; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase -X theirs; git push -q   # aynı anda çalışan iki yayında yeni özet kazanır
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4

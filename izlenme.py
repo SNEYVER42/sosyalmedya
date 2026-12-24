@@ -164,6 +164,30 @@ KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
           ("Evin Sesi", None, "izlenme_acik.json", None)]
 
 
+def profil_foto(ad, depo, dosya, kanal):
+    """Hesabın profil fotoğrafı (Buffer'daki adresten bir kez indirilir, adres değişince yenilenir) -> profil/<kanal>.jpg"""
+    try:
+        P = json.loads(oku(depo or "cocuk-shorts", "paylasim/" + (dosya if depo else "izlenme_ham.json")))["profil"]
+        h = lambda s: ADRES[ad].get(PL[s], "").strip("/").rsplit("/", 1)[-1]
+        uygun = [k for k, p in P.items() if (k == kanal if kanal else PL.get(p["s"]) in ADRES[ad] and (depo or p["h"] == h(p["s"])))]
+        k = min(uygun, key=lambda k: ["instagram", "youtube", "tiktok"].index(P[k]["s"]))
+        os.makedirs("profil", exist_ok=True)
+        yol, iz = f"profil/{k}.jpg", f"profil/{k}.txt"
+        kaynak = P[k]["u"].split("?")[0]
+        if not os.path.exists(yol) or open(iz, encoding="utf-8").read() != kaynak:
+            with urllib.request.urlopen(urllib.request.Request(P[k]["u"], headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
+                if not r.headers.get("Content-Type", "").startswith("image/"):
+                    raise ValueError("resim değil")
+                veri = r.read()
+            open(yol, "wb").write(veri)
+            open(iz, "w", encoding="utf-8").write(kaynak)
+        return yol
+    except Exception as e:  # fotoğraf yoksa sayfa baş harfi gösterir
+        print(f"::warning::profil fotoğrafı yok {ad}: {type(e).__name__} {e}"[:300])
+        k = kanal and f"profil/{kanal}.jpg"
+        return k if k and os.path.exists(k) else None
+
+
 def main():
     gec = json.load(open("gecmis.json", encoding="utf-8")) if os.path.exists("gecmis.json") else {}
     P, cikti, onizle = planlar(), [], []
@@ -239,7 +263,7 @@ def main():
             if not depo:
                 v["dik"] = 1
             V.append(v)
-        cikti.append({"ad": ad, "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        cikti.append({"ad": ad, "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
     json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

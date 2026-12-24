@@ -216,7 +216,7 @@ def otomasyon(ad, simdi):
         # Ya Tutarsa ve Evin Sesi, Kıpır Kukla'nın Buffer'ında yalnız izlenme için bağlı
         P = [p for p in ham["plan"] if p["s"].capitalize() in {x.capitalize() for x in ADRES[ad]} and (not kanal or p["k"] == kanal)]
         ileri = [p["t"] for p in P if p["d"] == "scheduled" and p["t"] > simdi.isoformat()]
-        c |= {"kontrol": ham["plan_zaman"], "planli": len(set(ileri)), "bitis": araliksiz(ileri, simdi.date()),
+        c |= {"kontrol": ham["plan_zaman"], "planli": max(Counter(p["s"] for p in P if p["d"] == "scheduled" and p["t"] in ileri).values(), default=0), "bitis": araliksiz(ileri, simdi.date()),
               "hata": [{"s": p["s"], "t": p["t"], "b": p["m"].split("\n")[0]} for p in P if p["d"] == "error"]}
     except Exception as e:
         print("Buffer planı okunamadı:", ad, type(e).__name__, e)

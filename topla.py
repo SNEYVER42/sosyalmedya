@@ -21,9 +21,11 @@ if os.path.exists(os.environ["OUT"]):
         eski = json.load(f)
 # izlenme günde bir ölçülür ki aralık 24 saat kalsın; plan her çalışmada yenilenir
 olc = not eski or eski["zaman"][:10] != simdi.strftime("%Y-%m-%d") and simdi.hour >= 8
-plan = []
+plan, profil = [], {}
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
-    servis = {c["id"]: (c["service"], c["name"]) for c in gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name}}', {"o": o["id"]})["channels"]}
+    kanallar = gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name avatar}}', {"o": o["id"]})["channels"]
+    servis = {c["id"]: (c["service"], c["name"]) for c in kanallar}
+    profil |= {c["id"]: {"s": c["service"], "h": c["name"], "u": c["avatar"]} for c in kanallar if c.get("avatar")}
     for durum, sart in (("scheduled", ""), ("error", ""), ("sent", ",dueAt:{start:$s}")):
         after = None
         while True:
@@ -53,6 +55,6 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
 if olc and not out:
     sys.exit("Hiç izlenme gelmedi; eski dosya korunuyor")
 G = {"zaman": simdi.isoformat(timespec="minutes"), "gonderi": sorted(out, key=lambda x: x["t"])} if olc else {k: eski[k] for k in ("zaman", "gonderi")}
-G |= {"plan_zaman": simdi.isoformat(timespec="minutes"), "plan": sorted(plan, key=lambda x: x["t"])}
+G |= {"plan_zaman": simdi.isoformat(timespec="minutes"), "plan": sorted(plan, key=lambda x: x["t"]), "profil": profil}
 json.dump(G, open(os.environ["OUT"], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(out), "gönderi;", {s: sum(x["v"] for x in out if x["s"] == s) for s in {x["s"] for x in out}})
