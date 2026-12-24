@@ -12,12 +12,17 @@ jobs:
           python3 - <<'P' > dn3/takip.txt 2>&1 || true
           import re, json
           from curl_cffi import requests as r
-          for h in ("evin.sesi", "randomaniatr"):
+          for h in ("animasyontarihi","esnafsokagi.ai","nuryolutr","yatutarsa.ai"):
               t = r.get(f"https://www.tiktok.com/@{h}", impersonate="chrome").text
-              print(h, len(t), re.findall(r'"(?:followerCount|heartCount|videoCount)":\d+', t)[:6])
-          for c in ("UC8biopJT6TIQX-6K_S_8Zew", "UCkpTrmyTlNqM8-gXJojWLYg"):
-              t = r.get(f"https://www.youtube.com/channel/{c}", impersonate="chrome", headers={"Accept-Language": "en"}).text
-              print(c, len(t), re.findall(r'[\d.,]+[KMB]? subscribers?', t)[:4])
+              print(h, len(t), re.findall(r'"(?:followerCount|uniqueId)":[^,]+', t)[:4])
+          for c in ("https://www.youtube.com/@randomania_tr/shorts","https://www.youtube.com/@nur_yolu_tr","https://www.youtube.com/@YaTutarsaA%C4%B0","https://www.youtube.com/channel/UC8biopJT6TIQX-6K_S_8Zew"):
+              t = r.get(c, impersonate="chrome", headers={"Accept-Language": "en"}).text
+              print(c, len(t), re.findall(r'(?:[\d.,]+[KMB]?|No) subscribers?', t)[:4])
+          for h in ("evin.sesi","merak.kosesi.tr"):
+              for u,hd in ((f"https://www.instagram.com/api/v1/users/web_profile_info/?username={h}",{"x-ig-app-id":"936619743392459"}),(f"https://www.instagram.com/{h}/",{}),(f"https://www.instagram.com/{h}/embed/",{})):
+                  try:
+                      x=r.get(u, impersonate="chrome", headers=hd); print(u, x.status_code, len(x.text), re.findall(r'edge_followed_by[^}]{0,30}|follower_count[^,]{0,20}|[\d.,KMB]+ [Ff]ollowers|followers_count[^,]{0,20}', x.text)[:3])
+                  except Exception as e: print(u, e)
           P
           yt-dlp --flat-playlist -J -I 1:1 "https://www.youtube.com/@randomania_tr/shorts" 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('channel_id'), d.get('channel_follower_count'))" >> dn3/takip.txt || true
           git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm sonuc3; git push -q
