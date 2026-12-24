@@ -113,64 +113,83 @@ def buffer_gunleri(ad):
 
 
 def topla(simdi):
-    H, R = [], "randomania-videos"
-    var = videolar(R)
-    # Kurallar insta_plan.py ile aynı kalsın diye SKIP listesi oradan okunur
-    skip = ast.literal_eval(re.search(r"^SKIP = (.+)$", oku(R, "paylasim/insta_plan.py"), re.M)[1])
-
-    def engel(f):
-        if f not in var:
-            return "yayın klasöründe video dosyası yok"
-        if f in skip:
-            return "otomasyonun hariç tutulanlar listesinde"
-
-    satir = list(csv.reader(oku(R, "paylasim/plan.csv").splitlines()))
-    for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
-        H.append(hesap(ad, R, 1, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
-    satir = list(csv.reader(oku(R, "paylasim/randomania.csv").splitlines()))[1:]
-    H.append(hesap("Randomania", R, 1,
-                   [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomaniatr"))
-
-    A = "animasyontarih-videos"
-    var_a = videolar(A)
-    satir = list(csv.reader(oku(A, "paylasim/plan.csv").splitlines()))[1:]
-    H.append(hesap("Animasyon Tarih", A, 1,
-                   [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_a else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="@animasyontarih"))
-    H[-1]["tiktok"] = tiktok_elle(A, "paylasim/tiktok_elle.json", simdi)
-
-    E = "SNEYVER42-esnaf-sokagi"
-    var_e, satir = videolar(E), []
-    for v in json.loads(oku(E, "paylasim/kuyruk.json")):
-        if v.get("atlandi"):
-            continue
-        f = v["dosya"].rsplit("/", 1)[-1]
-        baslik = f"{f.split('_')[0].upper()} · " + re.split(r"[\n\U00010000-\U0010ffff]", v["aciklama"])[0].strip()
-        d = "p" if v.get("paylasildi") else v["planlandi"].replace(" ", "T") + ":00+03:00" if v.get("planlandi") else "s"
-        satir.append((baslik, d, f, None if f in var_e else "yayın klasöründe video dosyası yok"))
-    H.append(hesap("Esnaf Sokağı", E, 1, satir, simdi, "https://sneyver42.github.io/SNEYVER42-esnaf-sokagi/", "@esnafsokagi.ai"))
-
-    N = "nur-yolu-videos"
-    plan = json.loads(oku(N, "paylasim/plan.json"))
-    # Yatay bölümler: bilinenler + önceki özette saklananlar + kanal akışındaki yeniler (akıştan düşen kaybolmasın)
-    yatay = {"iMfWY3zffX8": ["1. bölüm: Fil Yılı", "2026-12-21T19:35:54+03:00"],
-             "5kof7GoQFIk": ["2. bölüm: Doğum Gecesi", "2026-12-31T20:00:00+03:00"]}
+    H, R, eski = [], "randomania-videos", {}
     if os.path.exists("ozet.json"):
-        for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"]:
-            if h["ad"] == "Nur Yolu" and isinstance(h["yatay"], dict):
-                yatay |= h["yatay"]
-    yatay |= youtube_yatay("UCWSRgxat2B2pbPDuRNvNqFg")
-    satir = [(p.get("baslik") or p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in plan]
-    satir += [(f"{b} (yatay)", t, None, None) for b, t in yatay.values()]
-    bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
-    satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
-    H.append(hesap("Nur Yolu", N, 1, satir, simdi, None, "@nuryolutr", yatay))
-    H[-1]["tiktok"] = tiktok_elle(N, "tanitim/tiktok-elle.md", simdi)
+        eski = {h["ad"]: h for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"]}
 
-    C = "cocuk-shorts"
-    var_c = videolar(C)
-    satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
-    H.append(hesap("Kıpır Kukla", C, 1,
-                   [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
+    def insta():
+        var = videolar(R)
+        # Kurallar insta_plan.py ile aynı kalsın diye SKIP listesi oradan okunur
+        skip = ast.literal_eval(re.search(r"^SKIP = (.+)$", oku(R, "paylasim/insta_plan.py"), re.M)[1])
+
+        def engel(f):
+            if f not in var:
+                return "yayın klasöründe video dosyası yok"
+            if f in skip:
+                return "otomasyonun hariç tutulanlar listesinde"
+
+        satir = list(csv.reader(oku(R, "paylasim/plan.csv").splitlines()))
+        for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
+            H.append(hesap(ad, R, 1, [(r[0], durum(r[i], simdi), r[1], engel(r[1])) for r in satir[1:] if r and r[i]], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/insta.html", satir[0][i]))
+
+    def randomania():
+        var = videolar(R)
+        satir = list(csv.reader(oku(R, "paylasim/randomania.csv").splitlines()))[1:]
+        H.append(hesap("Randomania", R, 1,
+                       [(r[2], durum(r[3], simdi), r[1], None if r[1] in var else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, "https://sneyver42.github.io/randomania-videos/paylasim/", "@randomaniatr"))
+
+    def animasyon():
+        A = "animasyontarih-videos"
+        var_a = videolar(A)
+        satir = list(csv.reader(oku(A, "paylasim/plan.csv").splitlines()))[1:]
+        H.append(hesap("Animasyon Tarih", A, 1,
+                       [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_a else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="@animasyontarih"))
+        H[-1]["tiktok"] = tiktok_elle(A, "paylasim/tiktok_elle.json", simdi)
+
+    def esnaf():
+        E = "SNEYVER42-esnaf-sokagi"
+        var_e, satir = videolar(E), []
+        for v in json.loads(oku(E, "paylasim/kuyruk.json")):
+            if v.get("atlandi"):
+                continue
+            f = v["dosya"].rsplit("/", 1)[-1]
+            baslik = f"{f.split('_')[0].upper()} · " + re.split(r"[\n\U00010000-\U0010ffff]", v["aciklama"])[0].strip()
+            d = "p" if v.get("paylasildi") else v["planlandi"].replace(" ", "T") + ":00+03:00" if v.get("planlandi") else "s"
+            satir.append((baslik, d, f, None if f in var_e else "yayın klasöründe video dosyası yok"))
+        H.append(hesap("Esnaf Sokağı", E, 1, satir, simdi, "https://sneyver42.github.io/SNEYVER42-esnaf-sokagi/", "@esnafsokagi.ai"))
+
+    def nur_yolu():
+        N = "nur-yolu-videos"
+        plan = json.loads(oku(N, "paylasim/plan.json"))
+        # Yatay bölümler: bilinenler + önceki özette saklananlar + kanal akışındaki yeniler (akıştan düşen kaybolmasın)
+        yatay = {"iMfWY3zffX8": ["1. bölüm: Fil Yılı", "2026-12-21T19:35:54+03:00"],
+                 "5kof7GoQFIk": ["2. bölüm: Doğum Gecesi", "2026-12-31T20:00:00+03:00"]}
+        yatay |= eski.get("Nur Yolu", {}).get("yatay", {})
+        yatay |= youtube_yatay("UCWSRgxat2B2pbPDuRNvNqFg")
+        satir = [(p.get("baslik") or p["metin"].split("\n")[0], p.get("instagram") or p["tiktok"], p["dosya"], None) for p in plan]
+        satir += [(f"{b} (yatay)", t, None, None) for b, t in yatay.values()]
+        bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
+        satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
+        H.append(hesap("Nur Yolu", N, 1, satir, simdi, None, "@nuryolutr", yatay))
+        H[-1]["tiktok"] = tiktok_elle(N, "tanitim/tiktok-elle.md", simdi)
+
+    def kukla():
+        C = "cocuk-shorts"
+        var_c = videolar(C)
+        satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
+        H.append(hesap("Kıpır Kukla", C, 1,
+                       [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
+
+    for f, adlar in ((insta, ("Merak Köşesi", "Bunu Biliyor musun", "Gizli Dosya")), (randomania, ("Randomania",)), (animasyon, ("Animasyon Tarih",)),
+                     (esnaf, ("Esnaf Sokağı",)), (nur_yolu, ("Nur Yolu",)), (kukla, ("Kıpır Kukla",))):
+        n = len(H)
+        try:
+            f()
+        except Exception as e:  # bir hesabın dosyası bozulursa o hesapta son iyi hali kalır, diğerleri yenilenir
+            print(f"::warning::özet okunamadı, eskisi kaldı: {', '.join(adlar)}: {type(e).__name__} {e}"[:300])
+            H[n:] = [eski[a] for a in adlar if a in eski]
+    if not H:
+        sys.exit("Hiçbir hesap okunamadı")
     for h in H:
         h["oto"] = otomasyon(h["ad"], simdi)
         h["buffer"] = buffer_gunleri(h["ad"])

@@ -34,22 +34,22 @@ jobs:
     runs-on: ubuntu-latest
     environment: {name: github-pages}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {ref: main}   # beklemeden önceki eski kopya değil, son hali
       - name: Özeti üret
         env: {GH_TOKEN: "${{ github.token }}"}
         run: |
           mkdir "$RUNNER_TEMP/d" site
           for r in randomania-videos animasyontarih-videos SNEYVER42-esnaf-sokagi nur-yolu-videos cocuk-shorts; do
-            git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r"
+            for i in 1 2 3; do git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r" && break; sleep 10; done || true   # GitHub bir an cevap vermezse yayın durmasın
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
           python3 acik.py 2>acik.err || echo "::warning::acik.py bozuldu: $(tail -1 acik.err)"; ls kapak 2>/dev/null | wc -l | sed "s/^/::notice::kapak sayısı /"   # Buffer'da olmayan hesaplar; olmazsa son ölçüm kalır
           # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
-          python3 izlenme.py "$RUNNER_TEMP/d" || { git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
+          python3 izlenme.py "$RUNNER_TEMP/d" || { echo "::warning::izlenme.py bozuldu, son ölçüm kaldı"; git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
           [ -e haftalik.json ] || echo "[]" > haftalik.json
           cp bugun.js haftalik.json index.html izlenme.html ozet.json izlenme.json hesaplar.json site/
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
       - name: Eksik ön izlemeleri üret   # Esnaf Sokağı ve Nur Yolu'nun kendi ön izleme sitesi yok; depoyu şişirmesin diye önbellekte durur
         id: onizle
@@ -66,19 +66,19 @@ jobs:
           if [ -s /tmp/liste ]; then ls onizleme | { grep -vxFf /tmp/liste || true; } | while read -r x; do rm "onizleme/$x"; done; fi
           du -sh onizleme
       - if: steps.onizle.outputs.yeni == '1'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with: {path: onizleme, key: 'onizleme-${{ github.run_id }}'}
       - run: mkdir -p kapak profil && cp -r onizleme logolar kapak profil site/
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
-          git add ozet.json gecmis.json; for x in izlenme_acik.json takipci.json haftalik.json kapak profil; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; git pull -q --rebase -X theirs; git push -q   # aynı anda çalışan iki yayında yeni özet kazanır
-      - uses: actions/upload-pages-artifact@v3
+          git add ozet.json gecmis.json; for x in izlenme_acik.json takipci.json haftalik.json kapak profil; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && break; [ $i -lt 4 ] || echo "::warning::özet kaydedilemedi"; sleep 5; done   # araya başka kayıt girerse yeniden dener; aynı anda çalışan iki yayında yeni özet kazanır
+      - uses: actions/upload-pages-artifact@v5
         with: {path: site}
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: yayin
         continue-on-error: true
       - if: steps.yayin.outcome == 'failure'   # GitHub ara sıra "Deployment failed, try again later" veriyor
         run: sleep 45
       - if: steps.yayin.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
