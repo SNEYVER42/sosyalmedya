@@ -17,6 +17,8 @@ ADRES = {
     "Esnaf Sokağı": {"Instagram": "https://www.instagram.com/esnafsokagi.ai/", "TikTok": "https://www.tiktok.com/@esnafsokagi.ai"},
     "Nur Yolu": {"Instagram": "https://www.instagram.com/nuryolutr/", "TikTok": "https://www.tiktok.com/@nuryolutr", "YouTube": "https://www.youtube.com/@nur_yolu_tr"},
     "Kıpır Kukla": {"YouTube": "https://www.youtube.com/channel/UC8biopJT6TIQX-6K_S_8Zew"},
+    "Ya Tutarsa": {"Instagram": "https://www.instagram.com/ya.tutarsa.ai/", "TikTok": "https://www.tiktok.com/@yatutarsa.ai", "YouTube": "https://www.youtube.com/@YaTutarsaA%C4%B0"},
+    "Evin Sesi": {"Instagram": "https://www.instagram.com/evin.sesi/", "TikTok": "https://www.tiktok.com/@evin.sesi"},
 }
 KOK = sys.argv[1] if len(sys.argv) > 1 else "."
 

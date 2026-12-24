@@ -20,7 +20,7 @@ if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.path.exists(os.envir
         if json.load(f)["zaman"][:10] == simdi.strftime("%Y-%m-%d"):  # yedek çalışma sabah ölçümünü ezmesin, aralık 24 saat kalsın
             print("Bugün ölçülmüş"); sys.exit()
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
-    servis = {c["id"]: c["service"] for c in gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service}}', {"o": o["id"]})["channels"]}
+    servis = {c["id"]: (c["service"], c["name"]) for c in gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name}}', {"o": o["id"]})["channels"]}
     after = None
     while True:
         d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[sent],dueAt:{start:$s}}},first:100,after:$a){edges{node{id channelId sentAt text assets{source} metrics{type value}}}pageInfo{endCursor hasNextPage}}}',
@@ -29,7 +29,7 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
             m = {x["type"]: x["value"] for x in n.get("metrics") or []}
             if n["sentAt"] and m.get("views") is not None:
                 kaynak = ((n.get("assets") or [{}])[0].get("source") or "").split("?")[0].rsplit("/", 1)[-1]
-                out.append({"id": n["id"], "k": n["channelId"], "s": servis.get(n["channelId"], ""), "m": (n["text"] or "").strip()[:200], "f": kaynak if kaynak.endswith(".mp4") else "",
+                out.append({"id": n["id"], "k": n["channelId"], "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "m": (n["text"] or "").strip()[:200], "f": kaynak if kaynak.endswith(".mp4") else "",
                             "t": datetime.fromisoformat(n["sentAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes"), "v": int(m["views"])})
         if not d["pageInfo"]["hasNextPage"]:
             break

@@ -4,6 +4,7 @@ import csv, difflib, html, json, os, re, time, urllib.request
 from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import quote
+from acik import kisa
 from ozet import ADRES, AYLAR, TR, git, oku, videolar
 
 PL = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}
@@ -158,7 +159,9 @@ KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
           ("Animasyon Tarih", "animasyontarih-videos", "izlenme_ham.json", None),
           ("Esnaf Sokağı", "SNEYVER42-esnaf-sokagi", "izlenme_ham.json", None),
           ("Nur Yolu", "nur-yolu-videos", "izlenme_ham.json", None),
-          ("Kıpır Kukla", "cocuk-shorts", "izlenme_ham.json", None)]
+          ("Kıpır Kukla", "cocuk-shorts", "izlenme_ham.json", None),
+          ("Ya Tutarsa", None, "izlenme_acik.json", None),  # TikTok ve YouTube'u acik.py ölçer, video dosyası depoda yok
+          ("Evin Sesi", None, "izlenme_acik.json", None)]
 
 
 def main():
@@ -167,12 +170,21 @@ def main():
     onz = {d: {x.rsplit("/", 1)[-1] for x in git(d, "ls-tree", "--name-only", "HEAD", "previews/").splitlines()} for d in (R, "animasyontarih-videos", "cocuk-shorts")}
     for ad, depo, dosya, kanal in KAYNAK:
         try:
-            ham = json.loads(oku(depo, "paylasim/" + dosya))
+            if depo:
+                ham = json.loads(oku(depo, "paylasim/" + dosya))
+            else:  # Instagram, hesap Kıpır Kukla'nın Buffer'ına bağlanınca oradan gelir
+                ham = json.load(open(dosya, encoding="utf-8"))[ad]
+                P[ad] = {}
+                for g in ham["gonderi"]:
+                    P[ad].setdefault(g["f"], {"b": kisa(g["m"]), "m": [], "g": []})["m"].append(g["m"])
+                    g["y"] = g["id"][3:] if g["s"] == "youtube" else None
+                ig = ADRES[ad]["Instagram"].strip("/").rsplit("/", 1)[-1]
+                ham["gonderi"] += [g for g in json.loads(oku("cocuk-shorts", "paylasim/izlenme_ham.json"))["gonderi"] if g["s"] == "instagram" and g.get("h") == ig]
         except Exception as e:  # toplama henüz çalışmadıysa hesap atlanır, site yine yayınlanır
             print("veri yok:", ad, type(e).__name__)
             continue
         gun = ham["zaman"][:10]
-        G = [g for g in ham["gonderi"] if g["s"] in PL and (not kanal or g["k"] == kanal)]
+        G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
             for y, (b, t) in next(h for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"] if h["ad"] == ad)["yatay"].items():
@@ -209,7 +221,7 @@ def main():
                 continue  # hiç izlenmemiş eski deneme gönderisi
             f, plan = x["f"], P.get(ad, {}).get(x["f"])
             v = {"b": sade(plan["b"]) if plan else re.split(r"\s*[#\U0001f000-\U0001faff\u2600-\u27bf]", max((g["m"] for g in x["g"]), key=lambda m: len(m.split("\n")[0])).split("\n")[0])[0][:80], "t": t, "p": p}
-            if f and f in finaller(depo):
+            if depo and f and f in finaller(depo):
                 v["i"] = f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"
                 if depo not in onz and t > (datetime.fromisoformat(ham["zaman"]) - timedelta(days=120)).isoformat():  # site 1 GB sınırını aşmasın
                     v["o"] = "onizleme/" + quote(f)
@@ -219,6 +231,13 @@ def main():
             yt = next((g["y"] for g in x["g"] if g.get("y")), None)
             if yt:
                 v["y"] = yt
+            tt = next((g["id"][3:] for g in x["g"] if g["id"].startswith("tt:")), None)
+            if tt:
+                v["tt"] = tt
+                if os.path.exists(f"kapak/{tt}.jpg"):
+                    v["kapak"] = f"kapak/{tt}.jpg"
+            if not depo:
+                v["dik"] = 1
             V.append(v)
         cikti.append({"ad": ad, "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
