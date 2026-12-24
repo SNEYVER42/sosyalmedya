@@ -33,7 +33,7 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
-<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span><span style="--r:#c9b8ff">Aynı renk etiket = aynı mail</span></p><div class="kay"></div>
+<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span></p><div class="kay"></div>
 <div class="dg"><button id="hz">Düzenle</button><button id="he" hidden>+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
 <main id="g"></main>
 <footer>GitHub bu sayfayı her saat ve gece 00:00'da kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
@@ -95,13 +95,13 @@ fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.jso
  let s=v.satirlar;try{const t=JSON.parse(al()||'null');if(t)s=t.satirlar.map(r=>v.sutunlar.map((a,i)=>r[t.sutunlar.findIndex(b=>b==a||b==a+' hesabı')]??v.satirlar.find(x=>x[0]==r[0])?.[i]??''))}catch{}
  const durum=()=>{const f=yaz(s)!=asil,ok=sakla(f?yaz(s):'');id('hk').hidden=id('hg').hidden=!f;
   id('hd').textContent=!f?'Her platformun girişi, nasıl paylaşıldığı ve hangi güne kadar dolu olduğu ayrı yazar.':ok?'Değişiklik yalnız bu cihazda kayıtlı. Diğer cihazlarda da görünsün istersen “Tüm cihazlara kaydet”e bas.':'Bu tarayıcı kayıt tutmuyor. Sayfayı kapatmadan “Tüm cihazlara kaydet”e bas.'};
- const kay=document.querySelector('.kay'),RENK=['#a9d3ff','#ffd27a','#c9b8ff','#a8e6b4','#ffb3b3','#8fe3e0','#f5b5e6','#dfe57a','#ffc09a','#c3cfdd','#e2c6a0','#b9f08a'];
- const ciz=()=>{const dz=kay.classList.contains('dz'),girisler=[...new Set(s.flatMap(r=>r.slice(1,5)).filter(x=>x&&x!='Yok'))];
+ const kay=document.querySelector('.kay');
+ const ciz=()=>{const dz=kay.classList.contains('dz');
   kay.replaceChildren(...s.map((r,i)=>{const dolu=[1,2,3].filter(j=>r[j+4]),sende=dolu.filter(j=>!r[j+4].includes('otomatik')),tur=!dolu.length?'':!sende.length?'oto':sende.length<dolu.length?'kar':'ben',k=$('div','kr '+tur),bas=$('div','kb'),ust=$('div');bas.append(ust);k.append(bas);
    const kutu=(j,c,bosken='boş')=>{const ad=v.sutunlar[j],h=$('div','hc '+c,r[j]);if(!dz)return h;h.dataset.b=bosken;h.contentEditable='plaintext-only';h.setAttribute('role','textbox');h.setAttribute('aria-label',`${r[0]||'Yeni hesap'}, ${ad}`);
     h.oninput=()=>{r[j]=h.textContent.replace(/\s+/g,' ').trim();if(!r[j])h.replaceChildren();durum()};h.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();h.blur()}};return h};
    ust.append(kutu(0,'ad'),$('div','pn',{oto:'Tam otomatik',kar:'Karışık · Sende: '+sende.map(j=>v.sutunlar[j]).join(', '),ben:'Manuel'}[tur]||''));const bs=$('div','sr bs');bs.append($('span'),$('span','','Mail'));k.append(bs);
-   for(const j of [1,2,3,4]){const ad=v.sutunlar[j],plan=j<4?r[j+4]:'',d=$('div','sr'+(r[j]||plan?'':' bos')),e=$('span','et'),h=kutu(j,'gr','giriş'),g=girisler.indexOf(r[j]);if(g>=0)h.style.setProperty('--r',RENK[g%RENK.length]);
+   for(const j of [1,2,3,4]){const ad=v.sutunlar[j],plan=j<4?r[j+4]:'',d=$('div','sr'+(r[j]||plan?'':' bos')),e=$('span','et'),h=kutu(j,'gr','giriş');if(r[j]&&r[j]!='Yok')h.style.setProperty('--r','#ffdc5c');
     e.append($('i','i-'+ad.toLowerCase()),ad);d.append(e,h);
     if(j<4){const n=$('div','ns'+(plan&&!plan.includes('otomatik')?' el':''));
      if(dz)n.append(kutu(j+4,'','nasıl paylaşılıyor'),kutu(j+7,'','tarih: kendiliğinden'));
