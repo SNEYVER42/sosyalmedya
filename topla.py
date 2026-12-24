@@ -1,0 +1,36 @@
+"""Buffer'da gönderilmiş paylaşımların bugünkü izlenmeleri -> OUT (json). Yalnız okur.
+Diğer depoların izlenme-topla.yml iş akışı bu dosyayı indirip kendi anahtarıyla çalıştırır. Env: BUFFER_TOKEN, OUT."""
+import json, os, sys, urllib.request
+from datetime import datetime, timedelta, timezone
+TR = timezone(timedelta(hours=3)); GUN = 120
+
+
+def gql(q, v=None):
+    r = urllib.request.Request("https://api.buffer.com", json.dumps({"query": q, "variables": v or {}}).encode(),
+                               {"Authorization": "Bearer " + os.environ["BUFFER_TOKEN"].strip(), "Content-Type": "application/json", "User-Agent": "sosyalmedya"})
+    d = json.load(urllib.request.urlopen(r, timeout=60))
+    if d.get("errors"):
+        sys.exit("GQL HATA: " + json.dumps(d["errors"], ensure_ascii=False)[:800])
+    return d["data"]
+
+
+simdi, out = datetime.now(TR), []
+for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
+    servis = {c["id"]: c["service"] for c in gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service}}', {"o": o["id"]})["channels"]}
+    after = None
+    while True:
+        d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[sent],dueAt:{start:$s}}},first:100,after:$a){edges{node{id channelId sentAt text assets{source} metrics{type value}}}pageInfo{endCursor hasNextPage}}}',
+                {"o": o["id"], "a": after, "s": (simdi - timedelta(days=GUN)).isoformat()})["posts"]
+        for n in (e["node"] for e in d["edges"]):
+            m = {x["type"]: x["value"] for x in n.get("metrics") or []}
+            if n["sentAt"] and m.get("views") is not None:
+                kaynak = ((n.get("assets") or [{}])[0].get("source") or "").split("?")[0].rsplit("/", 1)[-1]
+                out.append({"id": n["id"], "k": n["channelId"], "s": servis.get(n["channelId"], ""), "m": (n["text"] or "").strip()[:200], "f": kaynak if kaynak.endswith(".mp4") else "",
+                            "t": datetime.fromisoformat(n["sentAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes"), "v": int(m["views"])})
+        if not d["pageInfo"]["hasNextPage"]:
+            break
+        after = d["pageInfo"]["endCursor"]
+if not out:
+    sys.exit("Hiç izlenme gelmedi; eski dosya korunuyor")
+json.dump({"zaman": simdi.isoformat(timespec="minutes"), "gonderi": sorted(out, key=lambda x: x["t"])}, open(os.environ["OUT"], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+print(len(out), "gönderi;", {s: sum(x["v"] for x in out if x["s"] == s) for s in {x["s"] for x in out}})
