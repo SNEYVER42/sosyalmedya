@@ -36,18 +36,31 @@ def ytdlp(*a):
     return subprocess.run([sys.executable, "-m", "yt_dlp", "--ignore-errors", *a], stdout=subprocess.PIPE, text=True, timeout=1200).stdout
 
 
+def kapaklar(D):
+    """Eksik TikTok kapaklarını indirir (TikTok'un oEmbed adresi); kapağı olmayan video sayfada boş kutu görünür."""
+    yok = [(ad, g["id"][3:]) for ad, d in D.items() for g in d["gonderi"] if g["s"] == "tiktok" and not os.path.exists(f"kapak/{g['id'][3:]}.jpg")]
+    if not yok:
+        return
+    pip("pillow", "pillow-heif")
+    from PIL import Image
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+    al = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read()
+    os.makedirs("kapak", exist_ok=True)
+    for ad, x in yok:
+        try:
+            r = Image.open(io.BytesIO(al(json.loads(al(f"https://www.tiktok.com/oembed?url=https://www.tiktok.com/@{HESAP[ad]['tiktok']}/video/{x}"))["thumbnail_url"]))).convert("RGB")
+            r.thumbnail((216, 384)); r.save(f"kapak/{x}.jpg", quality=80)
+        except Exception as e:
+            print(f"::warning::kapak yok {x}: {type(e).__name__} {e}"[:300])
+
+
+def pip(*a):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", *a], check=True)
+
+
 def tiktok(ad):
     E = json.loads(ytdlp("--flat-playlist", "-J", f"https://www.tiktok.com/@{ad}"))["entries"]
-    for x in E:
-        yol = f"kapak/{x['id']}.jpg"
-        if not os.path.exists(yol):
-            try:  # kapak yoksa sayfa boş kutu gösterir
-                from PIL import Image
-                u = next(t["url"] for t in x["thumbnails"] if t["id"] == "cover")
-                r = Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read())).convert("RGB")
-                r.thumbnail((216, 384)); r.save(yol, quality=80)
-            except Exception as e:
-                print("kapak yok:", x["id"], e)
     return [{"id": "tt:" + x["id"], "s": "tiktok", "m": x.get("description") or x["title"], "v": x["view_count"],
              "t": datetime.fromtimestamp(x["timestamp"], TR).isoformat(timespec="minutes")} for x in E]
 
@@ -79,9 +92,8 @@ def main():
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
     kalan = [ad for ad in HESAP if D.get(ad, {}).get("zaman", "")[:10] != simdi.strftime("%Y-%m-%d")]
     if simdi.hour < 8 or not kalan:
-        print("Bugün ölçülmüş ya da saat erken"); return
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--break-system-packages", "yt-dlp[default,curl-cffi]", "pillow"], check=True)
-    os.makedirs("kapak", exist_ok=True)
+        print("Bugün ölçülmüş ya da saat erken"); return kapaklar(D)
+    pip("yt-dlp[default,curl-cffi]")
     for ad in kalan:
         h, eski = HESAP[ad], {g["id"]: g for g in D.get(ad, {}).get("gonderi", [])}
         try:
@@ -92,13 +104,14 @@ def main():
                 if s in h and len(G) < max(1, once * .8):  # yarım liste gelirse sahte düşüş yazılmasın
                     raise ValueError(f"{s} eksik geldi: {len(G)}, önceki {once}")
         except Exception as e:
-            print("OKUNAMADI:", ad, type(e).__name__, e); continue
+            print("::warning::OKUNAMADI:", ad, type(e).__name__, e); continue
         for g in yt + tt:  # f: aynı videonun ortak anahtarı
             g["f"] = c.get(g["id"], g["id"])
             g["m"] = g["m"][:200]
         D[ad] = {"zaman": simdi.isoformat(timespec="minutes"), "gonderi": yt + tt}
         print(ad, len(tt), "TikTok", sum(g["v"] for g in tt), "|", len(yt), "YouTube", sum(g["v"] for g in yt), "| eşleşen", len(c))
     json.dump(D, open(DOSYA, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    kapaklar(D)
 
 
 assert temiz("🚘 A! 😂 | BÖLÜM 3 #araba") == "A! | BÖLÜM 3" and temiz("X | Ya Tutarsa #9") == "X | Ya Tutarsa #9" and kisa("#onthisday ") == "Başlıksız video"
