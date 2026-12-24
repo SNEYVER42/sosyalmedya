@@ -1,6 +1,6 @@
 """Depolardaki günlük izlenme dosyalarını (topla.py) video video birleştirir -> izlenme.json (izlenme.html okur), geçmiş -> gecmis.json.
 Kullanım: izlenme.py <depoların klasörü>. Başka sitede ön izlemesi olmayan videolar onizle.txt'ye yazılır, yayinla.yml üretir."""
-import csv, difflib, html, json, os, re, time, urllib.request
+import csv, difflib, hashlib, html, json, os, re, time, urllib.request
 from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import quote
@@ -164,28 +164,28 @@ KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
           ("Evin Sesi", None, "izlenme_acik.json", None)]
 
 
+BOS_FOTO = "5dfe1d2f176914fd1445b63b0a9ed975"  # Buffer'ın fotoğrafsız hesap silueti
+
+
 def profil_foto(ad, depo, dosya, kanal):
-    """Hesabın profil fotoğrafı (Buffer'daki adresten bir kez indirilir, adres değişince yenilenir) -> profil/<kanal>.jpg"""
+    """Hesabın profil fotoğrafı -> profil/<kanal>.jpg. Buffer'daki adres değişince yenilenir; siluet gelirse hesabın başka platformu denenir, o da yoksa sayfa baş harfi gösterir."""
     try:
         P = json.loads(oku(depo or "cocuk-shorts", "paylasim/" + (dosya if depo else "izlenme_ham.json")))["profil"]
         h = lambda s: ADRES[ad].get(PL[s], "").strip("/").rsplit("/", 1)[-1]
         uygun = [k for k, p in P.items() if (k == kanal if kanal else PL.get(p["s"]) in ADRES[ad] and (depo or p["h"] == h(p["s"])))]
-        k = min(uygun, key=lambda k: ["instagram", "youtube", "tiktok"].index(P[k]["s"]))
         os.makedirs("profil", exist_ok=True)
-        yol, iz = f"profil/{k}.jpg", f"profil/{k}.txt"
-        kaynak = P[k]["u"].split("?")[0]
-        if not os.path.exists(yol) or open(iz, encoding="utf-8").read() != kaynak:
-            with urllib.request.urlopen(urllib.request.Request(P[k]["u"], headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
-                if not r.headers.get("Content-Type", "").startswith("image/"):
-                    raise ValueError("resim değil")
-                veri = r.read()
-            open(yol, "wb").write(veri)
-            open(iz, "w", encoding="utf-8").write(kaynak)
-        return yol
-    except Exception as e:  # fotoğraf yoksa sayfa baş harfi gösterir
-        print(f"::warning::profil fotoğrafı yok {ad}: {type(e).__name__} {e}"[:300])
-        k = kanal and f"profil/{kanal}.jpg"
-        return k if k and os.path.exists(k) else None
+        for k in sorted(uygun, key=lambda k: ["instagram", "tiktok", "youtube"].index(P[k]["s"])):
+            yol, iz, kaynak = f"profil/{k}.jpg", f"profil/{k}.txt", P[k]["u"].split("?")[0]
+            if not os.path.exists(yol) or open(iz, encoding="utf-8").read() != kaynak:
+                with urllib.request.urlopen(urllib.request.Request(P[k]["u"], headers={"User-Agent": "Mozilla/5.0"}), timeout=30) as r:
+                    veri = r.read()
+                open(yol, "wb").write(veri)
+                open(iz, "w", encoding="utf-8").write(kaynak)
+            if hashlib.md5(open(yol, "rb").read()).hexdigest() != BOS_FOTO:
+                return yol
+        print(f"::notice::Buffer'da profil fotoğrafı yok: {ad}")
+    except Exception as e:
+        print(f"::warning::profil fotoğrafı okunamadı {ad}: {type(e).__name__} {e}"[:300])
 
 
 def main():
