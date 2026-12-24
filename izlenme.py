@@ -181,7 +181,9 @@ def main():
                     kayit.setdefault("ad", {}).setdefault(g["id"], [b, y])
         if ad in YT_KANAL:
             try:
-                youtube_ekle(G, youtube_akis(YT_KANAL[ad]), kayit["yt"], kayit.setdefault("ad", {}))
+                if kayit.get("yt_olcum") != ham["zaman"]:  # ölçüm başına bir kez: saatlik güncelleme yarının artışını küçültmesin
+                    youtube_ekle(G, youtube_akis(YT_KANAL[ad]), kayit["yt"], kayit.setdefault("ad", {}))
+                    kayit["yt_olcum"] = ham["zaman"]
             except Exception as e:
                 print("YouTube okunamadı:", e)
             G += [g for g in kayit["yt"].values() if g["id"] not in {x["id"] for x in G}]
