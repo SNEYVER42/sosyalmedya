@@ -28,6 +28,7 @@ ul{margin:0;padding:0;list-style:none;max-height:340px;overflow:auto;font-size:1
 .ac{display:flex;flex-wrap:wrap;gap:6px 18px}.ac span::before{content:'';display:inline-block;width:14px;height:14px;margin-right:7px;border-radius:4px;background:var(--r);vertical-align:-2px}
 #hs button{min-height:44px;padding:0 14px;border:1px solid var(--cizgi);border-radius:8px;background:#fff;color:var(--ink);font:600 15px system-ui,sans-serif;cursor:pointer}#hs .kb button{border:0;background:none;color:#fff;text-decoration:underline}
 .dg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#hs .kyd{background:var(--mavi);color:#fff}#hs [hidden]{display:none}
+.od{margin-top:12px;padding:10px 12px;border-radius:8px;background:#e3f1e4;color:#17603a;font-size:15px}.od span{display:block}.od.kotu{background:#fbe3df;color:var(--kirmizi)}.od summary{padding:0}.od summary~span{margin-top:6px;overflow-wrap:anywhere}
 footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
@@ -44,6 +45,13 @@ function tiktok(k,l,bugun){const g=Object.keys(l).sort().find(x=>x>=bugun);if(!g
  const v=l[g],d=$('details','tt'),a=$('a','in',v.b),m=$('p','',v.m),b=$('button','','Metni kopyala');a.href=v.d;
  b.onclick=()=>navigator.clipboard.writeText(v.m).then(()=>b.textContent='Kopyalandı ✓',()=>{getSelection().selectAllChildren(m);b.textContent='Metin seçildi, elle kopyala'});
  d.append($('summary','',`Bugünün TikTok videosu · ${tar(g,{weekday:'long'})}`),a,m,b);k.append(d)}
+const SERVIS={youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok'};
+function otomasyon(k,o,simdi){const eski=!o.son||simdi-new Date(o.son)>36*36e5,iyi=o.tamam&&!eski,d=$('div','od'+(iyi?'':' kotu'));
+ d.append($('b','',iyi?'✓ Otomatik planlama çalışıyor':o.tamam==null?'? Otomatik planlama okunamadı':o.tamam?'⚠ Otomatik planlama gecikti':'⚠ Otomatik planlama hata verdi'));
+ if(o.son)d.append($('span','',`Son çalışma ${tar(o.son)} ${saat(o.son)}`));
+ if(o.planli!=null)d.append($('span','',`Buffer'da ${o.planli} planlı video`),...(o.bitis?[$('span','',`Her gün dolu, son gün ${tar(o.bitis)}`)]:[]));
+ k.append(d);
+ if(o.hata.length){const h=$('details','od kotu');h.append($('summary','',`⚠ ${o.hata.length} video çıkmadı`));for(const x of o.hata)h.append($('span','',`${SERVIS[x.s]||x.s}, ${tar(x.t)}: ${x.b}`));k.append(h)}}
 const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
 const ozet=fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()});
 ozet.then(v=>{
@@ -63,6 +71,7 @@ ozet.then(v=>{
   sat('Planlı','m',`${gel.length} video`);
   sat('Sırada bekleyen','s',`${h.stok.length} video`);
   k.append(s);
+  if(h.oto)otomasyon(k,h.oto,simdi);
   if(h.tiktok)tiktok(k,h.tiktok,bugun);
   const d=$('details',h.planli.length+h.stok.length+h.engel.length?'':'yok');d.append($('summary','','Videoların adlarını göster'));
   liste(d,'Planlı videolar','m',gel.map(p=>[`${tar(p.t)} ${saat(p.t)}`,p.b,p.d]));

@@ -157,7 +157,55 @@ def topla(simdi):
     satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
     H.append(hesap("Kıpır Kukla", C, 1,
                    [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
+    for h in H:
+        h["oto"] = otomasyon(h["ad"], simdi)
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
+
+
+# hesap: (depo, planlayan iş akışı, topla.py'nin çıktısı, dosyada birden çok hesap varsa Buffer kanalı)
+OTO = {"Randomania": ("randomania-videos", "randomania-plan.yml", "izlenme_ham_randomania.json", None),
+       "Merak Köşesi": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1652f05ead0a865d4062ac"),
+       "Bunu Biliyor musun": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b16533b5ead0a865d4064c9"),
+       "Gizli Dosya": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1653855ead0a865d40671a"),
+       "Animasyon Tarih": ("animasyontarih-videos", "insta-plan.yml", "izlenme_ham.json", None),
+       "Esnaf Sokağı": ("SNEYVER42-esnaf-sokagi", "paylas.yml", "izlenme_ham.json", None),
+       "Nur Yolu": ("nur-yolu-videos", "paylas.yml", "izlenme_ham.json", None),
+       "Kıpır Kukla": ("cocuk-shorts", "paylas.yml", "izlenme_ham.json", None)}
+
+
+def araliksiz(ileri, bugun):
+    """Bugünden (bugünkü çıktıysa yarından) başlayıp her günü dolu olan planın son günü."""
+    gun, son = {t[:10] for t in ileri}, None
+    g = bugun if bugun.isoformat() in gun else bugun + timedelta(days=1)
+    while g.isoformat() in gun:
+        son, g = g.isoformat(), g + timedelta(days=1)
+    return son
+
+
+def otomasyon(ad, simdi):
+    """Buffer'daki gerçek plan ve gece planlayıcısının son çalışması. Okunamayan parça boş kalır, sayfa yine yayınlanır."""
+    depo, akis, dosya, kanal = OTO[ad]
+    c = {"son": None, "tamam": None, "kontrol": None, "planli": None, "bitis": None, "hata": []}
+    try:
+        r = urllib.request.Request(f"https://api.github.com/repos/SNEYVER42/{depo}/actions/workflows/{akis}/runs?event=schedule&status=completed&per_page=1")
+        if os.environ.get("GH_TOKEN"):
+            r.add_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
+        with urllib.request.urlopen(r, timeout=30) as y:
+            x = json.load(y)["workflow_runs"][0]
+        c["son"] = datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes")
+        c["tamam"] = x["conclusion"] == "success"
+    except Exception as e:
+        print("planlayıcı durumu okunamadı:", ad, e)
+    try:
+        ham = json.loads(oku(depo, "paylasim/" + dosya))
+        # Ya Tutarsa ve Evin Sesi, Kıpır Kukla'nın Buffer'ında yalnız izlenme için bağlı
+        P = [p for p in ham["plan"] if p["s"].capitalize() in {x.capitalize() for x in ADRES[ad]} and (not kanal or p["k"] == kanal)]
+        ileri = [p["t"] for p in P if p["d"] == "scheduled" and p["t"] > simdi.isoformat()]
+        c |= {"kontrol": ham["plan_zaman"], "planli": len(set(ileri)), "bitis": araliksiz(ileri, simdi.date()),
+              "hata": [{"s": p["s"], "t": p["t"], "b": p["m"].split("\n")[0]} for p in P if p["d"] == "error"]}
+    except Exception as e:
+        print("Buffer planı okunamadı:", ad, type(e).__name__, e)
+    return c
 
 
 # Kendi kendini sınama: yıl dönümü ve stok bitiş hesabı
@@ -165,6 +213,8 @@ _s = datetime(2026, 12, 22, 15, 0, tzinfo=TR)
 assert tarih("2 Oca 20:10 planlı", _s) == "2027-01-02T20:10:00+03:00" and tarih("sırada · 2 Oca 20:10", _s) is None
 assert bitis([{"t": "2026-12-23T10:00"}, {"t": "2026-12-23T20:00"}], 3, 2, date(2026, 12, 22)) == "2026-12-25"
 assert bitis([{"t": "2026-12-22T20:00"}], 0, 0, date(2026, 12, 22)) == "2026-12-22"
+
+assert araliksiz(["2026-12-25T20:00", "2026-12-26T20:00", "2027-01-14T20:00"], date(2026, 12, 24)) == "2026-12-26" and araliksiz([], date(2026, 12, 24)) is None
 
 if __name__ == "__main__":
     d = topla(datetime.now(TR))
