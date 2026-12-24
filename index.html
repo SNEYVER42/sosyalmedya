@@ -57,7 +57,9 @@ function otomasyon(k,o,simdi){const eski=!o.son||simdi-new Date(o.son)>36*36e5,i
  if(o.son)d.append($('span','',`Son çalışma ${tar(o.son)} ${saat(o.son)}`));
  if(o.planli!=null)d.append($('span','',`Buffer'da ${o.planli} planlı video`),...(o.bitis?[$('span','',`Her gün dolu, son gün ${tar(o.bitis)}`)]:[]));
  k.append(d);
- if(o.hata.length){const h=$('details','od kotu');h.append($('summary','',`⚠ ${o.hata.length} video çıkmadı`));for(const x of o.hata)h.append($('span','',`${SERVIS[x.s]||x.s}, ${tar(x.t)}: ${x.b}`));k.append(h)}}
+ const Y=o.hata.filter(x=>x.y),Z=o.hata.filter(x=>!x.y);
+ if(Y.length){const h=$('details','od');h.append($('summary','',`🔁 ${Y.length} video yeni güne alınıyor`));for(const x of Y)h.append($('span','',`${SERVIS[x.s]||x.s}, ${tar(x.y)}: ${x.b}`));k.append(h)}
+ if(Z.length){const h=$('details','od kotu');h.append($('summary','',`⚠ ${Z.length} video çıkmadı`));for(const x of Z)h.append($('span','',`${SERVIS[x.s]||x.s}, ${tar(x.t)}: ${x.b}`));k.append(h)}}
 const paylasilan=(h,gel)=>{const n=h.paylasilan+h.planli.length-gel.length,y=Object.values(h.yatay).filter(v=>new Date(v[1])<=Date.now()).length;return `${n} video`+(y?` (${y} yatay, ${n-y} Reels)`:'')};
 const profil=fetch('profil/liste.json?'+Date.now()).then(r=>r.ok?r.json():{}).catch(()=>({}));
 const ozet=fetch('ozet.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()});

@@ -30,12 +30,12 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     for durum, sart in (("scheduled", ""), ("error", ""), ("sent", ",dueAt:{start:$s}")):
         after = None
         while True:
-            d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[%s]%s}},first:100,after:$a){edges{node{channelId dueAt text assets{source}}}pageInfo{endCursor hasNextPage}}}' % (durum, sart) if sart else
-                    'query($o:OrganizationId!,$a:String){posts(input:{organizationId:$o,filter:{status:[%s]}},first:100,after:$a){edges{node{channelId dueAt text assets{source}}}pageInfo{endCursor hasNextPage}}}' % durum,
+            d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[%s]%s}},first:100,after:$a){edges{node{channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % (durum, sart) if sart else
+                    'query($o:OrganizationId!,$a:String){posts(input:{organizationId:$o,filter:{status:[%s]}},first:100,after:$a){edges{node{channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % durum,
                     {"o": o["id"], "a": after, **({"s": simdi.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()} if sart else {})})["posts"]
             for n in (e["node"] for e in d["edges"]):
                 if n["dueAt"]:
-                    plan.append({"d": durum, "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "k": n["channelId"], "m": (n["text"] or "").strip()[:80],
+                    plan.append({"d": durum, "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "k": n["channelId"], "m": (n["text"] or "").strip()[:80], **({"n": (n.get("error") or {}).get("message") or ""} if durum == "error" else {}),
                                  "f": ((n.get("assets") or [{}])[0].get("source") or "").split("?")[0].rsplit("/", 1)[-1], "t": datetime.fromisoformat(n["dueAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes")})
             if not d["pageInfo"]["hasNextPage"]:
                 break

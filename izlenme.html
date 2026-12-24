@@ -80,7 +80,7 @@ function durum(h,d){const s=$('div','du'),T=tk(h),A=h.videolar.map(v=>[v,topla(P
  if(T)s.append(tkp(h));
  if(d)s.append($('span',d.gun<10?'kotu':'',d.gun>0?`${d.gun<10?'⚠':'🎬'} ${d.gun} günlük video kaldı`:d.gun==0?'⚠ Son video bugün':'⚠ Planlı video yok'));
  if(A&&A[1]>0)s.append($('span','tam',$('span','ok up',`▲ +${say(A[1])}`),` en çok artan: ${A[0].b}`));
- if(d)for(const x of d.hata)s.append($('span','tam kotu',`⚠ ${tar(x.t)} çıkmadı (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
+ if(d)for(const x of d.hata)s.append($('span',x.y?'tam':'tam kotu',`${x.y?`🔁 ${tar(x.y)} günü çıkacak`:`⚠ ${tar(x.t)} çıkmadı`} (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
  return s}
 function son(h,D){const L=son3(h),R=rekor(h),V=[...L.filter(v=>v!=R),R];
  const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');

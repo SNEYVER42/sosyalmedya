@@ -216,6 +216,21 @@ def araliksiz(ileri, bugun):
     return son
 
 
+def yeniden(P, simdi):
+    """Randomania YouTube: Buffer'ın 24 saatte 1 Shorts sınırına takılan videoyu randomania_plan.py boş ilk güne kendisi koyar.
+    Son 10 günün böyle videolarına tahmini yeni günü ("y") yazılır; başka sebeple çıkmayanlar hata olarak kalır."""
+    dolu = {p["t"][:10] for p in P if p["s"] == "youtube" and p["d"] in ("scheduled", "sent")}
+    H, g = [], simdi.date() + timedelta(days=1)
+    for p in sorted((p for p in P if p["d"] == "error"), key=lambda p: p["t"]):
+        x = {"s": p["s"], "t": p["t"], "b": p["m"].split("\n")[0]}
+        if p["s"] == "youtube" and "daily posting limit" in p.get("n", "") and p["t"] > (simdi - timedelta(days=10)).isoformat():
+            while g.isoformat() in dolu:
+                g += timedelta(days=1)
+            x["y"] = g.isoformat(); dolu.add(x["y"])
+        H.append(x)
+    return H
+
+
 def otomasyon(ad, simdi):
     """Buffer'daki gerçek plan ve gece planlayıcısının son çalışması. Okunamayan parça boş kalır, sayfa yine yayınlanır."""
     depo, akis, dosya, kanal = OTO[ad]
@@ -236,7 +251,7 @@ def otomasyon(ad, simdi):
         P = [p for p in ham["plan"] if p["s"].capitalize() in {x.capitalize() for x in ADRES[ad]} and (not kanal or p["k"] == kanal)]
         ileri = [p["t"] for p in P if p["d"] == "scheduled" and p["t"] > simdi.isoformat()]
         c |= {"kontrol": ham["plan_zaman"], "planli": max(Counter(p["s"] for p in P if p["d"] == "scheduled" and p["t"] in ileri).values(), default=0), "bitis": araliksiz(ileri, simdi.date()),
-              "hata": [{"s": p["s"], "t": p["t"], "b": p["m"].split("\n")[0]} for p in P if p["d"] == "error"]}
+              "hata": yeniden(P, simdi) if ad == "Randomania" else [{"s": p["s"], "t": p["t"], "b": p["m"].split("\n")[0]} for p in P if p["d"] == "error"]}
     except Exception as e:
         print("Buffer planı okunamadı:", ad, type(e).__name__, e)
     return c
@@ -249,6 +264,9 @@ assert bitis([{"t": "2026-12-23T10:00"}, {"t": "2026-12-23T20:00"}], 3, 2, date(
 assert bitis([{"t": "2026-12-22T20:00"}], 0, 0, date(2026, 12, 22)) == "2026-12-22"
 
 assert araliksiz(["2026-12-25T20:00", "2026-12-26T20:00", "2027-01-14T20:00"], date(2026, 12, 24)) == "2026-12-26" and araliksiz([], date(2026, 12, 24)) is None
+
+_h = lambda d, t, n="": {"s": "youtube", "d": d, "t": t + "T21:00+03:00", "m": "x", "n": n}
+assert [x.get("y") for x in yeniden([_h("scheduled", "2026-12-23"), _h("error", "2026-12-18", "daily posting limit"), _h("error", "2026-12-19", "video bozuk"), _h("error", "2026-12-20", "daily posting limit")], _s)] == ["2026-12-24", None, "2026-12-25"]
 
 if __name__ == "__main__":
     d = topla(datetime.now(TR))
