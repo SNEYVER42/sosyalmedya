@@ -1,6 +1,6 @@
 """Depolardaki günlük izlenme dosyalarını (topla.py) video video birleştirir -> izlenme.json (izlenme.html okur), geçmiş -> gecmis.json.
 Kullanım: izlenme.py <depoların klasörü>. Başka sitede ön izlemesi olmayan videolar onizle.txt'ye yazılır, yayinla.yml üretir."""
-import csv, difflib, html, json, os, re, urllib.request
+import csv, difflib, html, json, os, re, time, urllib.request
 from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import quote
@@ -33,7 +33,7 @@ def bul(g, plan, tek):
         return g["f"]
     if not g["m"]:
         return None
-    f = next((f for m, f in ELLE.items() if g["m"].startswith(m)), None)
+    f = next((f for m, f in ELLE.items() if g["m"].startswith(m) and g["t"] < "2026-12-25"), None)
     if f:
         return f
     for f, p in plan.items():
@@ -121,8 +121,15 @@ def planlar():
 
 def youtube_akis(kanal):
     """Kanal akışından izlenmeler. shortcut: akış son 15 videoyu verir; eskisi Buffer'da da yoksa son bilinen sayıda kalır, o zaman YouTube API gerekir."""
-    with urllib.request.urlopen(f"https://www.youtube.com/feeds/videos.xml?channel_id={kanal}", timeout=30) as r:
-        G = r.read().decode().split("<entry>")[1:]
+    for i in range(4):  # akış sık sık 404/503 veriyor; yüklemeler listesi aynı bilgiyi taşır
+        try:
+            with urllib.request.urlopen("https://www.youtube.com/feeds/videos.xml?" + (f"playlist_id=UU{kanal[2:]}" if i % 2 else f"channel_id={kanal}"), timeout=30) as r:
+                G = r.read().decode().split("<entry>")[1:]
+            break
+        except OSError:
+            if i == 3:
+                raise
+            time.sleep(8)
     al = lambda d, g: html.unescape(re.search(d, g)[1])
     return [{"id": "yt:" + al(r"<yt:videoId>([^<]+)", g), "k": kanal, "s": "youtube", "m": al(r"<title>([^<]+)", g), "f": "", "v": int(al(r'views="(\d+)"', g)),
              "t": datetime.fromisoformat(al(r"<published>([^<]+)", g)).astimezone(TR).isoformat(timespec="minutes")} for g in G]
@@ -202,10 +209,10 @@ def main():
             v = {"b": sade(plan["b"]) if plan else re.split(r"\s*[#\U0001f000-\U0001faff\u2600-\u27bf]", max((g["m"] for g in x["g"]), key=lambda m: len(m.split("\n")[0])).split("\n")[0])[0][:80], "t": t, "p": p}
             if f and f in finaller(depo):
                 v["i"] = f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"
-                if depo not in onz:
+                if depo not in onz and t > (datetime.fromisoformat(ham["zaman"]) - timedelta(days=120)).isoformat():  # site 1 GB sınırını aşmasın
                     v["o"] = "onizleme/" + quote(f)
                     onizle.append(f'{f}\t{v["i"]}')
-                elif f in onz[depo]:
+                elif f in onz.get(depo, ()):
                     v["o"] = f"{SITE}/{depo}/previews/{quote(f)}"
             yt = next((g["y"] for g in x["g"] if g.get("y")), None)
             if yt:

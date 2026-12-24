@@ -2,7 +2,7 @@
 Diğer depoların izlenme-topla.yml iş akışı bu dosyayı indirip kendi anahtarıyla çalıştırır. Env: BUFFER_TOKEN, OUT."""
 import json, os, sys, urllib.request
 from datetime import datetime, timedelta, timezone
-TR = timezone(timedelta(hours=3)); GUN = 120
+TR = timezone(timedelta(hours=3)); GUN = 365
 
 
 def gql(q, v=None):
@@ -15,6 +15,10 @@ def gql(q, v=None):
 
 
 simdi, out = datetime.now(TR), []
+if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and os.path.exists(os.environ["OUT"]):
+    with open(os.environ["OUT"], encoding="utf-8") as f:
+        if json.load(f)["zaman"][:10] == simdi.strftime("%Y-%m-%d"):  # yedek çalışma sabah ölçümünü ezmesin, aralık 24 saat kalsın
+            print("Bugün ölçülmüş"); sys.exit()
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     servis = {c["id"]: c["service"] for c in gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service}}', {"o": o["id"]})["channels"]}
     after = None

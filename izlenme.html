@@ -35,7 +35,7 @@ const say=n=>n.toLocaleString('tr-TR'),tz={timeZone:'Europe/Istanbul'},tar=(d,o)
 // [şimdi, önceki] listesi -> {v: toplam, f: fark | null, o: önceki toplam}; öncekisi bilinmeyenler farka girmez
 const topla=l=>{let v=0,f=null,o=0;for(const [a,b] of l){v+=a;if(b!=null){f=(f??0)+a-b;o+=b}}return{v,f,o}};
 function ok({f,o}){if(f==null)return $('span','ok sabit','ilk ölçüm');if(!f)return $('span','ok sabit','değişmedi');
- const y=o?Math.abs(f)/o*100:null;return $('span','ok '+(f>0?'up':'down'),`${f>0?'▲ +':'▼ −'}${say(Math.abs(f))}`+(y==null?' (yeni)':` (%${y.toLocaleString('tr-TR',{maximumFractionDigits:y<10?1:0})})`))}
+ const y=o?Math.abs(f)/o*100:null;return $('span','ok '+(f>0?'up':'down'),`${f>0?'▲ +':'▼ −'}${say(Math.abs(f))}`+(y==null?'':` (%${y.toLocaleString('tr-TR',{maximumFractionDigits:y<10?1:0})})`))}
 const P=v=>Object.values(v.p),fark=v=>topla(P(v)).f??-1e9;
 const goz=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){e.target.src=e.target.dataset.src;goz.unobserve(e.target)}},{rootMargin:'300px'});
 function ac(v){id('dt').textContent=v.b;id('dv').src=v.o;id('di').hidden=!v.i;if(v.i)id('di').href=v.i;id('d').showModal();id('dv').play().catch(()=>{})}
@@ -44,17 +44,17 @@ function onizleme(v){
  if(v.o){const b=$('button','on'),m=$('video');m.muted=true;m.playsInline=true;m.preload='metadata';m.dataset.src=v.o+'#t=0.5';m.onerror=()=>b.classList.add('bos');goz.observe(m);b.append(m);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
  if(v.y){const a=$('a','on'+(v.i?'':' yatay')),i=$('img');i.alt='';i.loading='lazy';i.src=`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/mqdefault.jpg`;a.append(i);a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.y);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',"YouTube'da izle: "+v.b);return a}
  return $('span','on bos')}
-function video(v,cok){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c,a),$('b','',say(x.v)),ok(x));
+function video(v,cok,once){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c,a),$('b','',say(x.v)),ok(x));
  for(const a of cok)if(v.p[a])sat(a,topla([v.p[a]]),'pf l-'+a.toLowerCase());if(P(v).length>1)sat('Toplam',topla(P(v)),'t');
  const l=$('p');if(v.o){const b=$('a','ind','▶ İzle');b.href=v.o;b.onclick=e=>{e.preventDefault();ac(v)};l.append(b)}
  if(v.i){const a=$('a','ind','⬇ İndir');a.href=v.i;l.append(a)}
- return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`),s,l))}
+ return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');
  d.append($('summary','',$('div','',$('h2','',h.ad),$('small','',`${h.videolar.length} video`)),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
  d.addEventListener('toggle',()=>{if(!d.open||ic.firstChild)return;
   const pl=$('div','pl');for(const p of h.platform){const x=topla(h.videolar.filter(v=>v.p[p]).map(v=>v.p[p]));pl.append($('div',p.toLowerCase(),$('span','pf l-'+p.toLowerCase(),p),$('b','',say(x.v)),ok(x)))}
   const l=$('div'),B={'En çok izlenen':(a,b)=>topla(P(b)).v-topla(P(a)).v,'En çok artan':(a,b)=>fark(b)-fark(a),'En yeni':(a,b)=>new Date(b.t)-new Date(a.t)},s=$('div','sec');
-  const sirala=b=>{for(const x of s.children)x.setAttribute('aria-pressed',x==b);l.replaceChildren(...[...h.videolar].sort(B[b.textContent]).map(v=>video(v,h.platform)))};
+  const sirala=b=>{for(const x of s.children)x.setAttribute('aria-pressed',x==b);l.replaceChildren(...[...h.videolar].sort(B[b.textContent]).map(v=>video(v,h.platform,h.once)))};
   for(const a in B){const b=$('button','',a);b.onclick=()=>sirala(b);s.append(b)}
   ic.append(pl,$('p','',h.once?`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}, karşılaştırılan ölçüm ${tar(h.once)} ${saat(h.once)}.`:`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}. Artışlar bir sonraki günün ölçümünde görünür.`),s,l);sirala(s.firstChild)});
  return d}

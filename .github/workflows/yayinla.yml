@@ -24,7 +24,8 @@ jobs:
             git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r"
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
-          python3 izlenme.py "$RUNNER_TEMP/d"
+          # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
+          python3 izlenme.py "$RUNNER_TEMP/d" || { git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
           cp index.html izlenme.html ozet.json izlenme.json site/
       - uses: actions/cache/restore@v4
         with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
@@ -39,6 +40,8 @@ jobs:
             curl -sfL -o /tmp/in.mp4 "$u" || { echo "yok: $f"; continue; }
             ffmpeg -nostdin -v error -y -i /tmp/in.mp4 -vf scale=480:-2 -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 80k -movflags +faststart "/tmp/out.mp4" && mv /tmp/out.mp4 "onizleme/$f" && echo yeni=1 >> "$GITHUB_OUTPUT"
           done < onizle.txt
+          cut -f1 onizle.txt > /tmp/liste
+          if [ -s /tmp/liste ]; then ls onizleme | { grep -vxFf /tmp/liste || true; } | while read -r x; do rm "onizleme/$x"; done; fi
           du -sh onizleme
       - if: steps.onizle.outputs.yeni == '1'
         uses: actions/cache/save@v4
