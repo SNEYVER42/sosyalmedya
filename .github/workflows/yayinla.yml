@@ -26,7 +26,7 @@ jobs:
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
           # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
           python3 izlenme.py "$RUNNER_TEMP/d" || { git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
-          cp index.html izlenme.html ozet.json izlenme.json site/
+          cp index.html izlenme.html ozet.json izlenme.json hesaplar.json site/
       - uses: actions/cache/restore@v4
         with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
       - name: Eksik ön izlemeleri üret   # Esnaf Sokağı ve Nur Yolu'nun kendi ön izleme sitesi yok; depoyu şişirmesin diye önbellekte durur
