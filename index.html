@@ -37,7 +37,7 @@ footer{margin-top:20px;font-size:14px;color:var(--soluk)}
 @media(max-width:640px){.kay{grid-auto-rows:auto}}
 </style></head><body>
 <header><h1>Sosyal Medya</h1><p id="ust" role="status">Yükleniyor…</p><p><a href="izlenme.html" style="display:inline-block;padding:10px 0;color:var(--mavi);font-weight:700">▲ Video izlenmeleri ve günlük artışlar</a></p></header>
-<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span><span class="em">✅ Yeterli: 10 gün ve üstü</span><span class="em">🙂 Orta: 4–9 gün</span><span class="em">⚠️ Riskli: 3 gün</span><span class="em">🚨 Az: 2 gün ve altı</span></p><div class="kay"></div>
+<details id="hs" class="h"><summary>Hesap tablosu</summary><p id="hd" role="status">Yükleniyor…</p><p class="ac"><span style="--r:#1f7a47">Tam otomatik</span><span style="--r:#1d5fc4">Karışık: bir kısmı otomatik, bir kısmı sende</span><span style="--r:#b84a00">Manuel: hepsi sende</span><span class="em">✅ Yeterli: 4 gün ve üstü</span><span class="em">⚠️ Riskli: 3 gün</span><span class="em">🚨 Az: 2 gün ve altı</span></p><div class="kay"></div>
 <div class="dg"><button id="hz">Düzenle</button><button id="he" hidden>+ Hesap ekle</button><button id="hk" class="kyd" hidden>Tüm cihazlara kaydet</button><button id="hg" hidden>Değişiklikleri geri al</button></div></details>
 <main id="g"></main>
 <footer>GitHub bu sayfayı her saat ve gece 00:00'da kendisi yeniler. Saati geçen planlı video “paylaşıldı” sayılır.</footer>
@@ -117,7 +117,7 @@ fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.jso
     else{e.append(mail);if(j<4){const t=r[j+7]||sonGun(r[0],ad,plan),a=$('div','al'+(!plan||plan.includes('otomatik')?'':plan.startsWith('Elle')?' el':' sn'));a.append($('span','',plan||'Kullanılmıyor'));
      const kg=t?kalanGun(t,bg):-1;if(plan&&kg!=null)enAz=enAz==null?kg:Math.min(enAz,kg);if(plan)a.append($('b',kg==null||kg>3?'':kg>2?'ris':'az',!t?'Tarih yok':plan.startsWith('Elle')?'Hazır: '+t:t+(/Eylül|Ekim/.test(t)?'’e':'’a')+' kadar'));d.append(a)}}
     k.append(d)}
-   if(enAz!=null){const [em,yz]=enAz>9?['✅','Yeterli']:enAz>3?['🙂','Orta']:enAz>2?['⚠️','Riskli']:['🚨','Az'],w=$('div','drm');w.append($('span','',em),$('b','',yz));w.title=enAz<0?'Plan bitti':`En yakın son güne ${enAz} gün var`;bas.append(w)}
+   if(enAz!=null){const [em,yz]=enAz>3?['✅','Yeterli']:enAz>2?['⚠️','Riskli']:['🚨','Az'],w=$('div','drm');w.append($('span','',em),$('b','',yz));w.title=enAz<0?'Plan bitti':`En yakın son güne ${enAz} gün var`;bas.append(w)}
    if(dz){const x=$('button','','Sil');x.setAttribute('aria-label',`${r[0]||'Yeni hesap'} kutusunu sil`);x.onclick=()=>{if(confirm(`“${r[0]||'Yeni hesap'}” silinsin mi?`)){s.splice(i,1);ciz()}};bas.append(x)}return k}));durum()};
  id('hz').onclick=()=>{const dz=kay.classList.toggle('dz');id('hz').textContent=dz?'Düzenlemeyi bitir':'Düzenle';id('he').hidden=!dz;ciz()};
  id('he').onclick=()=>{s.push(v.sutunlar.map(()=>''));ciz();kay.lastChild.querySelector('.hc').focus()};
