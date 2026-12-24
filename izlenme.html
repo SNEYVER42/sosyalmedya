@@ -39,8 +39,9 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 .hz{border-top:1px solid var(--cizgi);padding:8px 0}.hz>summary{cursor:pointer;font-weight:700;min-height:36px}.hz table{border-collapse:collapse;width:100%;max-width:720px;font-size:15px}.hz th,.hz td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--cizgi)}.hz th:first-child,.hz td:first-child{text-align:left}.hz h3{margin:14px 0 4px;font-size:16px}.hz ol{margin:0;padding-left:22px}#hf{margin-bottom:16px;--k:var(--mavi)}
 .du{display:flex;flex-wrap:wrap;gap:4px 18px;padding:8px 12px 0;font-size:15px}.du .tam{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.du .kotu{color:var(--kirmizi);font-weight:700}
 .tkp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:15px}.tkp>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+header{position:relative}#hs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;margin-top:8px}#hs>span{display:inline-flex;align-items:center;gap:6px}#hs .pf{font-size:22px}@media(min-width:800px){#hs{position:absolute;top:24px;right:0;margin:0}}
 </style></head><body>
-<header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div></header>
+<header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div><div id="hs"></div></header>
 <details class="k" id="hf" hidden><summary><div><h2>Haftalık özet</h2><small id="ha"></small></div><span></span></summary><div class="ic" id="hi"></div></details>
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler her gün 07:00 ve 20:00'de ölçülür.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
@@ -100,6 +101,7 @@ Promise.all([fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;
  if(!K.length)throw 'henüz ölçüm yok';
  const v=h=>topla(h.videolar.flatMap(P)).v;K.sort((a,b)=>v(b)-v(a));
  const T=topla(K.flatMap(h=>h.videolar.flatMap(P)));id('top').append($('b','',say(T.v)),'toplam izlenme',ok(T));
+ id('hs').append(...['Instagram','TikTok','YouTube'].map(p=>$('span','',$('span','pf l-'+p.toLowerCase(),$('span','gz',p),K.filter(h=>h.platform.includes(p)).length),'hesap')));
  id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${tar(K.map(h=>h.zaman).sort().at(-1),{weekday:'long'})}.`;
  id('g').append(...K.map(kanal));
  id('sg').append(...K.filter(h=>h.videolar.length).sort((a,b)=>izl(son3(b))-izl(son3(a))).map(h=>son(h,D)));id('s').hidden=false
