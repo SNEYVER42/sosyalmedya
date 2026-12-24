@@ -24,7 +24,7 @@ summary::-webkit-details-marker{display:none}.k>summary::after{content:'';width:
 dialog{border:0;border-radius:12px;padding:12px;background:var(--card);color:inherit;width:min(420px,94vw);max-height:96dvh}dialog::backdrop{background:#000b}dialog iframe{width:100%;height:70dvh;border:0;border-radius:8px;background:#000;display:block}dialog video{width:100%;max-height:70dvh;border-radius:8px;background:#000;display:block}dialog h3{margin:0 0 8px;font-size:17px}dialog div{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .duzen{display:grid;gap:18px;align-items:start}.son{background:var(--card);border-radius:12px;box-shadow:0 1px 4px #0002;padding:14px 16px}.son h2{margin:0;font-size:20px}.son>p{margin:2px 0 0;color:var(--soluk);font-size:14px}
 .son h3{display:flex;justify-content:space-between;gap:10px;margin:14px 0 0;padding-top:12px;border-top:2px solid var(--cizgi);font-size:17px}.son h3 span{font-weight:400;font-size:14px;color:var(--soluk);white-space:nowrap}
-.uc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}.g .on,.g .on.yatay{width:100%;height:auto;aspect-ratio:3/4}.g b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.g small{display:block;color:var(--soluk);font-size:13px}
+.uc{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin-top:8px}.g .on,.g .on.yatay{width:100%;height:auto;aspect-ratio:3/4}.g b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:14px;line-height:1.3;overflow-wrap:anywhere}.g small{display:block;color:var(--soluk);font-size:13px}
 .g .n{display:grid;gap:2px;font-size:15px;font-variant-numeric:tabular-nums}.gz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(480px,100%),1fr));gap:22px 28px;margin-top:14px}
 .son h3{align-items:center;margin:0;padding:8px 12px;border:0;border-radius:10px;background:var(--k);color:#fff}.son h3 .ha{flex:1;font-weight:700;font-size:18px;color:#fff;white-space:normal}.son h3 .hs{color:#fff}
@@ -37,7 +37,7 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 @media(max-width:420px){body{padding-inline:10px}.k>summary,.ic{padding-inline:12px}.s{font-size:14px;gap:0 6px}.v{grid-template-columns:64px minmax(0,1fr);gap:10px}.on{width:64px;height:114px}.sec button{padding:0 9px;font-size:15px}}
 </style></head><body>
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div></header>
-<div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Başta hesabın en çok izlenen videosu, yanında son 3 paylaşımı. Hepsi izlenmeye göre sıralı.</p><div class="sg" id="sg"></div></aside></div>
+<div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gündeki videoları, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, bir önceki güne ait ölçüme göredir. İzlenmeler günde bir kez, sabah ölçülür.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" allowfullscreen hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
 <script>
@@ -65,12 +65,12 @@ function video(v,cok,once){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
 const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18'};
 const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true');if(h.profil){const i=$('img');i.alt='';i.src=h.profil;i.onerror=()=>i.remove();f.append(i)}return f};
-const izl=l=>topla(l.flatMap(P)).v,son3=h=>[...h.videolar].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,3).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
-function son(h){const L=son3(h),R=rekor(h),D=[R,...L.filter(v=>v!=R)];
- const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad),$('span','hs',`Son ${L.length} video: ${say(izl(L))}`)),$('div','uc',...D.map(v=>{const n=$('div','n');
+const izl=l=>topla(l.flatMap(P)).v,gunu=x=>new Date(x).toLocaleDateString('sv-SE',tz),sinir=gunu(Date.now()-3*864e5),son3=h=>h.videolar.filter(v=>gunu(v.t)>=sinir).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
+function son(h){const L=son3(h),R=rekor(h),D=[...L.filter(v=>v!=R),R];
+ const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad),$('span','hs',L.length?`Son 3 gün: ${L.length} video, ${say(izl(L))} izlenme`:'Son 3 günde video yok')),$('div','uc',...D.map(v=>{const n=$('div','n');
   for(const a of h.platform)if(v.p[a])n.append($('span','pf l-'+a.toLowerCase(),$('span','gz',a),say(v.p[a][0])));
   const T=topla(P(v));if(T.f!=null)n.append(ok(T));
-  return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');return s}
+  return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',D.length==5?5:4);return s}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');d.style.setProperty('--k',RENK[h.ad]||'#3b2516');
  d.append($('summary','',$('div','bs',foto(h),$('div','',$('h2','',h.ad),$('small','',`${h.videolar.length} video`))),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
  d.addEventListener('toggle',()=>{if(!d.open||ic.firstChild)return;
