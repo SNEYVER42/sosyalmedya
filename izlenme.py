@@ -178,9 +178,7 @@ def main():
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
         for g in G:
-            # 22 Aralık sayımı gönderi kimliği olmadan, "kanal|dakika" anahtarıyla eklendi
-            tohum = kayit["v"].pop(f'{g["k"]}|{g["t"][:16]}', None)
-            kayit["v"].setdefault(g["id"], {}).update({**(tohum or {}), gun: g["v"]})
+            kayit["v"].setdefault(g["id"], {})[gun] = g["v"]
         kayit["olcum"][gun] = ham["zaman"]
         sinir = (datetime.fromisoformat(gun) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")
         kayit["olcum"] = {d: z for d, z in kayit["olcum"].items() if d >= sinir}
