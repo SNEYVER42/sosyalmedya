@@ -1,0 +1,23 @@
+name: deneme
+on: {push: {branches: [deneme3], paths: ['.github/workflows/deneme.yml']}}
+permissions: {contents: write}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q "yt-dlp[default,curl-cffi]"; mkdir -p dn3
+          python3 - <<'P' > dn3/takip.txt 2>&1 || true
+          import re, json
+          from curl_cffi import requests as r
+          for h in ("evin.sesi", "randomaniatr"):
+              t = r.get(f"https://www.tiktok.com/@{h}", impersonate="chrome").text
+              print(h, len(t), re.findall(r'"(?:followerCount|heartCount|videoCount)":\d+', t)[:6])
+          for c in ("UC8biopJT6TIQX-6K_S_8Zew", "UCkpTrmyTlNqM8-gXJojWLYg"):
+              t = r.get(f"https://www.youtube.com/channel/{c}", impersonate="chrome", headers={"Accept-Language": "en"}).text
+              print(c, len(t), re.findall(r'[\d.,]+[KMB]? subscribers?', t)[:4])
+          P
+          yt-dlp --flat-playlist -J -I 1:1 "https://www.youtube.com/@randomania_tr/shorts" 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('channel_id'), d.get('channel_follower_count'))" >> dn3/takip.txt || true
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm sonuc3; git push -q
