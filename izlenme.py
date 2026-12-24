@@ -167,6 +167,11 @@ def main():
         gun = ham["zaman"][:10]
         G = [g for g in ham["gonderi"] if g["s"] in PL and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
+        if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
+            for y, (b, t) in next(h for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"] if h["ad"] == ad)["yatay"].items():
+                g = next((g for g in G if g["s"] == "youtube" and abs(datetime.fromisoformat(g["t"]) - datetime.fromisoformat(t)) <= timedelta(minutes=10)), None)
+                if g:
+                    kayit.setdefault("ad", {}).setdefault(g["id"], [b, y])
         if ad in YT_KANAL:
             try:
                 youtube_ekle(G, youtube_akis(YT_KANAL[ad]), kayit["yt"], kayit.setdefault("ad", {}))
