@@ -63,11 +63,15 @@ def gercek(C, G, simdi):
     al = sec(G, C.get("b", {}), set(C["s"]))
     if not al or C["n"] >= 3 or not os.environ.get("APIFY_TOKEN"):  # yuva başına en çok 3 deneme: hata hakkı bitirmesin
         return
+    ham = os.environ["APIFY_TOKEN"]
+    anahtar = re.search(r"apify_api_\w+", ham)
+    if not anahtar:
+        raise ValueError(f"APIFY_TOKEN bir Apify anahtarı değil: {len(ham)} karakter, 'apify_api_' ile başlamıyor")
     C["n"] += 1
     kod = {re.search(r"/(?:reel|p)/([\w-]+)", g["l"])[1]: g["id"] for g in al}
     r = urllib.request.Request("https://api.apify.com/v2/acts/apify~instagram-reel-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.12",
                                json.dumps({"username": [f"https://www.instagram.com/reel/{k}/" for k in kod], "resultsLimit": 1}).encode(),
-                               {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["APIFY_TOKEN"].strip()})
+                               {"Content-Type": "application/json", "Authorization": "Bearer " + anahtar[0]})
     X = json.load(urllib.request.urlopen(r, timeout=330))
     v = {kod[x["shortCode"]]: x["videoPlayCount"] for x in X if x.get("shortCode") in kod and x.get("videoPlayCount")}
     print(f"::notice::Apify: {len(v)}/{len(al)} gerçek Instagram sayısı")
