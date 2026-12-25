@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v7
         with: {ref: main}   # beklemeden önceki eski kopya değil, son hali
       - name: Özeti üret
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: "${{ github.token }}", APIFY_TOKEN: "${{ secrets.APIFY_TOKEN }}"}
         run: |
           mkdir "$RUNNER_TEMP/d" site
           for r in randomania-videos animasyontarih-videos SNEYVER42-esnaf-sokagi nur-yolu-videos cocuk-shorts; do

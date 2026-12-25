@@ -269,6 +269,10 @@ def main():
             c = canli["v"].get(g["id"]) or 0
             if c > g["v"]:  # Instagram'ın açık sayfası gerçeğin yarısı kadarını verir: sayfada "en az" diye yazılır
                 g["v"], g["az"] = c, g["s"] == "instagram"
+        for g in ham["gonderi"]:
+            n, an = canli.get("g", {}).get(g["id"], (0, ""))
+            if n >= g["v"] and n:  # Apify'ın okuduğu gerçek sayı
+                g["v"], g["u"], g["az"] = n, an, False
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da

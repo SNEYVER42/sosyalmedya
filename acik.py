@@ -47,6 +47,37 @@ def ig_izlenme(m):
     return int(x[1]) if x else None
 
 
+def sec(G, once, sorulan, eski_hak=3):
+    """Apify'a sorulacak Instagram gönderileri: her kanalın en yeni 3'ü + Buffer sayısı son ölçümden beri en çok artan (en az 100) eskiler.
+    eski_hak: ölçüm başına 27 + 3 video, ayda yaklaşık 4,7 dolar; ücretsiz hak 5 dolar."""
+    yeni, G = set(), sorted(G, key=lambda g: g["t"], reverse=True)
+    for k in {g["k"] for g in G}:
+        yeni |= {g["id"] for g in [g for g in G if g["k"] == k][:3]}
+    art = lambda g: g["v"] - once.get(g["id"], g["v"])
+    eski = sorted((g for g in G if g["id"] not in yeni and art(g) >= 100), key=art, reverse=True)
+    return [g for g in G if g["id"] in yeni and g["id"] not in sorulan] + [g for g in eski if g["id"] not in sorulan][:max(0, eski_hak - len(sorulan - yeni))]
+
+
+def gercek(C, G, simdi):
+    """Uygulamadaki gerçek Instagram izlenmesi (Apify, videoPlayCount) -> C["g"] {gönderi: [izlenme, okunduğu an]}. Olmazsa Buffer ve açık sayfa sayısı kalır."""
+    al = sec(G, C.get("b", {}), set(C["s"]))
+    if not al or C["n"] >= 3 or not os.environ.get("APIFY_TOKEN"):  # yuva başına en çok 3 deneme: hata hakkı bitirmesin
+        return
+    C["n"] += 1
+    kod = {re.search(r"/(?:reel|p)/([\w-]+)", g["l"])[1]: g["id"] for g in al}
+    r = urllib.request.Request("https://api.apify.com/v2/acts/apify~instagram-reel-scraper/run-sync-get-dataset-items?maxTotalChargeUsd=0.12",
+                               json.dumps({"username": [f"https://www.instagram.com/reel/{k}/" for k in kod], "resultsLimit": 1}).encode(),
+                               {"Content-Type": "application/json", "Authorization": "Bearer " + os.environ["APIFY_TOKEN"].strip()})
+    X = json.load(urllib.request.urlopen(r, timeout=330))
+    v = {kod[x["shortCode"]]: x["videoPlayCount"] for x in X if x.get("shortCode") in kod and x.get("videoPlayCount")}
+    print(f"::notice::Apify: {len(v)}/{len(al)} gerçek Instagram sayısı")
+    if not v:
+        raise ValueError(f"sayı gelmedi: {str(X)[:150]}")
+    C["g"] = {**C["g"], **{i: [n, simdi.isoformat(timespec="minutes")] for i, n in v.items()}}
+    C["s"] += [g["id"] for g in al]
+    C["b"] = {**C.get("b", {}), **{g["id"]: g["v"] for g in G}}
+
+
 def canli(simdi):
     """Buffer izlenmeyi günde bir kez yeniler; TikTok ve son 7 günün Instagram videoları herkese açık sayfadan da okunur -> canli.json {yuva, v:{gönderi: izlenme}}.
     izlenme.py Buffer ile bunun büyüğünü alır. Okunamayan gönderi sonraki saat yeniden denenir; None: listede yok, bu yuvada bir daha aranmaz."""
@@ -55,19 +86,28 @@ def canli(simdi):
     y = yuva(simdi.isoformat())
     C = json.load(open("canli.json", encoding="utf-8")) if os.path.exists("canli.json") else {}
     if C.get("yuva") != y:
-        C = {"yuva": y, "v": {}}
+        C = {"yuva": y, "v": {}, "g": C.get("g", {}), "b": C.get("b", {})}
+    C = {"g": {}, "s": [], "n": 0, **C}  # s: bu yuvada Apify'a sorulanlar, b: Buffer'ın önceki sayıları
     if simdi.hour < 7:
         return
-    son, ig, tt = (simdi - timedelta(days=7)).isoformat(), {}, {}
+    son, ig, tt, hepsi = (simdi - timedelta(days=7)).isoformat(), {}, {}, []
     for depo, dosya in dict.fromkeys((k[1], k[2]) for k in KAYNAK if k[1]):
         ham = json.loads(oku(depo, "paylasim/" + dosya))
         for g in ham["gonderi"] if yuva(ham["zaman"]) == y else ():
+            if g["s"] == "instagram" and re.search(r"/(?:reel|p)/", g.get("l") or ""):
+                hepsi.append(g)
             if g["id"] in C["v"] or not g.get("l"):
                 continue
             if g["s"] == "instagram" and g["t"] > son and (k := re.search(r"/(?:reel|p)/([\w-]+)", g["l"])):
                 ig[g["id"]] = k[1]
             elif g["s"] == "tiktok" and (k := re.search(r"/@([\w.]+)/(?:video|photo)/(\d+)", g["l"])):
                 tt.setdefault(k[1], {})[g["id"]] = k[2]
+    yaz = lambda: json.dump(C, open("canli.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    try:
+        gercek(C, hepsi, simdi)
+    except Exception as e:
+        print(f"::warning::Apify okunamadı: {type(e).__name__} {e}"[:300])
+    yaz()
     if not ig and not tt:
         return
     pip("yt-dlp[default,curl-cffi]")
@@ -89,7 +129,7 @@ def canli(simdi):
             print(f"Instagram okunamadı {x}: {type(e).__name__}")
         time.sleep(1.5)
     print(f"::notice::canlı okuma: Instagram {n}/{len(ig)}, TikTok hesabı {len(tt)}, sayı gelen {sum(v is not None for v in C['v'].values())}")
-    json.dump(C, open("canli.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    yaz()
 
 
 def temiz(m):
@@ -214,6 +254,8 @@ def main():
 assert yuva("2026-12-25T09:10") < yuva("2026-12-25T20:00+03:00") < yuva("2026-12-26T08:00")
 assert takip_sayisi("Instagram", r'\"followers_count\":42,') == 42 and takip_sayisi("YouTube", "1.2K subscribers") == 1200 and takip_sayisi("YouTube", "x") is None
 assert ig_izlenme(r'\"video_view_count\":5248,') == 5248 and ig_izlenme("yok") is None
+_a = [{"id": str(i), "k": "x", "t": str(9 - i), "v": 500} for i in range(6)]
+assert [g["id"] for g in sec(_a, {"4": 100, "5": 450}, set())] == ["0", "1", "2", "4"] and sec(_a, {"4": 100}, {"0", "1", "2", "4"}) == []
 assert temiz("🚘 A! 😂 | BÖLÜM 3 #araba") == "A! | BÖLÜM 3" and temiz("X | Ya Tutarsa #9") == "X | Ya Tutarsa #9" and kisa("#onthisday ") == "Başlıksız video"
 _e = esle([{"id": "a", "m": "Bina Tuttu | Ya Tutarsa #2"}, {"id": "b", "m": "Kasa Kapandı | Ya Tutarsa #6"}], [{"id": "c", "m": "Bina Tuttu | Ya Tutarsa #2 Kredi reddedildi"}])
 assert _e == {"a": "c"}
