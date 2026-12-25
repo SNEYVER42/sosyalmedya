@@ -266,7 +266,9 @@ def main():
             continue
         gun = yuva(ham["zaman"])
         for g in ham["gonderi"] if canli.get("yuva") == gun else ():
-            g["v"] = max(g["v"], canli["v"].get(g["id"]) or 0)
+            c = canli["v"].get(g["id"]) or 0
+            if c > g["v"]:  # Instagram'ın açık sayfası gerçeğin yarısı kadarını verir: sayfada "en az" diye yazılır
+                g["v"], g["az"] = c, g["s"] == "instagram"
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
@@ -300,6 +302,8 @@ def main():
             for g in x["g"]:
                 o, e = p.get(PL[g["s"]], [0, 0]), onceki(kayit["v"], g["id"], g["t"], kayit["olcum"], once)
                 p[PL[g["s"]]] = [o[0] + g["v"], None if e is None or o[1] is None else o[1] + e]
+                if g["s"] == "instagram":  # sayının Buffer'a geldiği an; "az": kesin değil, en az bu kadar
+                    p["Instagram"] += [g.get("u") or None, int(g.get("az", False))]
             t = min(g["t"] for g in x["g"])
             if not sum(v[0] for v in p.values()) and t < (datetime.fromisoformat(ham["zaman"]) - timedelta(days=2)).isoformat():
                 continue  # hiç izlenmemiş eski deneme gönderisi

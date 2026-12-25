@@ -41,11 +41,12 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 .tkp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:15px}.tkp>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 header{position:relative}#hs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;margin-top:8px}#hs>span{display:inline-flex;align-items:center;gap:6px}#hs .pf{font-size:22px}@media(min-width:800px){#hs{position:absolute;top:24px;right:0;margin:0}}
 .ps{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.du .tam .pf{vertical-align:middle;margin-right:4px}
+.ign{font-size:13px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div><div id="hs"></div></header>
 <details class="k" id="hf" hidden><summary><div><h2>Haftalık özet</h2><small id="ha"></small></div><span></span></summary><div class="ic" id="hi"></div></details>
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
-<footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler her gün 07:00 ve 20:00'de ölçülür. TikTok ve YouTube o anki sayıdır. Instagram'ın sayısını Buffer günde bir kez yeniler, uygulamadakinden bir güne kadar geride olabilir.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
+<footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler her gün 07:00 ve 20:00'de ölçülür. TikTok ve YouTube o anki sayıdır. Instagram sayısı Buffer'dan gelir ve günde bir kez yenilenir; yanında hangi saatin sayısı olduğu yazar. “+” işaretli sayı kesin değildir, gerçek izlenme daha yüksektir.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
 <script src="bugun.js?v=2"></script>
 <script>
@@ -66,8 +67,11 @@ function onizleme(v){
  if(gom(v)){const b=$('button','on'),i=$('img');i.alt='';i.loading='lazy';i.src=v.kapak||(v.y?`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/oardefault.jpg`:'');i.onerror=()=>i.remove();b.append(i);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
  if(v.y){const a=$('a','on'+(v.i?'':' yatay')),i=$('img');i.alt='';i.loading='lazy';i.src=`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/mqdefault.jpg`;a.append(i);a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.y);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',"YouTube'da izle: "+v.b);return a}
  return $('span','on bos')}
-function video(v,cok,once){const s=$('div','s'),sat=(a,x,c)=>s.append($('span',c,a),$('b','',say(x.v)),ok(x));
- for(const a of cok)if(v.p[a])sat(a,topla([v.p[a]]),'pf l-'+a.toLowerCase());
+// Instagram sayısı [şimdi, önceki, Buffer'ın aldığı an, en az mı]: kesin olmayan "5.250+", eski olan tarihiyle yazılır
+const deger=(p,x)=>say(x.v)+(p[3]?'+':''),eskiIg=p=>!p[3]&&p[2]&&Date.now()-new Date(p[2])>6*36e5;
+const igNot=p=>p[3]?$('span','ign','gerçek sayı daha yüksek'):eskiIg(p)?$('span','ign',`${tar(p[2],{month:'short'})} ${saat(p[2])} sayısı`):'';
+function video(v,cok,once){const s=$('div','s'),sat=(a,x,c,p)=>s.append($('span',c,a),$('b','',deger(p,x)),!x.f&&eskiIg(p)?igNot(p):ok(x));
+ for(const a of cok)if(v.p[a])sat(a,topla([v.p[a]]),'pf l-'+a.toLowerCase(),v.p[a]);
  const l=$('p');const e=v.o||gom(v);if(e){const b=$('a','ind','▶ İzle');b.href=e;b.onclick=e=>{e.preventDefault();ac(v)};l.append(b)}
  if(v.i){const a=$('a','ind','⬇ İndir');a.href=v.i;l.append(a)}
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
@@ -86,7 +90,7 @@ function durum(h,d){const s=$('div','du'),T=tk(h),A=h.videolar.map(v=>[v,topla(P
  return s}
 function son(h,D){const L=son3(h),R=rekor(h),V=[...L.filter(v=>v!=R),R];
  const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`)),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');
-  for(const a of h.platform)if(v.p[a]){const x=topla([v.p[a]]);n.append($('span','ps',$('span','pf l-'+a.toLowerCase(),$('span','gz',a),say(x.v)),x.f?tkok(x):x.f==0?$('span','ok sabit','+0'):''))}
+  for(const a of h.platform)if(v.p[a]){const x=topla([v.p[a]]);n.append($('span','ps',$('span','pf l-'+a.toLowerCase(),$('span','gz',a),deger(v.p[a],x)),x.f?tkok(x):x.f==0?$('span','ok sabit',eskiIg(v.p[a])?'':'+0'):''),igNot(v.p[a]))}
   return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',4);return s}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');d.style.setProperty('--k',RENK[h.ad]||'#3b2516');
  d.append($('summary','',$('div','bs',foto(h),$('div','',$('h2','',h.ad),kul(h),$('small','',`${h.videolar.length} video`))),$('div','sag',$('b','',say(T.v)),ok(T))),ic);
