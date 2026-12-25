@@ -17,7 +17,7 @@ on:
 permissions: {contents: write, pages: write, id-token: write, issues: write}
 jobs:
   bekle:   # GitHub zamanlamaları 3-5 saat geç başlıyor; erken kurulur, tam saatte ölçülsün diye burada beklenir
-    if: github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Yenile: '))   # başkasının açtığı kayıt çalıştıramaz
+    if: "github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Yenile: '))"   # başkasının açtığı kayıt çalıştıramaz
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
