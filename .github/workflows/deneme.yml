@@ -7,18 +7,19 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          pip install -q "yt-dlp[default,curl-cffi]"; mkdir -p dn3
-          curl -s https://sneyver42.github.io/sosyalmedya/izlenme.json -o dn3/panel2.json
-          python3 - <<'P' > dn3/hepsi2.json 2>dn3/hata.txt || true
-          import json, subprocess, sys
-          Y = lambda *a: subprocess.run([sys.executable,"-m","yt_dlp","--ignore-errors",*a],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True).stdout
-          R = {"tt":{},"yt":{}}
-          for h in ("randomaniatr","animasyontarihi","esnafsokagi.ai","nuryolutr","yatutarsa.ai","evin.sesi"):
-              try: R["tt"][h] = [[x["id"],x["view_count"],x["timestamp"],(x.get("description") or x["title"] or "")[:60]] for x in json.loads(Y("--flat-playlist","-J",f"https://www.tiktok.com/@{h}"))["entries"]]
-              except Exception as e: R["tt"][h] = str(e)
-          for ad,k in {"Kıpır Kukla":"UC8biopJT6TIQX-6K_S_8Zew","Nur Yolu":"UCWSRgxat2B2pbPDuRNvNqFg","Randomania":"UCEKdfXg502jHrDv2-zLQJlg","Ya Tutarsa":"UCkpTrmyTlNqM8-gXJojWLYg"}.items():
-              R["yt"][ad] = [l.split("|",3) for l in Y("--skip-download","--ignore-no-formats-error","--sleep-requests","1","--print","%(id)s|%(view_count)s|%(timestamp)s|%(title).60s",f"https://www.youtube.com/playlist?list=UU{k[2:]}").splitlines()]
-          print(json.dumps(R, ensure_ascii=False))
+      - env: {T: "${{ secrets.APIFY_TOKEN }}"}
+        run: |
+          curl -s https://sneyver42.github.io/sosyalmedya/izlenme.json -o dn3/panel3.json
+          python3 - <<'P' > dn3/ig.json 2>dn3/ighata.txt || true
+          import json, os, re, urllib.request as u
+          A = "https://api.apify.com/v2/"; H = {"Content-Type": "application/json", "Authorization": "Bearer " + re.search(r"apify_api_\w+", os.environ["T"])[0]}
+          import time
+          al = lambda yol, d=None: json.load(u.urlopen(u.Request(A + yol, d and json.dumps(d).encode(), H), timeout=90))
+          r = al("acts/apify~instagram-reel-scraper/runs?maxTotalChargeUsd=0.7", {"username": ["ya.tutarsa.ai","evin.sesi","randomaniatr","merak.kosesi.tr","bunu.biliyor.musun.tr","gizli.dosya.tv","animasyontarih","esnafsokagi.ai","nuryolutr"], "resultsLimit": 50})["data"]
+          while r["status"] in ("READY", "RUNNING"):
+              time.sleep(8); r = al("actor-runs/" + r["id"])["data"]
+          X = al(f"datasets/{r['defaultDatasetId']}/items?clean=1")
+          k = al("users/me/limits")["data"]
+          print(json.dumps({"durum": r["status"], "ucret": r.get("usageTotalUsd"), "hak": k.get("current"), "ay": k.get("monthlyUsageCycle"), "v": [[x.get("ownerUsername"), x.get("shortCode"), x.get("videoPlayCount"), x.get("timestamp"), (x.get("caption") or "")[:200]] for x in X]}, ensure_ascii=False))
           P
-          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm hepsi2; git push -q
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm ig; git push -q
