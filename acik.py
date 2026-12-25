@@ -3,6 +3,8 @@ yayinla.yml her saat çalıştırır: TikTok ve YouTube her saat, takipçi ve In
 import difflib, io, json, os, re, site, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
+TEK = os.environ.get("HESAP_TEK") or None  # panelde yenile düğmesine basılan hesap: yalnız o okunur
+EL_HAK = 5  # düğmeyle günde en çok bu kadar Instagram okuması (tanesi 1 sentten az); ücretsiz Apify hakkı ay sonuna yetsin
 HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"}}
 
 
@@ -23,8 +25,8 @@ def takipciler(simdi):
     """Okunamayan hesap boş kalır, sonraki saat yeniden denenir."""
     from ozet import ADRES
     T, y = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}, yuva(simdi.isoformat())
-    yok = [(ad, p, u) for ad, a in ADRES.items() for p, u in a.items() if y not in T.get(ad, {}).get(p, {})]
-    if simdi.hour < 7 or not yok:
+    yok = [(ad, p, u) for ad, a in ADRES.items() for p, u in a.items() if (ad == TEK if TEK else y not in T.get(ad, {}).get(p, {}))]
+    if simdi.hour < 7 and not TEK or not yok:
         return
     pip("curl-cffi")
     from curl_cffi import requests
@@ -77,22 +79,31 @@ def gercek(C, G, hesap, simdi):
     buf = {g["id"]: g["v"] for g in G}
 
     def al(ne, n):
-        if C["n"] >= 4:  # yuva başına en çok 4 çalıştırma: hata hakkı bitirmesin
+        if C["n"] >= 4 and not TEK:  # yuva başına en çok 4 çalıştırma: hata hakkı bitirmesin
             return []
-        C["n"] += 1
+        C["n"] += not TEK
         X = apify(ne, n)
         C["g"] |= {kod[x["shortCode"]]: [x["videoPlayCount"], an, buf[kod[x["shortCode"]]]] for x in X if x["shortCode"] in kod}
         return X
-    yeni = {k: ad for k, ad in hesap.items() if k not in C["s"]}
+    yeni = {k: ad for k, ad in hesap.items() if TEK or k not in C["s"]}
+    if TEK and yeni:
+        gun = an[:10]
+        if C.get("el", ["", 0])[0] != gun:
+            C["el"] = [gun, 0]
+        if C["el"][1] >= EL_HAK:
+            return print("::notice::düğmeyle Instagram okuma hakkı bugünlük doldu")
+        C["el"][1] += 1
     if yeni:
         X = al(list(yeni), 3)
         for x in X:
             if ad := yeni.get(x["ownerUsername"].lower()):
                 C["p"][x["shortCode"]] = {"ad": ad, "m": (x.get("caption") or "")[:200], "v": x["videoPlayCount"], "z": an,
                                           "t": datetime.fromisoformat(x["timestamp"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes")}
-        if X:
+        if X and not TEK:
             C["s"] += list(yeni)
         print("::notice::Apify:", len(X), "video,", len({x["ownerUsername"] for x in X}), "hesap, Buffer'da olmayan:", [x["ownerUsername"] + "/" + x["shortCode"] for x in X if x["shortCode"] not in kod])
+    if TEK:
+        return
     eski = sec(G, C.get("b", {}), {i for i, x in C["g"].items() if x[1] == an}, 3 - sum(i in C["s"] for i in kod.values()))
     if eski:
         X = al([g["l"] for g in eski], 1)
@@ -109,19 +120,19 @@ def canli(simdi):
     y = yuva(simdi.isoformat())
     C = json.load(open("canli.json", encoding="utf-8")) if os.path.exists("canli.json") else {}
     if C.get("yuva") != y:
-        C = {"yuva": y, "v": {}, "g": C.get("g", {}), **{k: C.get(k, {}) for k in ("b", "p", "tl", "yt")}}
+        C = {"yuva": y, "v": {}, "g": C.get("g", {}), **{k: C.get(k, {}) for k in ("b", "p", "tl", "yt")}, "el": C.get("el", ["", 0])}
     C = {"g": {}, "p": {}, "tl": {}, "yt": {}, "s": [], "n": 0, **C}  # s: bu yuvada Apify'a sorulan hesap ve gönderiler, b: Buffer'ın önceki sayıları
-    if simdi.hour < 7:
+    if simdi.hour < 7 and not TEK:
         return
     son, ig, hepsi, hazir = (simdi - timedelta(days=7)).isoformat(), {}, [], set()
     for depo, dosya in dict.fromkeys((k[1], k[2]) for k in KAYNAK if k[1]):
         ham = json.loads(oku(depo, "paylasim/" + dosya))
-        if yuva(ham["zaman"]) == y:
+        if TEK or yuva(ham["zaman"]) == y:
             hazir.add((depo, dosya))
-        for g in ham["gonderi"] if yuva(ham["zaman"]) == y else ():
+        for g in ham["gonderi"] if TEK or yuva(ham["zaman"]) == y else ():
             if g["s"] == "instagram" and re.search(r"/(?:reel|p)/", g.get("l") or ""):
                 hepsi.append(g)
-            if g["id"] in C["v"] or not g.get("l"):
+            if TEK or g["id"] in C["v"] or not g.get("l"):
                 continue
             if g["s"] == "instagram" and g["t"] > son and (k := re.search(r"/(?:reel|p)/([\w-]+)", g["l"])):
                 ig[g["id"]] = k[1]
@@ -130,12 +141,12 @@ def canli(simdi):
         H += ["Ya Tutarsa", "Evin Sesi"]
     yaz = lambda: json.dump(C, open("canli.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     try:
-        gercek(C, hepsi, {ADRES[ad]["Instagram"].strip("/").rsplit("/", 1)[-1].lower(): ad for ad in H if "Instagram" in ADRES[ad]}, simdi)
+        gercek(C, hepsi, {ADRES[ad]["Instagram"].strip("/").rsplit("/", 1)[-1].lower(): ad for ad in H if "Instagram" in ADRES[ad] and TEK in (None, ad)}, simdi)
     except Exception as e:
         print(f"::warning::Apify okunamadı: {type(e).__name__} {e}"[:300])
     yaz()
-    tt = [k[0] for k in KAYNAK if k[1] and "TikTok" in ADRES[k[0]]]  # her saat
-    yt = list(YT_ID)
+    tt = [k[0] for k in KAYNAK if k[1] and "TikTok" in ADRES[k[0]] and TEK in (None, k[0])]  # her saat
+    yt = [ad for ad in YT_ID if TEK in (None, ad)]
     pip("yt-dlp[default,curl-cffi]")
     from curl_cffi import requests
     for ad in tt:  # elle paylaşılanlar Buffer'da yok, bu yüzden bütün liste saklanır
@@ -262,10 +273,10 @@ def main():
     except Exception as e:  # olmazsa Buffer sayısı kalır
         print("::warning::canlı okuma bozuldu:", type(e).__name__, e)
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
-    if simdi.hour < 7:
+    if simdi.hour < 7 and not TEK:
         return kapaklar(D)
     pip("yt-dlp[default,curl-cffi]")
-    for ad in HESAP:
+    for ad in HESAP if not TEK else {TEK} & set(HESAP):
         h, eski = HESAP[ad], {g["id"]: g for g in D.get(ad, {}).get("gonderi", [])}
         try:
             tt = tiktok(h["tiktok"])

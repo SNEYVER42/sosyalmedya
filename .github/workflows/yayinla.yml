@@ -1,4 +1,5 @@
 name: yayinla
+run-name: "${{ inputs.hesap && format('Yenile: {0}', inputs.hesap) || 'yayinla' }}"
 # Sosyal Medya sayfası: diğer depoların plan dosyalarını okur, özeti üretir ve siteyi yayınlar
 on:
   schedule:
@@ -10,7 +11,8 @@ on:
     - cron: '40 10 * * *'  # 20:00 ölçümü
     - cron: '10 12 * * *'
   push: {branches: [main]}
-  workflow_dispatch:
+  workflow_dispatch:   # izlenme sayfasındaki yenile düğmesi buradan çalıştırır
+    inputs: {hesap: {description: 'Yalnız bu hesap okunsun (boş: hepsi)', required: false}}
 permissions: {contents: write, pages: write, id-token: write}
 jobs:
   bekle:   # GitHub zamanlamaları 3-5 saat geç başlıyor; erken kurulur, tam saatte ölçülsün diye burada beklenir
@@ -37,7 +39,7 @@ jobs:
       - uses: actions/checkout@v7
         with: {ref: main}   # beklemeden önceki eski kopya değil, son hali
       - name: Özeti üret
-        env: {GH_TOKEN: "${{ github.token }}", APIFY_TOKEN: "${{ secrets.APIFY_TOKEN }}"}
+        env: {GH_TOKEN: "${{ github.token }}", APIFY_TOKEN: "${{ secrets.APIFY_TOKEN }}", HESAP_TEK: "${{ inputs.hesap }}"}
         run: |
           mkdir "$RUNNER_TEMP/d" site
           for r in randomania-videos animasyontarih-videos SNEYVER42-esnaf-sokagi nur-yolu-videos cocuk-shorts; do
