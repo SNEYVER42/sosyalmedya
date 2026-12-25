@@ -1,0 +1,20 @@
+## DhI0qgxBIu8 buffer=2801 2026-12-25T03:40:20.815Z
+   embed 200 149077 [('video_view_count', '1477')]
+   sayfa 200 719158 []
+   gql 401 119 []
+## DhI9vlOh6T9 buffer=2168 2026-12-24T23:59:25.749Z
+   embed 200 149122 [('video_view_count', '1099')]
+   sayfa 200 734602 []
+   gql 401 119 []
+## DhQU90DhTaX buffer=2207 2026-12-24T09:49:16.840Z
+   embed 200 153433 [('video_view_count', '945')]
+   sayfa 200 740603 []
+   gql 401 119 []
+## DhTCc5VlRUs buffer=1503 2026-12-24T09:49:16.838Z
+   embed 200 153162 [('video_view_count', '489')]
+   sayfa 200 732471 []
+   gql 401 119 []
+## DhVvQOqlJXJ buffer=2363 2026-12-24T19:04:02.568Z
+   embed 200 154138 [('video_view_count', '5255')]
+   sayfa 200 758481 []
+   gql 401 119 []
