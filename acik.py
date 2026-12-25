@@ -1,5 +1,5 @@
 """Buffer'da olmayan hesapların herkese açık TikTok ve YouTube izlenmeleri -> izlenme_acik.json, TikTok kapakları -> kapak/; bütün hesapların takipçi sayısı -> takipci.json.
-yayinla.yml her saat çalıştırır; 07:00'de ve 20:00'de birer kez ölçer. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
+yayinla.yml her saat çalıştırır: TikTok ve YouTube her saat, takipçi ve Instagram (Apify) 07:00 ve 20:00'de okunur. Bir hesap tam okunamazsa eski hali kalır, sonraki saat yeniden denenir."""
 import difflib, io, json, os, re, site, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
@@ -132,10 +132,8 @@ def canli(simdi):
     except Exception as e:
         print(f"::warning::Apify okunamadı: {type(e).__name__} {e}"[:300])
     yaz()
-    tt = [ad for ad in H if ad not in HESAP and "TikTok" in ADRES[ad] and C["tl"].get(ad, {}).get("y") != y]
-    yt = [ad for ad in H if ad in YT_ID and C["yt"].get(ad, {}).get("y") != y]
-    if not ig and not tt and not yt:
-        return
+    tt = [k[0] for k in KAYNAK if k[1] and "TikTok" in ADRES[k[0]]]  # her saat
+    yt = list(YT_ID)
     pip("yt-dlp[default,curl-cffi]")
     from curl_cffi import requests
     for ad in tt:  # elle paylaşılanlar Buffer'da yok, bu yüzden bütün liste saklanır
@@ -262,11 +260,10 @@ def main():
     except Exception as e:  # olmazsa Buffer sayısı kalır
         print("::warning::canlı okuma bozuldu:", type(e).__name__, e)
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
-    kalan = [ad for ad in HESAP if ad not in D or yuva(D[ad]["zaman"]) != yuva(simdi.isoformat())]
-    if simdi.hour < 7 or not kalan:
-        print("Bu yuva ölçülmüş ya da saat erken"); return kapaklar(D)
+    if simdi.hour < 7:
+        return kapaklar(D)
     pip("yt-dlp[default,curl-cffi]")
-    for ad in kalan:
+    for ad in HESAP:
         h, eski = HESAP[ad], {g["id"]: g for g in D.get(ad, {}).get("gonderi", [])}
         try:
             tt = tiktok(h["tiktok"])

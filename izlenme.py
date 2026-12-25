@@ -318,8 +318,10 @@ def main():
             if g["s"] == "youtube":
                 g["v"] = max(g["v"], yv.get(g.get("y") or (g.get("l") or g["id"][3:]).rsplit("/", 1)[-1], 0))
             g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])  # canlı okuma bırakılınca Buffer'ın geriden gelen sayısına inmesin
-            kayit["v"].setdefault(g["id"], {})[gun] = g["v"]
-        kayit["olcum"][gun] = ham["zaman"]
+            x = kayit["v"].setdefault(g["id"], {})  # geçmişe yuvanın ilk sayısı yazılır; saatlik güncelleme yarının artışını küçültmesin
+            x[gun] = x.get(gun, g["v"]) if kayit.get("kaynak") == 2 else g["v"]
+        kayit["kaynak"] = 2  # 25 Aralık'ta kaynaklar değişti, o yuva bir kez düzeltildi
+        kayit["olcum"].setdefault(gun, ham["zaman"])
         sinir = (datetime.fromisoformat(gun[:10]) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")
         kayit["olcum"] = {d: z for d, z in kayit["olcum"].items() if d >= sinir}
         kayit["v"] = {k: y for k, x in kayit["v"].items() if (y := {d: v for d, v in x.items() if d >= sinir})}
@@ -365,7 +367,7 @@ def main():
     for v in (v for h in cikti for v in h["videolar"]):
         del v["_"]
     json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({"kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"z": datetime.now(TR).isoformat(timespec="minutes"), "kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({k["ad"]: k["profil"] for k in cikti if k["profil"]}, open("profil/liste.json", "w", encoding="utf-8"), ensure_ascii=False)  # ana sayfadaki kartlar okur
     open("onizle.txt", "w", encoding="utf-8").write("".join(x + "\n" for x in dict.fromkeys(onizle)))
 

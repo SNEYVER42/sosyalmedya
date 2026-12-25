@@ -46,7 +46,7 @@ header{position:relative}#hs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div><div id="hs"></div></header>
 <details class="k" id="hf" hidden><summary><div><h2>Haftalık özet</h2><small id="ha"></small></div><span></span></summary><div class="ic" id="hi"></div></details>
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
-<footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. İzlenmeler ve takipçiler her gün 07:00 ve 20:00'de ölçülür. TikTok ve YouTube o anki sayıdır. Instagram'da her hesabın son 3 videosu ve hızla artan eski videoları uygulamadaki sayıdır; öbür eski videolar günde bir kez yenilenir, yanında hangi saatin sayısı olduğu yazar. “+” işaretli sayı kesin değildir, gerçek izlenme daha yüksektir.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
+<footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. TikTok ve YouTube her saat yenilenir. Instagram ve takipçiler her gün 07:00 ve 20:00'de ölçülür: Instagram'da her hesabın son 3 videosu ve hızla artan eski videoları uygulamadaki sayıdır; öbür eski videolar günde bir kez yenilenir, yanında hangi saatin sayısı olduğu yazar. “+” işaretli sayı kesin değildir, gerçek izlenme daha yüksektir.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
 <script src="bugun.js?v=2"></script>
 <script>
@@ -101,12 +101,12 @@ function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('
   for(const a in B){const b=$('button','',a);b.onclick=()=>sirala(b);s.append(b)}
   ic.append(pl,$('p','',h.once?`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}, karşılaştırılan ölçüm ${tar(h.once)} ${saat(h.once)}.`:`Son ölçüm ${tar(h.zaman)} ${saat(h.zaman)}. Artışlar bir sonraki ölçümde görünür.`),s,l);sirala(s.firstChild)});
  return d}
-Promise.all([fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}),hesapDurumu().catch(()=>({}))]).then(([{kanallar:K},D])=>{
+Promise.all([fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}),hesapDurumu().catch(()=>({}))]).then(([{kanallar:K,z:Z},D])=>{
  if(!K.length)throw 'henüz ölçüm yok';
  const v=h=>topla(h.videolar.flatMap(P)).v;K.sort((a,b)=>v(b)-v(a));
  const T=topla(K.flatMap(h=>h.videolar.flatMap(P)));id('top').append($('b','',say(T.v)),'toplam izlenme',ok(T));
  id('hs').append(...['Instagram','TikTok','YouTube'].map(p=>$('span','',$('span','pf l-'+p.toLowerCase(),$('span','gz',p),K.filter(h=>h.platform.includes(p)).length),'hesap')));
- id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${(z=>tar(z,{weekday:'long'})+' '+saat(z))(K.map(h=>h.zaman).sort().at(-1))}.`;
+ id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son güncelleme ${tar(Z,{weekday:'long'})} ${saat(Z)}.`;
  id('g').append(...K.map(kanal));
  id('sg').append(...K.filter(h=>h.videolar.length).sort((a,b)=>izl(son3(b))-izl(son3(a))).map(h=>son(h,D)));id('s').hidden=false
 }).catch(e=>{id('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});
