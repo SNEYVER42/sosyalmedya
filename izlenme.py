@@ -55,6 +55,9 @@ def grupla(gonderi, plan, pencere=35):
     """Aynı videonun farklı platformlardaki gönderilerini tek gruba toplar: önce dosya, sonra `pencere` dakikalık yakınlık, sonra gün."""
     tek, G, kalan = len({g["s"] for g in gonderi}) == 1, [], []
     for g in gonderi:
+        if g.get("uzun"):  # yatay bölüm, adı benzeyen Shorts ile birleşmesin
+            G.append({"f": None, "g": [g]})
+            continue
         f = bul(g, plan, tek)
         h = f and next((x for x in G if x["f"] == f), None)
         if h:
@@ -65,7 +68,7 @@ def grupla(gonderi, plan, pencere=35):
             kalan.append(g)
     uzak = lambda x, g: min(abs(datetime.fromisoformat(y["t"]) - datetime.fromisoformat(g["t"])) for y in x["g"])
     for g in sorted(kalan, key=lambda g: (not g["m"], g["t"])):
-        aday = [] if tek else [x for x in G if uzak(x, g) <= timedelta(minutes=pencere) and g["s"] not in {y["s"] for y in x["g"] if y["v"]}]
+        aday = [] if tek else [x for x in G if not x["g"][0].get("uzun") and uzak(x, g) <= timedelta(minutes=pencere) and g["s"] not in {y["s"] for y in x["g"] if y["v"]}]
         if aday:
             min(aday, key=lambda x: uzak(x, g))["g"].append(g)
         elif g["m"]:  # metinsiz tekil kayıt = hikâye paylaşımı
@@ -297,8 +300,10 @@ def main():
             g["v"], g["u"], g["az"] = gercek_sayi(g["v"], g.get("u"), canli.get("g", {}).get(g["id"]), c if g["s"] == "instagram" else 0)
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
+        uzun = set()
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
             for y, (b, t) in next(h for h in json.load(open("ozet.json", encoding="utf-8"))["hesaplar"] if h["ad"] == ad)["yatay"].items():
+                uzun.add(y)
                 g = next((g for g in G if g["s"] == "youtube" and abs(datetime.fromisoformat(g["t"]) - datetime.fromisoformat(t)) <= timedelta(minutes=10)), None)
                 if g:
                     kayit.setdefault("ad", {}).setdefault(g["id"], [b, y])
@@ -316,6 +321,7 @@ def main():
             G += [g for g in kayit["yt"].values() if g["id"] not in {x["id"] for x in G}]
             for g in G:
                 g["m"], g["y"] = kayit.get("ad", {}).get(g["id"], (g["m"], None))
+                g["uzun"] = g["y"] in uzun
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
         yv = canli.get("yt", {}).get(ad, {}).get("v", {})
@@ -385,6 +391,7 @@ _p = {"a.mp4": {"b": "Büyük Yeşil Duvar", "m": [], "g": []}}
 _r = grupla([_g("instagram", "20:00", "x", "a.mp4"), _g("tiktok", "20:05", "bambaşka"), _g("youtube", "20:07"), _g("tiktok", "23:00", "tek")], _p)
 assert len(grupla([_g("instagram", "20:00", "x", "a.mp4"), _g("tiktok", "21:02")], _p, 120)) == 1
 assert [len(x["g"]) for x in _r] == [3, 1] and _r[0]["f"] == "a.mp4"
+assert len(grupla([{**_g("youtube", "20:00", "Büyük Yeşil Duvar"), "uzun": True}, _g("instagram", "20:30", "Büyük Yeşil Duvar")], _p)) == 2
 _o = {"2026-01-01": "2026-01-01T09:00+03:00"}
 assert onceki({"i": {"2026-01-01": 5}}, "i", "2025-12-30T10:00+03:00", _o, "2026-01-01") == 5
 assert onceki({}, "i", "2026-01-01T20:00+03:00", _o, "2026-01-01") == 0 and onceki({}, "i", "2025-12-30T20:00+03:00", _o, "2026-01-01") is None
