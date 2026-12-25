@@ -69,17 +69,19 @@ def apify(ne, n):
 
 def gercek(C, G, hesap, simdi):
     """Gerçek Instagram izlenmeleri: her hesabın profilindeki son 3 video + hızla artan en çok 3 eski video. Ölçüm başına en çok 30 video, ayda yaklaşık 4,7 dolar; ücretsiz hak 5 dolar.
-    C["g"] {Buffer gönderisi: [izlenme, okunduğu an]}, C["p"] {kısa kod: gönderi} (Buffer'ın görmediği gönderiler buradan eklenir). Olmazsa Buffer sayısı kalır."""
+    C["g"] {Buffer gönderisi: [izlenme, okunduğu an, o andaki Buffer sayısı]}, C["p"] {kısa kod: gönderi} (Buffer'ın görmediği gönderiler buradan eklenir). Olmazsa Buffer sayısı kalır."""
     if not os.environ.get("APIFY_TOKEN"):
         return
     an, kod = simdi.isoformat(timespec="minutes"), {re.search(r"/(?:reel|p)/([\w-]+)", g["l"])[1]: g["id"] for g in G}
+
+    buf = {g["id"]: g["v"] for g in G}
 
     def al(ne, n):
         if C["n"] >= 4:  # yuva başına en çok 4 çalıştırma: hata hakkı bitirmesin
             return []
         C["n"] += 1
         X = apify(ne, n)
-        C["g"] |= {kod[x["shortCode"]]: [x["videoPlayCount"], an] for x in X if x["shortCode"] in kod}
+        C["g"] |= {kod[x["shortCode"]]: [x["videoPlayCount"], an, buf[kod[x["shortCode"]]]] for x in X if x["shortCode"] in kod}
         return X
     yeni = {k: ad for k, ad in hesap.items() if k not in C["s"]}
     if yeni:
@@ -91,7 +93,7 @@ def gercek(C, G, hesap, simdi):
         if X:
             C["s"] += list(yeni)
         print("::notice::Apify:", len(X), "video,", len({x["ownerUsername"] for x in X}), "hesap, Buffer'da olmayan:", [x["ownerUsername"] + "/" + x["shortCode"] for x in X if x["shortCode"] not in kod])
-    eski = sec(G, C.get("b", {}), {i for i, (_, z) in C["g"].items() if z == an}, 3 - sum(i in C["s"] for i in kod.values()))
+    eski = sec(G, C.get("b", {}), {i for i, x in C["g"].items() if x[1] == an}, 3 - sum(i in C["s"] for i in kod.values()))
     if eski:
         X = al([g["l"] for g in eski], 1)
         C["s"] += [g["id"] for g in eski] if X else []

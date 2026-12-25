@@ -287,9 +287,10 @@ def main():
             if c > g["v"]:  # Instagram'ın açık sayfası gerçeğin yarısı kadarını verir: sayfada "en az" diye yazılır
                 g["v"], g["az"] = c, g["s"] == "instagram"
         for g in ham["gonderi"]:
-            n, an = canli.get("g", {}).get(g["id"], (0, ""))
-            if n >= g["v"] and n:  # Apify'ın okuduğu gerçek sayı
-                g["v"], g["u"], g["az"] = n, an, False
+            n, an, *b = canli.get("g", {}).get(g["id"], (0, ""))
+            ek = max(0, g["v"] - b[0]) if b else 0  # Buffer bazı videoları eksik sayıyor: gerçek sayının üstüne yalnız sonraki artışı eklenir
+            if n and n + ek >= g["v"]:
+                g["v"], g["u"], g["az"] = n + ek, g.get("u") if ek else an, False
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
