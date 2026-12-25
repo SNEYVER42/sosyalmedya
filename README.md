@@ -28,3 +28,8 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 ## 3D stiller (stiller/)
 
 - https://sneyver42.github.io/sosyalmedya/stiller/ : 630 C++ stilinin 5 sn'lik örnekleri (petergpt/cpp-3d-styles, MIT). Dosyalar `stiller` dalında (~96 MB); `yayinla.yml` siteye ekler.
+
+## Paylaşım Merkezi denemesi (merkez/)
+
+- https://sneyver42.github.io/sosyalmedya/merkez/ : hesap, video, gün ve saat seçilir; saati gelince video telefonun paylaş menüsüyle Instagram, TikTok ya da YouTube uygulamasına aktarılır, son düğmeye kullanıcı basar.
+- Deneme sürümü: 3 video, plan yalnız o cihazda (localStorage), bildirim yalnız sayfa açıkken. Buffer planına ve plan.csv'ye dokunmaz.
