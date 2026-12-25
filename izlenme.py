@@ -280,6 +280,16 @@ def main():
                 g = next((g for g in G if g["s"] == "youtube" and abs(datetime.fromisoformat(g["t"]) - datetime.fromisoformat(t)) <= timedelta(minutes=10)), None)
                 if g:
                     kayit.setdefault("ad", {}).setdefault(g["id"], [b, y])
+        if ad == "Randomania" and kayit.get("yt_olcum") != ham["zaman"]:  # Buffer YouTube'u bir gün geriden veriyor; bağlantıdaki kimlikle eşlenir
+            try:
+                yv = {y["id"][3:]: y["v"] for y in youtube_akis("UCEKdfXg502jHrDv2-zLQJlg")}
+                es = [g for g in G if g["s"] == "youtube" and (g.get("l") or "").rsplit("/", 1)[-1] in yv]
+                for g in es:
+                    g["v"] = max(g["v"], yv[g["l"].rsplit("/", 1)[-1]])
+                kayit["yt_olcum"] = ham["zaman"]
+                print(f"::notice::Randomania YouTube: {len(es)} video, " + ", ".join(f'{g["t"][5:10]}={g["v"]}' for g in es))
+            except Exception as e:
+                print("::warning::Randomania YouTube okunamadı:", type(e).__name__, e)
         if ad in YT_KANAL:
             try:
                 if kayit.get("yt_olcum") != ham["zaman"]:  # ölçüm başına bir kez: saatlik güncelleme yarının artışını küçültmesin
