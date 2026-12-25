@@ -1,0 +1,29 @@
+## kipir 06:07
+ akis HTTP Error 503: Service Unavailable
+ ytdlp ['hIyQdUTvw9s|1939', 'KiCsQ_sMtlw|11'] 7 -dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+WARNING: No video formats found!
+WARNING: Requested format is not available
+
+ sekme 940295 ['1.9K views', '11 views'] ['hIyQdUTvw9s', 'KiCsQ_sMtlw']
+ sayfa hIyQdUTvw9s ['1939'] ['22317,486,850', '22317,486,850', '1,939', '1,939']
+ sayfa KiCsQ_sMtlw ['11'] ['2230,716,850', '2230,716,850', '11', '11']
+## nur 06:07
+ akis HTTP Error 503: Service Unavailable
+ ytdlp ['_MS9I7mU-pI|1232', 'N4cJ34TQ4dk|1173', 'jZCx1vMHv0c|306', 'iMfWY3zffX8|134'] 13 -dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+WARNING: No video formats found!
+WARNING: Requested format is not available
+
+ sekme 960827 ['1.2K views', '1.1K views', '306 views'] ['_MS9I7mU-pI', 'N4cJ34TQ4dk', 'jZCx1vMHv0c']
+ sayfa _MS9I7mU-pI ['1232'] ['2236,563', '2236,563', '1,232', '1,232']
+ sayfa N4cJ34TQ4dk ['1173'] ['2257,834,595', '2257,834,595', '1,173', '1,173']
+ sayfa jZCx1vMHv0c ['306'] ['2236,563', '2236,563', '306', '306']
+## rnd 06:07
+ akis HTTP Error 503: Service Unavailable
+ ytdlp ['5KF7fqDIwjc|2148', 'MfPu8JcqniU|19', 'l3mNhc42EF8|1031', 'v9_N5XcaQYA|43', 'v9rlqolf7gY|1600'] 15 -dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Also see  https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies  for tips on effectively exporting YouTube cookies
+WARNING: No video formats found!
+WARNING: Requested format is not available
+
+ sekme 1077395 ['2.1K views', '19 views', '1K views', '43 views', '1.6K views'] ['5KF7fqDIwjc', 'MfPu8JcqniU', 'l3mNhc42EF8', 'v9_N5XcaQYA', 'v9rlqolf7gY']
+ sayfa 5KF7fqDIwjc ['2148'] ['2246,337,452', '2246,337,452', '2,148', '2,148']
+ sayfa MfPu8JcqniU ['19'] ['2210,267,110', '2210,267,110', '19', '19']
+ sayfa l3mNhc42EF8 ['1031'] ['2234,310,197', '2234,310,197', '1,031', '1,031']
