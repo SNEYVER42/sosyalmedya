@@ -184,6 +184,16 @@ def tiktok_ekle(G, L):
     return S + [{**x, "k": "", "f": ""} for x in kalan.values()]
 
 
+def gercek_sayi(v, u, okunan, acik):
+    """Instagram sayısı: (izlenme, sayının anı, kesin değil mi). okunan: Apify'dan [izlenme, an, o andaki Buffer sayısı]; acik: Instagram'ın açık sayfası, gerçeğin yarısı kadarını verir."""
+    if okunan:
+        n, an, *b = okunan
+        ek = max(0, v - b[0]) if b else 0  # Buffer bazı videoları eksik sayıyor: gerçek sayının üstüne yalnız sonraki artışı eklenir
+        if n + ek >= v:
+            v, u = n + ek, u if ek else an
+    return (acik, u, True) if acik > v else (v, u, False)
+
+
 def youtube_akis(kanal):
     """Kanal akışından izlenmeler. shortcut: akış son 15 videoyu verir; eskisi Buffer'da da yoksa son bilinen sayıda kalır, o zaman YouTube API gerekir."""
     for i in range(4):  # akış sık sık 404/503 veriyor; yüklemeler listesi aynı bilgiyi taşır
@@ -282,15 +292,9 @@ def main():
             print("veri yok:", ad, type(e).__name__)
             continue
         gun = yuva(ham["zaman"])
-        for g in ham["gonderi"] if canli.get("yuva") == gun else ():
-            c = canli["v"].get(g["id"]) or 0
-            if c > g["v"]:  # Instagram'ın açık sayfası gerçeğin yarısı kadarını verir: sayfada "en az" diye yazılır
-                g["v"], g["az"] = c, g["s"] == "instagram"
         for g in ham["gonderi"]:
-            n, an, *b = canli.get("g", {}).get(g["id"], (0, ""))
-            ek = max(0, g["v"] - b[0]) if b else 0  # Buffer bazı videoları eksik sayıyor: gerçek sayının üstüne yalnız sonraki artışı eklenir
-            if n and n + ek >= g["v"]:
-                g["v"], g["u"], g["az"] = n + ek, g.get("u") if ek else an, False
+            c = (canli.get("v", {}).get(g["id"]) or 0) if canli.get("yuva") == gun else 0
+            g["v"], g["u"], g["az"] = gercek_sayi(g["v"], g.get("u"), canli.get("g", {}).get(g["id"]), c if g["s"] == "instagram" else 0)
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
@@ -387,6 +391,8 @@ youtube_ekle(_y, [{**_g("youtube", "20:03"), "v": 8}, {**_g("youtube", "22:00"),
 assert _y[0]["v"] == 8 and len(_s) == 1
 _t = tiktok_ekle([{**_g("tiktok", "20:00"), "l": "x/video/12345678901"}, {**_g("tiktok", "10:00"), "l": "x/video/99999999999"}], {"z": "2026-01-02T07:00+03:00", "g": [{"id": "tt:12345678901", "s": "tiktok", "m": "a", "v": 7, "t": "2026-01-01T20:00+03:00"}, {"id": "tt:55555555555", "s": "tiktok", "m": "b", "v": 3, "t": "2026-01-01T21:00+03:00"}]})
 assert [g["v"] for g in _t] == [7, 3]
+assert gercek_sayi(0, "b", [1748, "a", 0], 879) == (1748, "a", False) and gercek_sayi(4600, "b", [29073, "a", 4497], 0) == (29176, "b", False)
+assert gercek_sayi(50, "b", None, 80) == (80, "b", True) and gercek_sayi(50, "b", None, 0) == (50, "b", False)
 assert onceki_yuva({"2026-12-24", "2026-12-24a", "2026-12-25"}, "2026-12-25a") == "2026-12-24a" and onceki_yuva({"2026-12-24"}, "2026-12-24a") == "2026-12-24" and onceki_yuva({"2026-12-24"}, "2026-12-24") is None
 assert hafta_araligi(["2026-12-24", "2026-12-24a", "2026-12-28", "2026-12-28a"], "2026-12-28") == ("2026-12-24", "2026-12-28") and hafta_araligi(["2026-12-28"], "2026-12-28") is None
 assert sade("v12_sessiz") == "Sessiz" and sade("Kalem") == "Kalem"
