@@ -22,6 +22,8 @@ const gunStr = d => `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate
 const ileri = n => { const d = new Date(); d.setDate(d.getDate() + n); return gunStr(d); };
 const yaz = (g, o) => new Date(g + 'T12:00').toLocaleDateString('tr-TR', o);
 const kisa = g => yaz(g, {day: 'numeric', month: 'short'});
+// Paylaş menüsü hesap seçemez, uygulamada açık olan hesaba gider; bu yüzden önce profil açtırılıp kontrol ettirilir
+const profil = (h, x) => x === 'TikTok' ? 'https://www.tiktok.com/@randomaniatr' : x === 'YouTube' ? 'https://www.youtube.com/@randomania_tr' : `https://www.instagram.com/${h.foto}/`;
 const kapak = (v, t) => `k/${v}-${t}.jpg`, foto = h => `../profil/${h.foto}.jpg`;
 const zaman = p => new Date(`${p.gun}T${p.saat}`).getTime();
 const bitti = p => H(p.hesap).p.every(x => p.yapildi[x]);
@@ -115,7 +117,7 @@ function kaydet(url, ad) { const a = document.createElement('a'); a.href = url; 
 
 let adres;
 async function paylas(p) {
-  const h = H(p.hesap), v = V(p.video), acik = {};
+  const h = H(p.hesap), v = V(p.video), acik = {}, dogru = {};
   function ekran() {
     const dosya = dosyalar[p.video], ok = dosya && navigator.canShare && navigator.canShare({files: [dosya]});
     ac(bas(`${h.ad}, ${p.saat}`) +
@@ -123,10 +125,12 @@ async function paylas(p) {
       `<div class="uy">Deneme: açılan uygulamada son “Paylaş” düğmesine basmazsan hiçbir şey yayınlanmaz.</div>` +
       h.p.map(x => p.yapildi[x]
         ? `<div class="bas"><span class="et p">Paylaşıldı</span><b>${x}</b><button class="iki" data-geri="${x}">Geri al</button></div>`
+        : !dogru[x] ? `<div class="hk"><img src="${foto(h)}" alt=""><div><b>Önce ${x} uygulamasında bu hesaba geç</b><span>@${profil(h, x).replace(/\/$/, '').split(/[/@]/).pop()}</span></div><p>Profili aç. “Profili düzenle” yazıyorsa doğru hesaptasın. “Takip et” ya da “Takiptesin” yazıyorsa hesabı değiştir.</p><div class="dug"><a class="iki" href="${profil(h, x)}" target="_blank" rel="noopener">Profili aç</a><button class="ana" data-dog="${x}">Doğru hesaptayım</button></div></div>`
         : `<div class="dug"><button class="ana t" data-gon="${x}" ${dosya ? '' : 'disabled'}>${ok || !dosya ? x + '’a gönder' : 'Videoyu indir'}</button>${acik[x] ? `<button class="ana y t" data-ok="${x}">${x} paylaşıldı, işaretle</button>` : ''}</div>`).join('') +
       (dosya && !ok ? '<div class="uy">Bu tarayıcı videoyu uygulamaya aktaramıyor. Paylaşımı telefondan aç ya da videoyu indir.</div>' : '') +
       `<div><p class="a" style="font-weight:700;margin:0 0 8px">Metin</p><div class="met">${esc(p.m)}</div></div>` +
       `<div class="dug"><button class="iki" id="kop">Metni kopyala</button><button class="iki" id="kpk">Kapağı indir</button><button class="iki t" id="dz">Düzenle</button></div>`);
+    d.querySelectorAll('[data-dog]').forEach(b => b.onclick = () => { dogru[b.dataset.dog] = 1; const y = d.scrollTop; ekran(); d.scrollTop = y; });
     d.querySelectorAll('[data-gon]').forEach(b => b.onclick = async () => {
       const x = b.dataset.gon; let kop = true;
       try { await navigator.clipboard.writeText(p.m); } catch { kop = false; }
