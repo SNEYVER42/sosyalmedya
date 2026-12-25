@@ -11,6 +11,7 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 - Her video deposundaki `izlenme-topla.yml` 3 saatte bir `topla.py`'yi çalıştırır: Buffer planını her seferinde, izlenmeleri günde iki kez (07:00 ve 20:00; iş erken başlar, `bekle` adımı tam saati bekler) `paylasim/izlenme_ham*.json`'a yazar.
 - Kartlardaki otomatik planlama kutusu: `ozet.py` içinde `OTO` ve `otomasyon()` (planlayıcının son zamanlanmış çalışması, Buffer'daki planlı ve hatalı gönderiler). 36 saat çalışmazsa kırmızı olur.
 - `yayinla.yml` saatte bir `izlenme.py` ile bunları video video birleştirir (`izlenme.json`), geçmişi `gecmis.json`'da 40 gün tutar. Anahtar `2026-12-25` sabah, `2026-12-25a` akşam. Artış = son ölçüm ile 24 saat önceki aynı yuva.
+- Canlı sayı: Buffer izlenmeyi günde bir yeniler. `acik.py` `canli()` TikTok ve son 7 günün Instagram videolarını herkese açık sayfadan da okur (`canli.json`), `izlenme.py` ikisinin büyüğünü alır.
 - Takipçiler: `acik.py` `takipciler()` bütün hesapların herkese açık sayfasından okur (`takipci.json`); Instagram `/embed/` sayfasından gelir.
 - Haftalık özet: `izlenme.py` `haftalik()` her pazartesi bütün hesaplar ölçülünce `haftalik.json`'a ekler.
 - Son paylaşımlarda her hesabın altındaki durum satırı (`izlenme.html` `durum()`, veri `bugun.js`): takipçi, kalan video günü (10 günden azsa kırmızı), en çok artan video, son 3 günde çıkmayanlar.

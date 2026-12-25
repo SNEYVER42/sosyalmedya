@@ -42,6 +42,56 @@ def takipciler(simdi):
     json.dump(T, open("takipci.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
+def ig_izlenme(m):
+    x = re.search(r'video_view_count\\*":\s*(\d+)', m)
+    return int(x[1]) if x else None
+
+
+def canli(simdi):
+    """Buffer izlenmeyi günde bir kez yeniler; TikTok ve son 7 günün Instagram videoları herkese açık sayfadan da okunur -> canli.json {yuva, v:{gönderi: izlenme}}.
+    izlenme.py Buffer ile bunun büyüğünü alır. Okunamayan gönderi sonraki saat yeniden denenir; None: listede yok, bu yuvada bir daha aranmaz."""
+    from ozet import ADRES, oku
+    from izlenme import KAYNAK
+    y = yuva(simdi.isoformat())
+    C = json.load(open("canli.json", encoding="utf-8")) if os.path.exists("canli.json") else {}
+    if C.get("yuva") != y:
+        C = {"yuva": y, "v": {}}
+    if simdi.hour < 7:
+        return
+    son, ig, tt = (simdi - timedelta(days=7)).isoformat(), {}, {}
+    for depo, dosya in dict.fromkeys((k[1], k[2]) for k in KAYNAK if k[1]):
+        ham = json.loads(oku(depo, "paylasim/" + dosya))
+        for g in ham["gonderi"] if yuva(ham["zaman"]) == y else ():
+            if g["id"] in C["v"] or not g.get("l"):
+                continue
+            if g["s"] == "instagram" and g["t"] > son and (k := re.search(r"/(?:reel|p)/([\w-]+)", g["l"])):
+                ig[g["id"]] = k[1]
+            elif g["s"] == "tiktok" and (k := re.search(r"/@([\w.]+)/(?:video|photo)/(\d+)", g["l"])):
+                tt.setdefault(k[1], {})[g["id"]] = k[2]
+    if not ig and not tt:
+        return
+    pip("yt-dlp[default,curl-cffi]")
+    from curl_cffi import requests
+    for ad, G in tt.items():
+        try:
+            v = {g["id"][3:]: g["v"] for g in tiktok(ad)}
+            C["v"] |= {i: v.get(x) for i, x in G.items()}
+        except Exception as e:
+            print(f"::warning::TikTok izlenmesi okunamadı {ad}: {type(e).__name__} {e}"[:200])
+    n = 0
+    for i, x in ig.items():
+        try:
+            r = requests.get(f"https://www.instagram.com/reel/{x}/embed/captioned/", impersonate="chrome", timeout=30)
+            if r.status_code == 429:  # Instagram yavaşlatıyor: zorlama, kalanlar sonraki saate
+                break
+            C["v"][i] = ig_izlenme(r.text); n += 1
+        except Exception as e:
+            print(f"Instagram okunamadı {x}: {type(e).__name__}")
+        time.sleep(1.5)
+    print(f"::notice::canlı okuma: Instagram {n}/{len(ig)}, TikTok hesabı {len(tt)}, sayı gelen {sum(v is not None for v in C['v'].values())}")
+    json.dump(C, open("canli.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
 def temiz(m):
     """Emoji ve etiketleri atar: '🚘 A! 😂 | BÖLÜM 3 #araba' -> 'A! | BÖLÜM 3'."""
     m = re.sub(r"[\U0001f000-\U0001faff\u2190-\u2bff\ufe0f\u200d]|#[^\W\d]\w*", " ", m)
@@ -132,6 +182,10 @@ def main():
         takipciler(simdi)
     except Exception as e:  # izlenme ölçümünü durdurmasın
         print("::warning::takipçi sayıları okunamadı:", type(e).__name__, e)
+    try:
+        canli(simdi)
+    except Exception as e:  # olmazsa Buffer sayısı kalır
+        print("::warning::canlı okuma bozuldu:", type(e).__name__, e)
     D = json.load(open(DOSYA, encoding="utf-8")) if os.path.exists(DOSYA) else {}
     kalan = [ad for ad in HESAP if ad not in D or yuva(D[ad]["zaman"]) != yuva(simdi.isoformat())]
     if simdi.hour < 7 or not kalan:
@@ -159,6 +213,7 @@ def main():
 
 assert yuva("2026-12-25T09:10") < yuva("2026-12-25T20:00+03:00") < yuva("2026-12-26T08:00")
 assert takip_sayisi("Instagram", r'\"followers_count\":42,') == 42 and takip_sayisi("YouTube", "1.2K subscribers") == 1200 and takip_sayisi("YouTube", "x") is None
+assert ig_izlenme(r'\"video_view_count\":5248,') == 5248 and ig_izlenme("yok") is None
 assert temiz("🚘 A! 😂 | BÖLÜM 3 #araba") == "A! | BÖLÜM 3" and temiz("X | Ya Tutarsa #9") == "X | Ya Tutarsa #9" and kisa("#onthisday ") == "Başlıksız video"
 _e = esle([{"id": "a", "m": "Bina Tuttu | Ya Tutarsa #2"}, {"id": "b", "m": "Kasa Kapandı | Ya Tutarsa #6"}], [{"id": "c", "m": "Bina Tuttu | Ya Tutarsa #2 Kredi reddedildi"}])
 assert _e == {"a": "c"}

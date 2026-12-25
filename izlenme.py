@@ -246,6 +246,7 @@ def profil_foto(ad, depo, dosya, kanal):
 def main():
     gec = json.load(open("gecmis.json", encoding="utf-8")) if os.path.exists("gecmis.json") else {}
     takip = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}
+    canli = json.load(open("canli.json", encoding="utf-8")) if os.path.exists("canli.json") else {}
     P, cikti, onizle = planlar(), [], []
     onz = {d: {x.rsplit("/", 1)[-1] for x in git(d, "ls-tree", "--name-only", "HEAD", "previews/").splitlines()} for d in (R, "animasyontarih-videos", "cocuk-shorts")}
     for ad, depo, dosya, kanal in KAYNAK:
@@ -264,6 +265,8 @@ def main():
             print("veri yok:", ad, type(e).__name__)
             continue
         gun = yuva(ham["zaman"])
+        for g in ham["gonderi"] if canli.get("yuva") == gun else ():
+            g["v"] = max(g["v"], canli["v"].get(g["id"]) or 0)
         G = [g for g in ham["gonderi"] if PL.get(g["s"]) in ADRES[ad] and (not kanal or g["k"] == kanal)]
         kayit = gec.setdefault(ad, {"olcum": {}, "v": {}, "yt": {}})
         if ad == "Nur Yolu":  # uzun bölümlerin adı ve kimliği ozet.json'da
@@ -284,6 +287,7 @@ def main():
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
         for g in G:
+            g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])  # canlı okuma bırakılınca Buffer'ın geriden gelen sayısına inmesin
             kayit["v"].setdefault(g["id"], {})[gun] = g["v"]
         kayit["olcum"][gun] = ham["zaman"]
         sinir = (datetime.fromisoformat(gun[:10]) - timedelta(days=SAKLA)).strftime("%Y-%m-%d")

@@ -21,7 +21,8 @@ if os.path.exists(os.environ["OUT"]):
         eski = json.load(f)
 # izlenme günde iki kez ölçülür: 07:00 ve 20:00 (acik.py yuva() ile aynı kural); plan her çalışmada yenilenir
 yuva = lambda t: (t.date(), t.hour >= 20)
-olc = not eski or simdi.hour >= 7 and yuva(datetime.fromisoformat(eski["zaman"])) != yuva(simdi)
+# "l": paylaşım linki; acik.py canli() izlenmeyi oradan da okur, linksiz eski dosya bir kez yeniden ölçülür
+olc = not eski or "l" not in (eski["gonderi"] or [{}])[0] or simdi.hour >= 7 and yuva(datetime.fromisoformat(eski["zaman"])) != yuva(simdi)
 plan, profil = [], {}
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     kanallar = gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name avatar}}', {"o": o["id"]})["channels"]
@@ -42,14 +43,15 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
             after = d["pageInfo"]["endCursor"]
     after = None
     while olc:
-        d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[sent],dueAt:{start:$s}}},first:100,after:$a){edges{node{id channelId sentAt text assets{source} metrics{type value}}}pageInfo{endCursor hasNextPage}}}',
+        d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[sent],dueAt:{start:$s}}},first:100,after:$a){edges{node{id channelId sentAt text externalLink metricsUpdatedAt assets{source} metrics{type value}}}pageInfo{endCursor hasNextPage}}}',
                 {"o": o["id"], "a": after, "s": (simdi - timedelta(days=GUN)).isoformat()})["posts"]
         for n in (e["node"] for e in d["edges"]):
             m = {x["type"]: x["value"] for x in n.get("metrics") or []}
-            if n["sentAt"] and m.get("views") is not None:
+            # Buffer yeni gönderinin sayısını saatler sonra alır; ilk 2 gün 0 ile listeye girer
+            if n["sentAt"] and (m.get("views") is not None or datetime.fromisoformat(n["sentAt"].replace("Z", "+00:00")) > simdi - timedelta(days=2)):
                 kaynak = ((n.get("assets") or [{}])[0].get("source") or "").split("?")[0].rsplit("/", 1)[-1]
                 out.append({"id": n["id"], "k": n["channelId"], "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "m": (n["text"] or "").strip()[:200], "f": kaynak if kaynak.endswith(".mp4") else "",
-                            "t": datetime.fromisoformat(n["sentAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes"), "v": int(m["views"])})
+                            "t": datetime.fromisoformat(n["sentAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes"), "v": int(m.get("views") or 0), "l": n.get("externalLink") or "", "u": n.get("metricsUpdatedAt") or ""})
         if not d["pageInfo"]["hasNextPage"]:
             break
         after = d["pageInfo"]["endCursor"]
