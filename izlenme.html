@@ -88,7 +88,7 @@ function durum(h,d){const s=$('div','du'),T=tk(h),A=h.videolar.map(v=>[v,topla(P
  if(T)s.append(tkp(h));
  if(d)s.append($('span',d.gun<10?'kotu':'',d.gun>0?`${d.gun<10?'⚠':'🎬'} ${d.gun} günlük video kaldı`:d.gun==0?'⚠ Son video bugün':'⚠ Planlı video yok'));
  if(A&&A[1]>0)s.append($('span','tam','En çok artan: ',...h.platform.filter(p=>A[0].p[p]&&topla([A[0].p[p]]).f>0).flatMap(p=>[$('span','pf l-'+p.toLowerCase(),$('span','gz',p)),tkok(topla([A[0].p[p]])),' ']),A[0].b));
- if(d)for(const x of d.hata)s.append($('span',x.y?'tam':'tam kotu',`${x.y?`🔁 ${tar(x.y)} günü çıkacak`:`⚠ ${tar(x.t)} çıkmadı`} (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
+ if(d)for(const x of d.hata.filter(x=>!x.y))s.append($('span','tam kotu',`⚠ ${tar(x.t)} çıkmadı (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
  return s}
 // Yenile düğmesi: GitHub'da adı hazır yazılmış bir kayıt sayfası açar; sahibi yeşil düğmeye basınca yayinla.yml yalnız bu hesabı okur, bitince sayfa tazelenir.
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));try{localStorage.removeItem('yenile')}catch{}
