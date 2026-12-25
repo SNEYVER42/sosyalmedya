@@ -104,8 +104,11 @@ async function yenile(h){
   if(x&&x.tek==h.ad&&x.z!=Z0){try{sessionStorage.setItem('yenilendi',h.ad)}catch{}return location.reload()}}
  clearInterval(t);hep.forEach(x=>x.disabled=false);b.removeAttribute('aria-busy');m.textContent='Yenilenmedi. Tekrar bas ve GitHub sayfasında yeşil düğmeye basmayı unutma.'}
 function yeniDugme(h){const b=$('button','yn',$('span','','↻'));b.type='button';b.title='Bu hesabı şimdi yenile';b.setAttribute('aria-label',h.ad+': verileri şimdi yenile');b.onclick=()=>yenile(h);return b}
+// Instagram ayrı saatte okunduğu için kendi saatiyle yazılır
+const guncel=h=>{const z=x=>(tar(x)==tar(Date.now())?'':tar(x,{month:'short'})+' ')+saat(x),d=h.platform.filter(p=>p!='Instagram');
+ return $('small','','Son güncelleme: ',[d.length&&`${d.join(', ')} ${z(h.son||h.zaman)}`,h.platform.includes('Instagram')&&`Instagram ${z(h.ig||h.zaman)}`].filter(Boolean).join(' · '))};
 function son(h,D){const L=son3(h),R=rekor(h),V=[...L.filter(v=>v!=R),R];
- const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`,$('small','','Son güncelleme '+(z=>(tar(z)==tar(Date.now())?'':tar(z,{month:'short'})+' ')+saat(z))(h.son||h.zaman))),yeniDugme(h)),$('p','ym'),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');
+ const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`,guncel(h)),yeniDugme(h)),$('p','ym'),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');
   for(const a of h.platform)if(v.p[a]){const x=topla([v.p[a]]);n.append($('span','ps',$('span','pf l-'+a.toLowerCase(),$('span','gz',a),deger(v.p[a],x)),x.f?tkok(x):x.f==0?$('span','ok sabit',eskiIg(v.p[a])?'':'+0'):''),igNot(v.p[a]))}
   return $('div','g'+(v==R?' rk':''),$('div','et',v==R?'★ En çok izlenen':''),onizleme(v),$('div','',$('b','',v.b),$('small','',`${tar(v.t,{month:'short'})} ${saat(v.t)}`),n))})));s.style.setProperty('--k',RENK[h.ad]||'#3b2516');s.style.setProperty('--n',4);s.dataset.h=h.ad;s.querySelector('.ym').setAttribute('role','status');return s}
 function kanal(h){const T=topla(h.videolar.flatMap(P)),d=$('details','k'),ic=$('div','ic');d.style.setProperty('--k',RENK[h.ad]||'#3b2516');
