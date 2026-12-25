@@ -12,15 +12,13 @@ jobs:
           python3 - <<'P' > dn3/takip.txt 2>&1 || true
           import re, json
           from curl_cffi import requests as r
-          for h in ("evin.sesi","merak.kosesi.tr"):
-              x=r.get(f"https://www.instagram.com/{h}/embed/", impersonate="chrome").text
-              y=x.replace('\\\\','').replace('\\"','"')
-              print("##", h, len(x), sorted(set(re.findall(r'"([a-z_]*(?:view|play|like)[a-z_]*)"', y))))
-              for m in re.finditer(r'"shortcode":"([^"]+)"', y): print(m[1], re.findall(r'"(video_view_count|video_play_count|play_count|view_count|taken_at_timestamp|edge_liked_by|edge_media_preview_like)":([^,}]+)', y[m.start():m.start()+6000])[:6])
-              for c in list(dict.fromkeys(re.findall(r'"shortcode":"([^"]+)"', y)))[:2]:
-                  for u in (f"https://www.instagram.com/reel/{c}/embed/captioned/", f"https://www.instagram.com/reel/{c}/"):
-                      z=r.get(u, impersonate="chrome"); t=z.text.replace('\\"','"')
-                      print(u, z.status_code, len(t), re.findall(r'"(video_view_count|video_play_count|play_count|view_count|ig_play_count)":([^,}]+)', t)[:5])
+          import json
+          for c in ("DhVvQOqlJXJ","DhTCc5VlRUs","DhQU90DhTaX","DhQQzIUIk1B","DhU0tibzWr4"):
+              x=r.get(f"https://www.instagram.com/reel/{c}/embed/captioned/", impersonate="chrome"); y=x.text
+              k=y.find("video_view_count"); print("##",c,x.status_code,y[max(0,k-60):k+60]); print("  sayilar", re.findall(r'[\d.,]+[KM]? (?:views|plays|likes)', y)[:4])
+          for h in ("evin.sesi",):
+              x=r.get(f"https://www.instagram.com/{h}/reels/", impersonate="chrome"); y=x.text
+              print(h, x.status_code, len(y), sorted(set(re.findall(r'[a-z_]*(?:play|view)_count[a-z_]*', y)))[:10], re.findall(r'play_count[^,]{0,20}', y)[:8])
           P
           yt-dlp --flat-playlist -J -I 1:1 "https://www.youtube.com/@randomania_tr/shorts" 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('channel_id'), d.get('channel_follower_count'))" >> dn3/takip.txt || true
           git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm sonuc3; git push -q
