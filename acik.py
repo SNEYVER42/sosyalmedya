@@ -3,7 +3,7 @@ yayinla.yml her saat çalıştırır: TikTok ve YouTube her saat, takipçi ve In
 import difflib, io, json, os, re, site, subprocess, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); DOSYA = "izlenme_acik.json"
-TEK = os.environ.get("HESAP_TEK") or None  # panelde yenile düğmesine basılan hesap: yalnız o okunur
+TEK = (os.environ.get("HESAP_TEK") or "").removeprefix("Yenile: ").strip() or None  # panelde yenile düğmesine basılan hesap: yalnız o okunur
 EL_HAK = 5  # düğmeyle günde en çok bu kadar Instagram okuması (tanesi 1 sentten az); ücretsiz Apify hakkı ay sonuna yetsin
 HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"}}
 

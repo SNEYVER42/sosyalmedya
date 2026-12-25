@@ -42,7 +42,7 @@ footer{margin-top:18px;font-size:14px;color:var(--soluk)}
 header{position:relative}#hs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;margin-top:8px}#hs>span{display:inline-flex;align-items:center;gap:6px}#hs .pf{font-size:22px}@media(min-width:800px){#hs{position:absolute;top:24px;right:0;margin:0}}
 .ps{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.du .tam .pf{vertical-align:middle;margin-right:4px}
 .yn{flex:none;width:44px;padding:0;border:2px solid #fff;border-radius:50%;color:#fff;font-size:24px;line-height:1}.yn:disabled{cursor:default;opacity:.6}.yn[aria-busy=true]{opacity:1}.yn[aria-busy=true] span{display:block;color:#fff;font-size:24px;animation:don 1s linear infinite}.son h3 .yn span{color:#fff;font-size:24px}@keyframes don{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.yn[aria-busy=true] span{animation-duration:4s}}
-.ym{margin:0;padding:8px 12px 0;font-size:15px;font-weight:700;color:var(--k)}.ym:empty{display:none}#an input{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;margin-top:8px}#an ol{padding-left:22px;margin:8px 0}#an p{margin:8px 0}
+.ym{margin:0;padding:8px 12px 0;font-size:15px;font-weight:700;color:var(--k)}.ym:empty{display:none}
 .ign{font-size:13px;color:var(--soluk)}
 </style></head><body>
 <header><h1>Video izlenmeleri</h1><p id="ust" role="status">Yükleniyor…</p><div class="top" id="top"></div><div id="hs"></div></header>
@@ -50,7 +50,6 @@ header{position:relative}#hs{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:
 <div class="duzen"><main id="g"></main><aside class="son" id="s" aria-labelledby="sb" hidden><h2 id="sb">Son paylaşımlar</h2><p>Her hesabın son 3 gönderisi, çok izlenenden aza. En sonda ★ hesabın en çok izlenen videosu.</p><div class="sg" id="sg"></div></aside></div>
 <footer><p>▲ yeşil: artış, ▼ kırmızı: düşüş. Sayı ve yüzde, 24 saat önceki ölçüme göredir. TikTok ve YouTube her saat yenilenir; ↻ düğmesi yalnız o hesabı hemen yeniler (Instagram günde en çok 5 kez). Instagram ve takipçiler her gün 07:00 ve 20:00'de ölçülür: Instagram'da her hesabın son 3 videosu ve hızla artan eski videoları uygulamadaki sayıdır; öbür eski videolar günde bir kez yenilenir, yanında hangi saatin sayısı olduğu yazar. “+” işaretli sayı kesin değildir, gerçek izlenme daha yüksektir.</p><p><a href="./">Paylaşım planı sayfası</a></p></footer>
 <dialog id="d" aria-label="Video"><h3 id="dt"></h3><video id="dv" controls playsinline></video><iframe id="df" title="Video" allow="autoplay;fullscreen;encrypted-media" hidden></iframe><div><a class="ind" id="di">⬇ İndir</a><button id="dk">Kapat</button></div></dialog>
-<dialog id="an" aria-labelledby="ab"><form id="af"><h3 id="ab">Yenileme anahtarı (bir kez)</h3><p id="ah" role="alert"></p><ol><li><a id="al" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new?name=panel-yenile&target_name=SNEYVER42&expires_in=365&actions=write">GitHub anahtar sayfasını aç</a></li><li><b>Only select repositories</b> seç, listeden <b>sosyalmedya</b> deposunu işaretle.</li><li>En altta <b>Generate token</b> düğmesine bas, çıkan yazıyı kopyala ve buraya yapıştır.</li></ol><input id="ai" type="password" autocomplete="off" aria-label="Anahtar" placeholder="github_pat_…" required><p>Anahtar yalnız bu tarayıcıda saklanır.</p><div><button type="submit">Kaydet ve yenile</button><button type="button" id="ak">Vazgeç</button></div></form></dialog>
 <script src="bugun.js?v=2"></script>
 <script>
 const $=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(y=>y!=null));return e},id=x=>document.getElementById(x);
@@ -91,31 +90,19 @@ function durum(h,d){const s=$('div','du'),T=tk(h),A=h.videolar.map(v=>[v,topla(P
  if(A&&A[1]>0)s.append($('span','tam','En çok artan: ',...h.platform.filter(p=>A[0].p[p]&&topla([A[0].p[p]]).f>0).flatMap(p=>[$('span','pf l-'+p.toLowerCase(),$('span','gz',p)),tkok(topla([A[0].p[p]])),' ']),A[0].b));
  if(d)for(const x of d.hata)s.append($('span',x.y?'tam':'tam kotu',`${x.y?`🔁 ${tar(x.y)} günü çıkacak`:`⚠ ${tar(x.t)} çıkmadı`} (${{youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram'}[x.s]||x.s}): ${x.b}`));
  return s}
-// Yenile düğmesi: GitHub'daki yayinla.yml'yi yalnız bu hesap için çalıştırır, bitince sayfayı tazeler. Anahtar yalnız sahibinin tarayıcısında durur.
-const API='https://api.github.com/repos/SNEYVER42/sosyalmedya/actions/workflows/yayinla.yml/',bekle=ms=>new Promise(r=>setTimeout(r,ms));
-const depo={al(){try{return localStorage.getItem('yenile')}catch{return this.a}},yaz(x){this.a=x;try{x?localStorage.setItem('yenile',x):localStorage.removeItem('yenile')}catch{}}};
-async function gh(yol,govde){const r=await fetch(API+yol,{method:govde?'POST':'GET',cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+depo.al()},body:govde&&JSON.stringify(govde)});
- if([401,403,404].includes(r.status))throw 'anahtar';if(!r.ok)throw 'GitHub '+r.status;return r.status==204?null:r.json().catch(()=>null)}
-function anahtar(h,not){id('ah').textContent=not||'';id('ai').value='';id('an').showModal();id('af').onsubmit=e=>{e.preventDefault();depo.yaz(id('ai').value.trim());id('an').close();yenile(h)}}
-id('ak').onclick=()=>id('an').close();
+// Yenile düğmesi: GitHub'da adı hazır yazılmış bir kayıt sayfası açar; sahibi yeşil düğmeye basınca yayinla.yml yalnız bu hesabı okur, bitince sayfa tazelenir.
+const bekle=ms=>new Promise(r=>setTimeout(r,ms));try{localStorage.removeItem('yenile')}catch{}
 let EL=null,Z0='';
-async function yenile(h){if(!depo.al())return anahtar(h);
+async function yenile(h){
+ open('https://github.com/SNEYVER42/sosyalmedya/issues/new?title='+encodeURIComponent('Yenile: '+h.ad)+'&body='+encodeURIComponent('Yeşil düğmeye bas, sonra izlenme sayfasına dön.'),'_blank','noopener');
  const s=document.querySelector(`[data-h="${h.ad}"]`),m=s.querySelector('.ym'),b=s.querySelector('.yn'),hep=document.querySelectorAll('.yn'),bas=Date.now();
  const dolu=h.platform.includes('Instagram')&&EL&&EL[0]==new Date().toLocaleDateString('sv-SE',tz)&&EL[1]>=5;
- let n='GitHub başlatılıyor';const yaz=()=>m.textContent=`${n}… ${Math.round((Date.now()-bas)/1000)} sn`+(dolu?' (Instagram hakkı bugünlük doldu, öbürleri yenileniyor)':'');
+ const yaz=()=>m.textContent=`Açılan GitHub sayfasında yeşil “Create” düğmesine bas. Yaklaşık 2 dakika sonra burası kendisi yenilenir… ${Math.round((Date.now()-bas)/1000)} sn`+(dolu?' (Instagram hakkı bugünlük doldu, öbürleri yenilenir)':'');
  hep.forEach(x=>x.disabled=true);b.setAttribute('aria-busy','true');yaz();const t=setInterval(yaz,1000);
- try{const L=async()=>(await gh('runs?event=workflow_dispatch&per_page=10')).workflow_runs,son=(await L())[0]?.id||0;
-  await gh('dispatches',{ref:'main',inputs:{hesap:h.ad}});
-  for(let r;;){await bekle(4000);if(Date.now()-bas>9e5)throw 'çok uzun sürdü';
-   try{r=(await L()).find(x=>x.id>son&&x.display_title=='Yenile: '+h.ad)}catch(e){if(e=='anahtar')throw e;continue}
-   n=!r||r.status!='in_progress'?'Sıra bekleniyor':'Sayılar okunuyor';
-   if(r?.status=='completed'){if(r.conclusion!='success')throw 'yarıda kaldı';break}}
-  n='Sayfa tazeleniyor';
-  for(let i=0;i<20;i++){const z=await fetch('izlenme.json?'+Date.now()).then(r=>r.json()).then(x=>x.z).catch(()=>Z0);if(z!=Z0)break;await bekle(3000)}
-  try{sessionStorage.setItem('yenilendi',h.ad)}catch{}
-  location.reload()
- }catch(e){clearInterval(t);hep.forEach(x=>x.disabled=false);b.removeAttribute('aria-busy');m.textContent='';
-  if(e=='anahtar'){depo.yaz('');anahtar(h,'Anahtar kabul edilmedi. Yeni bir anahtar yapıştır.')}else m.textContent=`Yenilenemedi (${e.message||e}). Tekrar bas.`}}
+ while(Date.now()-bas<6e5){await bekle(5000);
+  const x=await fetch('izlenme.json?'+Date.now()).then(r=>r.json()).catch(()=>null);
+  if(x&&x.tek==h.ad&&x.z!=Z0){try{sessionStorage.setItem('yenilendi',h.ad)}catch{}return location.reload()}}
+ clearInterval(t);hep.forEach(x=>x.disabled=false);b.removeAttribute('aria-busy');m.textContent='Yenilenmedi. Tekrar bas ve GitHub sayfasında yeşil düğmeye basmayı unutma.'}
 function yeniDugme(h){const b=$('button','yn',$('span','','↻'));b.type='button';b.title='Bu hesabı şimdi yenile';b.setAttribute('aria-label',h.ad+': verileri şimdi yenile');b.onclick=()=>yenile(h);return b}
 function son(h,D){const L=son3(h),R=rekor(h),V=[...L.filter(v=>v!=R),R];
  const s=$('section','',$('h3','',foto(h),$('span','ha',h.ad,kul(h,1)),$('span','hs',`Son ${L.length} gönderi: ${say(izl(L))} izlenme`),yeniDugme(h)),$('p','ym'),durum(h,D[h.ad]),$('div','uc',...V.map(v=>{const n=$('div','n');

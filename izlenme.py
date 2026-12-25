@@ -4,7 +4,7 @@ import csv, difflib, hashlib, html, json, os, re, statistics, time, urllib.reque
 from datetime import datetime, timedelta
 from functools import cache
 from urllib.parse import quote
-from acik import kisa, yuva
+from acik import TEK, kisa, yuva
 from ozet import ADRES, AYLAR, TR, git, oku, videolar
 
 PL = {"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}
@@ -372,7 +372,7 @@ def main():
     for v in (v for h in cikti for v in h["videolar"]):
         del v["_"]
     json.dump(gec, open("gecmis.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    json.dump({"z": datetime.now(TR).isoformat(timespec="minutes"), "el": canli.get("el"), "kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"z": datetime.now(TR).isoformat(timespec="minutes"), "el": canli.get("el"), "tek": TEK, "kanallar": cikti}, open("izlenme.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({k["ad"]: k["profil"] for k in cikti if k["profil"]}, open("profil/liste.json", "w", encoding="utf-8"), ensure_ascii=False)  # ana sayfadaki kartlar okur
     open("onizle.txt", "w", encoding="utf-8").write("".join(x + "\n" for x in dict.fromkeys(onizle)))
 
