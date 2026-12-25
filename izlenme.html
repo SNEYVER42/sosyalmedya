@@ -63,7 +63,7 @@ const gom=v=>v.dik?v.tt?'https://www.tiktok.com/player/v1/'+encodeURIComponent(v
 function ac(v){id('dt').textContent=v.b;const e=v.o?'':gom(v);id('dv').hidden=!!e;id('df').hidden=!e;if(e)id('df').src=e;else id('dv').src=v.o;id('di').hidden=!v.i;if(v.i)id('di').href=v.i;id('d').showModal();if(!e)id('dv').play().catch(()=>{})}
 id('dk').onclick=()=>id('d').close();id('d').onclick=e=>{if(e.target==id('d'))id('d').close()};id('d').onclose=()=>{id('df').removeAttribute('src');id('dv').pause();id('dv').removeAttribute('src');id('dv').load()};
 function onizleme(v){
- if(v.o){const b=$('button','on'),m=$('video');m.muted=true;m.playsInline=true;m.preload='metadata';m.dataset.src=v.o+'#t=0.5';m.onerror=()=>b.classList.add('bos');goz.observe(m);b.append(m);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
+ if(v.o){const b=$('button','on'),m=$('video');m.muted=true;m.playsInline=true;m.preload='metadata';if(v.y){m.poster=`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/oardefault.jpg`;m.preload='none'}m.dataset.src=v.o+(v.y?'':'#t=0.5');m.onerror=()=>b.classList.add('bos');goz.observe(m);b.append(m);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
  if(gom(v)){const b=$('button','on'),i=$('img');i.alt='';i.loading='lazy';i.src=v.kapak||(v.y?`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/oardefault.jpg`:'');i.onerror=()=>i.remove();b.append(i);b.setAttribute('aria-label','İzle: '+v.b);b.onclick=()=>ac(v);return b}
  if(v.y){const a=$('a','on'+(v.i?'':' yatay')),i=$('img');i.alt='';i.loading='lazy';i.src=`https://i.ytimg.com/vi/${encodeURIComponent(v.y)}/mqdefault.jpg`;a.append(i);a.href='https://www.youtube.com/watch?v='+encodeURIComponent(v.y);a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',"YouTube'da izle: "+v.b);return a}
  return $('span','on bos')}
@@ -77,7 +77,7 @@ function video(v,cok,once){const s=$('div','s'),sat=(a,x,c,p)=>s.append($('span'
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
 const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18'};
 const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true');if(h.profil){const i=$('img');i.alt='';i.src=h.profil;i.onerror=()=>i.remove();f.append(i)}return f};
-const kul=(h,a)=>{if(!h.kul)return null;const e=$(a?'a':'span','ku','@'+h.kul);if(a){e.href='https://www.instagram.com/'+h.kul+'/';e.target='_blank';e.rel='noopener'}return e};
+const kul=(h,a)=>{if(!h.kul)return null;const e=$(a?'a':'span','ku','@'+h.kul);if(a){e.href=h.url;e.target='_blank';e.rel='noopener'}return e};
 const tkl=h=>Object.values(h.takip||{}),tk=h=>tkl(h).length?topla(tkl(h)):null,tkok=x=>$('span','ok '+(x.f>0?'up':'down'),`${x.f>0?'▲ +':'▼ −'}${say(Math.abs(x.f))}`);
 const tkp=h=>$('span','tkp','Takipçi:',...h.platform.filter(p=>h.takip[p]).map(p=>{const x=topla([h.takip[p]]);return $('span','',$('span','pf l-'+p.toLowerCase(),$('span','gz',p),say(x.v)),...(x.f?[tkok(x)]:[]))}));
 const izl=l=>topla(l.flatMap(P)).v,son3=h=>[...h.videolar].sort((a,b)=>new Date(b.t)-new Date(a.t)).slice(0,3).sort((a,b)=>izl([b])-izl([a])),rekor=h=>h.videolar.reduce((a,b)=>izl([b])>izl([a])?b:a);
@@ -106,7 +106,7 @@ Promise.all([fetch('izlenme.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;
  const v=h=>topla(h.videolar.flatMap(P)).v;K.sort((a,b)=>v(b)-v(a));
  const T=topla(K.flatMap(h=>h.videolar.flatMap(P)));id('top').append($('b','',say(T.v)),'toplam izlenme',ok(T));
  id('hs').append(...['Instagram','TikTok','YouTube'].map(p=>$('span','',$('span','pf l-'+p.toLowerCase(),$('span','gz',p),K.filter(h=>h.platform.includes(p)).length),'hesap')));
- id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${tar(K.map(h=>h.zaman).sort().at(-1),{weekday:'long'})}.`;
+ id('ust').textContent=`${K.length} kanal. Açmak için kanala dokun. Son ölçüm ${(z=>tar(z,{weekday:'long'})+' '+saat(z))(K.map(h=>h.zaman).sort().at(-1))}.`;
  id('g').append(...K.map(kanal));
  id('sg').append(...K.filter(h=>h.videolar.length).sort((a,b)=>izl(son3(b))-izl(son3(a))).map(h=>son(h,D)));id('s').hidden=false
 }).catch(e=>{id('ust').textContent='Liste okunamadı ('+e+'). Sayfayı yenileyin.'});

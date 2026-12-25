@@ -168,6 +168,22 @@ def planlar():
     return P
 
 
+def tiktok_ekle(G, L):
+    """Hesabın gerçek TikTok listesini Buffer kayıtlarıyla birleştirir: sayı listeden gelir, elle paylaşılan eklenir, TikTok'tan silinmiş gönderi düşer."""
+    zaman = lambda g: datetime.fromisoformat(g["t"])
+    kalan, S = {x["id"][3:]: x for x in L["g"]}, []
+    for g in G:
+        if g["s"] == "tiktok":
+            k = (re.search(r"/(\d{10,})", g.get("l") or "") or [0, None])[1]
+            x = kalan.pop(k, None) or (None if k else next((kalan.pop(i) for i, x in list(kalan.items()) if abs(zaman(x) - zaman(g)) <= timedelta(minutes=30)), None))
+            if x:
+                g["v"] = x["v"]
+            elif zaman(g) < datetime.fromisoformat(L["z"]) - timedelta(hours=1):
+                continue
+        S.append(g)
+    return S + [{**x, "k": "", "f": ""} for x in kalan.values()]
+
+
 def youtube_akis(kanal):
     """Kanal akışından izlenmeler. shortcut: akış son 15 videoyu verir; eskisi Buffer'da da yoksa son bilinen sayıda kalır, o zaman YouTube API gerekir."""
     for i in range(4):  # akış sık sık 404/503 veriyor; yüklemeler listesi aynı bilgiyi taşır
@@ -199,6 +215,7 @@ def youtube_ekle(G, akis, sakla, ad):
 
 
 YT_KANAL = {"Nur Yolu": "UCWSRgxat2B2pbPDuRNvNqFg", "Kıpır Kukla": "UC8biopJT6TIQX-6K_S_8Zew"}
+YT_ID = {**YT_KANAL, "Randomania": "UCEKdfXg502jHrDv2-zLQJlg"}  # izlenmesi doğrudan YouTube'dan okunanlar (acik.py canli)
 # (hesap, depo, izlenme dosyası, dosyada birden çok hesap varsa Buffer kanalı)
 KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
           ("Merak Köşesi", R, "izlenme_ham_insta.json", "6b1652f05ead0a865d4062ac"),
@@ -280,16 +297,10 @@ def main():
                 g = next((g for g in G if g["s"] == "youtube" and abs(datetime.fromisoformat(g["t"]) - datetime.fromisoformat(t)) <= timedelta(minutes=10)), None)
                 if g:
                     kayit.setdefault("ad", {}).setdefault(g["id"], [b, y])
-        if ad == "Randomania" and kayit.get("yt_olcum") != ham["zaman"]:  # Buffer YouTube'u bir gün geriden veriyor; bağlantıdaki kimlikle eşlenir
-            try:
-                yv = {y["id"][3:]: y["v"] for y in youtube_akis("UCEKdfXg502jHrDv2-zLQJlg")}
-                es = [g for g in G if g["s"] == "youtube" and (g.get("l") or "").rsplit("/", 1)[-1] in yv]
-                for g in es:
-                    g["v"] = max(g["v"], yv[g["l"].rsplit("/", 1)[-1]])
-                kayit["yt_olcum"] = ham["zaman"]
-                print(f"::notice::Randomania YouTube: {len(es)} video, " + ", ".join(f'{g["t"][5:10]}={g["v"]}' for g in es))
-            except Exception as e:
-                print("::warning::Randomania YouTube okunamadı:", type(e).__name__, e)
+        L = " ".join(g.get("l") or "" for g in G)
+        G += [{"id": "ig:" + k, "k": "", "s": "instagram", "m": x["m"], "f": "", "v": x["v"], "t": x["t"], "u": x["z"]} for k, x in canli.get("p", {}).items() if x["ad"] == ad and k not in L]  # Buffer'ın görmediği
+        if ad in canli.get("tl", {}):
+            G = tiktok_ekle(G, canli["tl"][ad])
         if ad in YT_KANAL:
             try:
                 if kayit.get("yt_olcum") != ham["zaman"]:  # ölçüm başına bir kez: saatlik güncelleme yarının artışını küçültmesin
@@ -302,7 +313,10 @@ def main():
                 g["m"], g["y"] = kayit.get("ad", {}).get(g["id"], (g["m"], None))
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
+        yv = canli.get("yt", {}).get(ad, {}).get("v", {})
         for g in G:
+            if g["s"] == "youtube":
+                g["v"] = max(g["v"], yv.get(g.get("y") or (g.get("l") or g["id"][3:]).rsplit("/", 1)[-1], 0))
             g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])  # canlı okuma bırakılınca Buffer'ın geriden gelen sayısına inmesin
             kayit["v"].setdefault(g["id"], {})[gun] = g["v"]
         kayit["olcum"][gun] = ham["zaman"]
@@ -342,7 +356,7 @@ def main():
                 v["dik"] = 1
             V.append(v)
         tk = {p: [x[y := max(x)], x.get(onceki_yuva(x, y))] for p, x in takip.get(ad, {}).items() if x}
-        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad), "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad) or "KıpırKukla", "url": ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"], "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
     try:
         haftalik(cikti, gec, takip, datetime.now(TR))
@@ -368,6 +382,8 @@ assert onceki({}, "i", "2026-01-01T20:00+03:00", _o, "2026-01-01") == 0 and once
 _y, _s = [_g("youtube", "20:00")], {}
 youtube_ekle(_y, [{**_g("youtube", "20:03"), "v": 8}, {**_g("youtube", "22:00"), "v": 5}], _s, {})
 assert _y[0]["v"] == 8 and len(_s) == 1
+_t = tiktok_ekle([{**_g("tiktok", "20:00"), "l": "x/video/12345678901"}, {**_g("tiktok", "10:00"), "l": "x/video/99999999999"}], {"z": "2026-01-02T07:00+03:00", "g": [{"id": "tt:12345678901", "s": "tiktok", "m": "a", "v": 7, "t": "2026-01-01T20:00+03:00"}, {"id": "tt:55555555555", "s": "tiktok", "m": "b", "v": 3, "t": "2026-01-01T21:00+03:00"}]})
+assert [g["v"] for g in _t] == [7, 3]
 assert onceki_yuva({"2026-12-24", "2026-12-24a", "2026-12-25"}, "2026-12-25a") == "2026-12-24a" and onceki_yuva({"2026-12-24"}, "2026-12-24a") == "2026-12-24" and onceki_yuva({"2026-12-24"}, "2026-12-24") is None
 assert hafta_araligi(["2026-12-24", "2026-12-24a", "2026-12-28", "2026-12-28a"], "2026-12-28") == ("2026-12-24", "2026-12-28") and hafta_araligi(["2026-12-28"], "2026-12-28") is None
 assert sade("v12_sessiz") == "Sessiz" and sade("Kalem") == "Kalem"
