@@ -362,8 +362,9 @@ def main():
             if not depo:
                 v["dik"] = 1
             V.append(v)
+        son = max([ham["zaman"], *(canli.get(k, {}).get(ad, {}).get("z", "") for k in ("tl", "yt")), *(x["z"] for x in canli.get("p", {}).values() if x["ad"] == ad), *(canli["g"][g["id"]][1] for g in G if g["id"] in canli.get("g", {}))])  # hesabın herhangi bir sayısının son okunduğu an
         tk = {p: [x[y := max(x)], x.get(onceki_yuva(x, y))] for p, x in takip.get(ad, {}).items() if x}
-        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad) or "KıpırKukla", "url": ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"], "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "once": kayit["olcum"].get(once), "videolar": V})
+        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad) or "KıpırKukla", "url": ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"], "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], "son": son, "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
     try:
         haftalik(cikti, gec, takip, datetime.now(TR))

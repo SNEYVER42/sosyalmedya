@@ -160,7 +160,7 @@ def canli(simdi):
     for ad in yt:
         v = {a: int(b) for a, b in (x.split("|") for x in ytdlp("--skip-download", "--ignore-no-formats-error", "--sleep-requests", "1", "--print", "%(id)s|%(view_count)s", f"https://www.youtube.com/playlist?list=UU{YT_ID[ad][2:]}").splitlines()) if b.isdigit()}
         if v:
-            C["yt"][ad] = {"y": y, "v": {**C["yt"].get(ad, {}).get("v", {}), **v}}
+            C["yt"][ad] = {"y": y, "z": simdi.isoformat(timespec="minutes"), "v": {**C["yt"].get(ad, {}).get("v", {}), **v}}
         else:
             print(f"::warning::YouTube izlenmesi okunamadı {ad}")
     yaz()
