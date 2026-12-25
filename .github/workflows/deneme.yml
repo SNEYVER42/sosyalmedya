@@ -9,8 +9,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           pip install -q "yt-dlp[default,curl-cffi]"; mkdir -p dn3
-          curl -s https://sneyver42.github.io/sosyalmedya/izlenme.json -o dn3/panel.json
-          python3 - <<'P' > dn3/hepsi.json 2>dn3/hata.txt || true
+          curl -s https://sneyver42.github.io/sosyalmedya/izlenme.json -o dn3/panel2.json
+          python3 - <<'P' > dn3/hepsi2.json 2>dn3/hata.txt || true
           import json, subprocess, sys
           Y = lambda *a: subprocess.run([sys.executable,"-m","yt_dlp","--ignore-errors",*a],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True).stdout
           R = {"tt":{},"yt":{}}
@@ -21,4 +21,4 @@ jobs:
               R["yt"][ad] = [l.split("|",3) for l in Y("--skip-download","--ignore-no-formats-error","--sleep-requests","1","--print","%(id)s|%(view_count)s|%(timestamp)s|%(title).60s",f"https://www.youtube.com/playlist?list=UU{k[2:]}").splitlines()]
           print(json.dumps(R, ensure_ascii=False))
           P
-          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm hepsi; git push -q
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm hepsi2; git push -q
