@@ -9,16 +9,23 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           pip install -q "yt-dlp[default,curl-cffi]"; mkdir -p dn3
-          python3 - <<'P' > dn3/takip.txt 2>&1 || true
-          import re, json
+          python3 - <<'P' > dn3/oynatma.txt 2>&1 || true
+          import re, json, time, subprocess
           from curl_cffi import requests as r
-          import json
-          for c in ("DhVvQOqlJXJ","DhTCc5VlRUs","DhQU90DhTaX","DhQQzIUIk1B","DhU0tibzWr4"):
-              x=r.get(f"https://www.instagram.com/reel/{c}/embed/captioned/", impersonate="chrome"); y=x.text
-              k=y.find("video_view_count"); print("##",c,x.status_code,y[max(0,k-60):k+60]); print("  sayilar", re.findall(r'[\d.,]+[KM]? (?:views|plays|likes)', y)[:4])
-          for h in ("evin.sesi",):
-              x=r.get(f"https://www.instagram.com/{h}/reels/", impersonate="chrome"); y=x.text
-              print(h, x.status_code, len(y), sorted(set(re.findall(r'[a-z_]*(?:play|view)_count[a-z_]*', y)))[:10], re.findall(r'play_count[^,]{0,20}', y)[:8])
+          K = [('DhI0qgxBIu8', 'buffer=2801 2026-12-25T03:40:20.815Z'), ('DhI9vlOh6T9', 'buffer=2168 2026-12-24T23:59:25.749Z'), ('DhQU90DhTaX', 'buffer=2207 2026-12-24T09:49:16.840Z'), ('DhTCc5VlRUs', 'buffer=1503 2026-12-24T09:49:16.838Z'), ('DhVvQOqlJXJ', 'buffer=2363 2026-12-24T19:04:02.568Z')]
+          def say(ad, x):
+              y = x.text
+              print("  ", ad, x.status_code, len(y), sorted(set(re.findall(r'(\w*(?:play|view)_?count\w*)\W{1,6}(\d+)', y, re.I)))[:12])
+          s = r.Session(impersonate="chrome")
+          for c, not_ in K:
+              print("##", c, not_)
+              for ad, f in {
+                "embed": lambda: s.get(f"https://www.instagram.com/reel/{c}/embed/captioned/"),
+                "sayfa": lambda: s.get(f"https://www.instagram.com/reel/{c}/"),
+                "gql": lambda: s.post("https://www.instagram.com/graphql/query/", data={"doc_id": "8845758582119845", "variables": json.dumps({"shortcode": c, "fetch_tagged_user_count": None, "hoisted_comment_id": None, "hoisted_reply_id": None})}, headers={"X-IG-App-ID": "936619743392459", "X-CSRFToken": s.cookies.get("csrftoken") or "x", "Referer": f"https://www.instagram.com/reel/{c}/"}),
+              }.items():
+                  try: say(ad, f())
+                  except Exception as e: print("  ", ad, "HATA", str(e)[:120])
+                  time.sleep(2)
           P
-          yt-dlp --flat-playlist -J -I 1:1 "https://www.youtube.com/@randomania_tr/shorts" 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('channel_id'), d.get('channel_follower_count'))" >> dn3/takip.txt || true
-          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm sonuc3; git push -q
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add dn3; git commit -qm sonuc; git push -q
