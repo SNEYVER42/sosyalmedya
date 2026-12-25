@@ -1,23 +1,12 @@
-## evin.sesi 147394 ['display_name', 'display_resources', 'display_url', 'edge_liked_by', 'followed_by_viewer', 'is_barcelona_webview', 'is_ig_webview', 'is_igtv_webview', 'is_madrid_webview', 'is_twitter_webview', 'is_webview', 'like_and_view_counts_disabled', 'media_preview']
-DhVvQOqlJXJ [('edge_liked_by', '{"count":52'), ('taken_at_timestamp', '1798133270')]
-DhTCc5VlRUs [('edge_liked_by', '{"count":23'), ('taken_at_timestamp', '1798042671')]
-DhQU90DhTaX [('edge_liked_by', '{"count":15'), ('taken_at_timestamp', '1797951719')]
-DhQQzIUIk1B [('edge_liked_by', '{"count":4'), ('taken_at_timestamp', '1797949561')]
-DhNu9dJBIxN [('edge_liked_by', '{"count":19'), ('taken_at_timestamp', '1797864685')]
-DhLOvMytFn0 [('edge_liked_by', '{"count":80'), ('taken_at_timestamp', '1797780680')]
-https://www.instagram.com/reel/DhVvQOqlJXJ/embed/captioned/ 200 153692 [('video_view_count', '5248')]
-https://www.instagram.com/reel/DhVvQOqlJXJ/ 200 756044 []
-https://www.instagram.com/reel/DhTCc5VlRUs/embed/captioned/ 200 152718 [('video_view_count', '489')]
-https://www.instagram.com/reel/DhTCc5VlRUs/ 200 730069 []
-## merak.kosesi.tr 147083 ['display_name', 'display_resources', 'display_url', 'edge_liked_by', 'followed_by_viewer', 'is_barcelona_webview', 'is_ig_webview', 'is_igtv_webview', 'is_madrid_webview', 'is_twitter_webview', 'is_webview', 'like_and_view_counts_disabled', 'media_preview']
-DhVoyt1TRMi [('edge_liked_by', '{"count":11'), ('taken_at_timestamp', '1798129945')]
-DhU0tibzWr4 [('edge_liked_by', '{"count":0'), ('taken_at_timestamp', '1798102612')]
-DhTQ6woBelL [('edge_liked_by', '{"count":0'), ('taken_at_timestamp', '1798050293')]
-DhSDb8Quth7 [('edge_liked_by', '{"count":0'), ('taken_at_timestamp', '1798009733')]
-DhQq_xDOiJB [('edge_liked_by', '{"count":1'), ('taken_at_timestamp', '1797963454')]
-DhPoS9hh63b [('edge_liked_by', '{"count":1'), ('taken_at_timestamp', '1797928333')]
-https://www.instagram.com/reel/DhVoyt1TRMi/embed/captioned/ 200 148885 [('video_view_count', '748')]
-https://www.instagram.com/reel/DhVoyt1TRMi/ 200 730428 []
-https://www.instagram.com/reel/DhU0tibzWr4/embed/captioned/ 200 147788 [('video_view_count', '188')]
-https://www.instagram.com/reel/DhU0tibzWr4/ 200 727353 []
+## DhVvQOqlJXJ 200 \"height\":1920,\"width\":1080},\"video_duration\":18.043,\"video_view_count\":5248,\"accessibility_caption\":null,\"edg
+  sayilar ['52 likes']
+## DhTCc5VlRUs 200 {\"height\":2048,\"width\":1152},\"video_duration\":8.012,\"video_view_count\":489,\"accessibility_caption\":null,\"edge
+  sayilar ['23 likes']
+## DhQU90DhTaX 200 \"height\":1920,\"width\":1080},\"video_duration\":18.043,\"video_view_count\":945,\"accessibility_caption\":null,\"edge
+  sayilar ['15 likes']
+## DhQQzIUIk1B 200 :{\"height\":960,\"width\":540},\"video_duration\":16.041,\"video_view_count\":849,\"accessibility_caption\":null,\"edge
+  sayilar ['4 likes']
+## DhU0tibzWr4 200 {\"height\":1136,\"width\":640},\"video_duration\":39.966,\"video_view_count\":189,\"accessibility_caption\":null,\"edge
+  sayilar ['0 likes']
+evin.sesi 429 0 [] []
 UCEKdfXg502jHrDv2-zLQJlg None
