@@ -1,9 +1,14 @@
 on: {push: {branches: [merkez-deneme]}}
+permissions: {contents: write}
 jobs:
   dene:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with: {ref: merkez-deneme}
-      - env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}"}
-        run: python3 dene.py
+      - run: python3 -m pip install -q --break-system-packages curl-cffi && python3 merkez_kontrol.py . && head -c 1800 merkez-son.json
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; ffmpeg -version | head -1
+      - run: |
+          git clone -q --depth 1 -b merkez-kapak "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" k 2>/dev/null || { mkdir k; git -C k init -q -b merkez-kapak; git -C k remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"; }
+          time python3 merkez_kapak.py merkez-veri.json k; du -sh k --exclude=.git
+          cd k; git config user.name sosyalmedya-bot; git config user.email bot@users.noreply.github.com; git add -A; git commit -qm "Kapaklar"; git push -q origin merkez-kapak
