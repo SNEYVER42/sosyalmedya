@@ -78,7 +78,7 @@ dialog::backdrop{background:rgba(10,14,36,.6)}
 .dic{padding:0 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:16px;align-content:start}
 .dbas{position:sticky;top:0;z-index:2;background:var(--yuzey);display:flex;align-items:center;gap:12px;padding:14px 0 10px}.dbas>:first-child{flex:1;min-width:0}.dbas h2{font-size:20px;line-height:1.2}
 .kapat{width:44px;height:44px;border-radius:50%;background:var(--griz);display:grid;place-items:center;flex:none}.kapat::before{content:"";width:15px;height:15px;background:linear-gradient(45deg,transparent 44%,currentColor 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,currentColor 44% 56%,transparent 56%)}
-label.a,.lb{font-weight:700;font-size:15px;display:block;margin-bottom:7px}
+label.a:not(.dg),.lb{font-weight:700;font-size:15px;display:block;margin-bottom:7px}
 input[type=date],input[type=time],textarea,select{width:100%;min-width:0;border:1.5px solid var(--cizgi);border-radius:12px;padding:11px 12px;background:var(--yuzey);min-height:48px}
 textarea{min-height:130px;resize:vertical;display:block}
 .kar{display:flex;gap:10px}.kar .kp{width:78px;height:138px;border-radius:12px}.kar [aria-pressed=true] .kp{outline:4px solid var(--vurgu)}

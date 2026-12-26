@@ -35,6 +35,7 @@ jobs:
           script: |
             adb install -r /tmp/sahte.apk && adb install -r /tmp/dene.apk
             python3 -u test/dene.py > /tmp/cikti/test.txt 2>&1 || true
+            bash test/canli.sh > /tmp/cikti/canli.txt 2>&1 || true
       - if: always()
         run: |
           timeout 20 adb logcat -d 2>/dev/null | tail -300 > /tmp/cikti/logcat.txt || true

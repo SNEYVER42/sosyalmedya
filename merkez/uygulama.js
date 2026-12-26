@@ -166,7 +166,7 @@ function videoListesi(h, k, dd, q) {
   q = ara(q.trim());
   return D.videolar.filter(v => {
     if (k && v.k !== k || q && !ara(v.b + ' ' + (v.no || '') + ' ' + v.k).includes(q)) return false;
-    if (!h) return !dd || dd === 'n' || D.hesaplar.some(x => v.h[x.id] && (dd === 's' ? etiket(v, x.id).d === 's' : dd === 'l' ? 'lb'.includes(etiket(v, x.id).d) : etiket(v, x.id).d === 'p'));
+    if (!h) return !dd || dd === 'n' || D.hesaplar.some(x => v.h[x.id] && (dd === 's' ? D.hesaplar.every(y => !v.h[y.id] || etiket(v, y.id).d === 's') && !baska(v, '').length : dd === 'l' ? 'lb'.includes(etiket(v, x.id).d) : etiket(v, x.id).d === 'p'));
     const e = etiket(v, h).d;
     return dd === 'n' ? e === 'n' : dd ? (dd === 'l' ? 'lb'.includes(e) : e === dd) : e !== 'n';
   });
@@ -224,7 +224,7 @@ function ciz() {
 function videoAc(id) {
   const v = V(id);
   ac(bas(esc(v.b), `<small>${[v.k, v.no, v.mb && v.mb + ' MB'].filter(Boolean).join(', ')}</small>`) +
-    `<div class="ov"><video controls playsinline preload="none" src="${esc(v.u)}"></video></div>` +
+    `<div class="ov"><video controls playsinline preload="metadata" src="${esc(v.u)}"></video></div>` +
     `<div class="ku" style="padding:0">${D.hesaplar.filter(h => Object.keys(h.p).length).map(h => { const e = etiket(v, h.id), y = yer(v, h.id); const g = Object.keys(h.p).length > 1 && Object.keys(y.p).length ? Object.keys(h.p).map(p => p in y.p ? `${p} ${kisa(y.p[p])}` : `${p} yok`).join(', ') : ''; return e.d === 'n' ? '' : `<div class="ds">${yz(h.id)}<span><b>${esc(h.ad)}</b><br><span class="et ${e.d}">${e.y}</span>${g ? `<br><small>${g}</small>` : ''}</span><button class="dg b" data-pv="${v.id}" data-ph="${h.id}">Planla</button></div>`; }).join('')}</div>` +
     `<details><summary>Başka bir hesapta paylaş</summary>${D.hesaplar.filter(h => etiket(v, h.id).d === 'n').map(h => `<div class="ds">${yz(h.id)}<b>${esc(h.ad)}</b><button class="dg b" data-pv="${v.id}" data-ph="${h.id}">Planla</button></div>`).join('')}</details>` +
     `<div><span class="lb">Metin</span><div class="met">${esc(v.m[''])}</div></div>`, 1);
@@ -244,19 +244,21 @@ function uygunSaat(h, g, dolu = []) {
   const s = saatler(h), n = plan().filter(r => r.h === h && gs(r.t) === g).length;
   let t = an(g, s[Math.min(n, s.length - 1)]);
   if (n >= s.length) t += 90 * DK * (n - s.length + 1);
+  if (gs(t) !== g) t = an(g, '23:30');   // çok paylaşımlı günde ek saatler gece yarısını aşmasın
   if (t < Date.now() + 2 * DK) t = Math.ceil((Date.now() + 10 * DK) / (5 * DK)) * 5 * DK;
-  while (dolu.some(x => Math.abs(x - t) < 5 * DK)) t += 10 * DK;
+  while (dolu.some(x => Math.abs(x - t) < 5 * DK) && gs(t + 10 * DK) === g) t += 10 * DK;
   return t;
 }
 function duzenle(r, yeni) {
   r = structuredClone(r); bosPlatform(r);
   const hp = Object.keys(H(r.h).p); let mp = '';
-  const oku = () => { const g = $('#f_g')?.value, s = $('#f_s')?.value, m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; };
+  const oku = () => { const g = $('#f_g')?.value, s = $('#f_s')?.value, m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; const ad = $('#f_ad'); if (ad) r.b = ad.value.trim() || 'Kendi videom'; };
   (function form() {
     const v = V(r.v), y = v && yer(v, r.h), cik = v ? hp.filter(p => p in y.p) : [], dis = v ? baska(v, r.h) : [], bf = v && Object.values(y.bf)[0];
     ac(bas(yeni ? 'Plana ekle' : 'Paylaşımı düzenle') +
       `<div class="hed">${kp(r.v, r.kz)}<div style="flex:1;min-width:0"><b>${esc(r.b)}</b><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span></div><button class="dg c" data-degis>Değiştir</button></div>` +
       (yeni && cik.length ? `<div class="not"><b>Bu video ${esc(r.ha)} hesabında daha önce çıktı</b>${cik.map(p => `${p} ${kisa(y.p[p])}`).join(', ')}</div>` : bf ? `<div class="not"><b>Bu video Buffer’da da planlı</b>${kisa(bf)} ${bf.slice(11, 16)} için. İki kez çıkmasın.</div>` : yeni && dis.length ? `<div class="not m">${dis.map(x => esc(H(x).ad)).join(', ')} hesabında çıkmıştı. Aynı video ikinci hesapta genelde az izleniyor.</div>` : '') +
+      (r.v ? '' : `<div><label class="a" for="f_ad">Video adı</label><input class="ara" id="f_ad" maxlength="80" value="${esc(r.b === 'Kendi videom' ? '' : r.b)}" placeholder="Kendi videom"></div>`) +
       `<div class="iki"><div><label class="a" for="f_g">Gün</label><input type="date" id="f_g" value="${gs(r.t)}"></div><div><label class="a" for="f_s">Saat</label><input type="time" id="f_s" value="${ss(r.t)}"></div></div>` +
       (hp.length > 1 ? `<div><span class="lb">Nerede paylaşılacak</span><div class="sz" style="margin:0;padding:2px 0">${hp.map(p => dugme('fp', p, r.p.includes(p), p)).join('')}</div></div>` : '') +
       (r.v ? `<div><span class="lb">Kapak</span><div class="kar">${[0, 1, 2].map(i => `<button data-fk="${i}" aria-pressed="${r.kz === i}" aria-label="${i + 1}. kapak">${kp(r.v, i)}</button>`).join('')}</div></div>` : '') +
@@ -306,7 +308,7 @@ function hzCiz() {
 /* ---------- paylaşım ekranı ---------- */
 const dosya = {};   // tarayıcıda: kayıt -> File; paylaş menüsü beklemeye izin vermediği için önceden hazır olmalı
 function indirmeDurumu(r) {
-  if (!r.v) return dosya[r.id] ? { d: 'hazir' } : { d: 'sec' };
+  if (!r.v) return dosya[r.id] || { d: 'sec' };
   if (Y) return JSON.parse(Y.indirme(r.id));
   return dosya[r.v] || { d: 'yok' };
 }
