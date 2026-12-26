@@ -48,3 +48,8 @@ rnd10_golge
 rnd10_kayikci
 rnd10_piyano
 rnd10_zil
+rnd1_aninda_foto
+rnd2_otopark_kaydi
+rnd3_kapidaki_paket
+rnd4_market_fisi
+rnd5_otel_havuzu
