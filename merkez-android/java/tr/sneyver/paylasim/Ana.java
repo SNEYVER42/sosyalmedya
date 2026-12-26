@@ -172,7 +172,7 @@ public class Ana extends Activity {
         /** "tamam" | "yok" (uygulama yüklü değil) | "dosya" (video hazır değil) */
         @JavascriptInterface public String paylas(String id, String paket, String metin, String baslik) { return aktar(id, paket, metin, baslik, null, null); }
 
-        /** Önce hesaba geçer, birkaç saniye sonra videoyu aktarır. Geçiş yapılamazsa "gecis" döner ve hiçbir şey açılmaz. */
+        /** Önce hesaba geçer, birkaç saniye sonra videoyu aktarır. Hesap hazır değilse uygulamayı açar, şerit hesabın elle seçilmesini bekler. Üstte görünme izni yoksa "gecis" döner ve hiçbir şey açılmaz. */
         @JavascriptInterface public String paylasHesap(String id, String paket, String metin, String baslik, String hesap, String ad) { return aktar(id, paket, metin, baslik, hesap, ad); }
 
         String aktar(String id, String paket, String metin, String baslik, String hesap, String ad) {
@@ -187,9 +187,15 @@ public class Ana extends Activity {
                 java.util.List<ResolveInfo> l = pm.queryIntentActivities(i, 0);
                 if (l.isEmpty()) continue;
                 for (ResolveInfo r : l) if (r.loadLabel(pm).toString().toLowerCase().contains("reel")) { i.setClassName(p, r.activityInfo.name); break; }   // Instagram: hikâye ve mesaj değil, doğrudan Reels
-                if (hesap != null && (!Settings.canDrawOverlays(c) || !Gecis.gec(c, hesap))) return "gecis";
+                if (hesap != null && !Settings.canDrawOverlays(c)) return "gecis";
+                boolean oto = hesap != null && Gecis.gec(c, hesap);
+                if (hesap != null && !oto) {   // geçiş komutu yok: uygulamayı aç, hesabı kullanıcı seçsin, şerit beklesin
+                    Intent a = pm.getLaunchIntentForPackage(p);
+                    if (a == null) return "gecis";
+                    runOnUiThread(() -> startActivity(a));
+                }
                 kopyala(metin);
-                runOnUiThread(() -> { if (hesap == null) startActivity(i); else Serit.goster(getApplicationContext(), ad, i); });
+                runOnUiThread(() -> { if (hesap == null) startActivity(i); else Serit.goster(getApplicationContext(), ad, i, oto); });
                 return "tamam";
             }
             return "yok";

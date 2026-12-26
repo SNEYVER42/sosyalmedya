@@ -92,6 +92,13 @@ bekle("document.querySelector('[data-gonder]')?.innerText.includes('Instagram’
 sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(3); foto('11-serit'); L=sh('logcat','-d','-s','SAHTE:V'); tamam('tek dokunuşla Gizli Dosya hesabına geçti','hesap degisti gizli' in L)
 time.sleep(8); L=sh('logcat','-d','-s','SAHTE:V'); print(L[-900:]); tamam('geçişten sonra video doğru hesaba aktarıldı','Al hesap=gizli' in L and 'boyut=9912235' in L); foto('12-aktarildi')
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); js("document.querySelector('[data-hayir]').click()"); time.sleep(1); sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(2.2); e=True; sh('input','tap','708','1908'); time.sleep(1); foto('13-durdur'); time.sleep(7); L=sh('logcat','-d','-s','SAHTE:V'); tamam('Durdur aktarmayı durdurdu',e and 'Al hesap' not in L)
+# hazır olmayan hesap: panele dönmeden, şeritle
+kayit('elle1',-1,h='evin',ha='Evin Sesi'); sh('am','start','-n',P+'/.Ana','--es','id','elle1'); time.sleep(3); bekle("document.querySelector('#d').innerText.includes('Evin Sesi')&&!!document.querySelector('[data-gonder]')",120); time.sleep(1); foto('14-elle')
+tamam('Profili aç yok, tek düğme',js("!document.querySelector('#d').innerText.includes('Profili')&&document.querySelector('[data-gonder]').innerText.trim()==='Instagram’da paylaş'"))
+sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(9); foto('15-elle-serit'); L=sh('logcat','-d','-s','SAHTE:V'); on=IG in sh('dumpsys','activity','activities').split('topResumedActivity')[1][:200]; tamam('Instagram açıldı, şerit kendiliğinden aktarmadan bekliyor',on and 'Al hesap' not in L)
+ig(hesap='evin'); time.sleep(2); e=dokun('Aktar')
+if not e: sh('input','tap','930','290')
+time.sleep(4); foto('16-elle-aktar'); L=sh('logcat','-d','-s','SAHTE:V'); print(L[-600:]); tamam('Aktar ile video seçilen hesaba gitti','Al hesap=evin' in L and 'boyut=9912235' in L)
 print(sh('logcat','-d','-s','ActivityTaskManager:W')[-500:])
 subprocess.run(['adb','root'],capture_output=True); time.sleep(4); sh('am','force-stop',P); time.sleep(1); o=alarm(); sh('am','broadcast','-a','android.intent.action.BOOT_COMPLETED','-n',P+'/.Alarm','--include-stopped-packages'); time.sleep(4); print(o,'->',alarm()); tamam('yeniden başlatınca alarmlar geri kuruldu','sistemde:0' not in alarm())
 C=sh('logcat','-d','-b','crash'); tamam('çökme yok',P not in C); print(C[-1500:] if P in C else '')

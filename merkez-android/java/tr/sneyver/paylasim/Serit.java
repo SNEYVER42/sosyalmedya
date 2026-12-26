@@ -7,12 +7,13 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 
-/** Hesap değişirken ekranda duran küçük şerit: geri sayar, sonra videoyu aktarır. Yanlış hesap açıldıysa buradan durdurulur. */
+/** Hesap değişirken ekranda duran küçük şerit: geri sayar, sonra videoyu aktarır. Yanlış hesap açıldıysa buradan durdurulur. Hesap kendiliğinden değişmediyse saymaz, Aktar'a basılmasını bekler. */
 class Serit {
     static final int SANIYE = 6;   // hesabın açılması için; "Şimdi" ile beklemeden geçilir
+    static final long BEKLE = 180000;   // elle seçimde unutulan şerit ekranda kalmasın
     static View acik;
 
-    static void goster(Context c, String ad, Intent aktar) {
+    static void goster(Context c, String ad, Intent aktar, boolean oto) {
         kapat(c);
         float d = c.getResources().getDisplayMetrics().density;
         LinearLayout l = new LinearLayout(c);
@@ -20,7 +21,7 @@ class Serit {
         l.setPadding((int) (18 * d), (int) (10 * d), (int) (10 * d), (int) (10 * d));
         GradientDrawable z = new GradientDrawable(); z.setColor(0xffffffff); z.setCornerRadius(24 * d); z.setStroke((int) (2 * d), 0xff5b45f5);
         l.setBackground(z); l.setElevation(10 * d);
-        TextView y = yazi(c, ad + " açılıyor", 0xff1d1b3a, 0);
+        TextView y = yazi(c, ad + (oto ? " açılıyor" : " hesabını seç"), 0xff1d1b3a, 0);
         l.addView(y, new LinearLayout.LayoutParams(0, -2, 1));
         TextView dur = yazi(c, "Durdur", 0xff5f5c80, 0), git = yazi(c, "", 0xffffffff, 0xff5b45f5);
         l.addView(dur); l.addView(git);
@@ -29,10 +30,12 @@ class Serit {
         Runnable son = () -> { if (acik != l) return; try { c.startActivity(aktar); } catch (RuntimeException e) { Toast.makeText(c, "Video aktarılamadı, panelden yeniden dene.", Toast.LENGTH_LONG).show(); } h.postDelayed(() -> { if (acik == l) kapat(c); }, 700); };
         dur.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); kapat(c); });
         git.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); son.run(); });
-        for (int i = 0; i < SANIYE; i++) { int k = SANIYE - i; h.postDelayed(() -> git.setText("Şimdi (" + k + ")"), i * 1000L); }
-        h.postDelayed(son, SANIYE * 1000L);
+        if (oto) {
+            for (int i = 0; i < SANIYE; i++) { int k = SANIYE - i; h.postDelayed(() -> git.setText("Şimdi (" + k + ")"), i * 1000L); }
+            h.postDelayed(son, SANIYE * 1000L);
+        } else { git.setText("Aktar"); h.postDelayed(() -> { if (acik == l) kapat(c); }, BEKLE); }
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL; p.y = (int) (130 * d);   // sistemin pano önizlemesinin üstünde
+        p.gravity = (oto ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL; p.y = (int) ((oto ? 130 : 60) * d);   // altta sistemin pano önizlemesinin üstünde; elle seçimde hesap listesi altta açıldığı için yukarıda
         p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
         c.getSystemService(WindowManager.class).addView(l, p);
     }

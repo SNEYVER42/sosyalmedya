@@ -10,6 +10,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const iki = n => String(n).padStart(2, '0');
 const gs = t => { const d = new Date(t); return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}`; };
 const ss = t => { const d = new Date(t); return `${iki(d.getHours())}:${iki(d.getMinutes())}`; };
+// Klavyeden yazılan saat: 2130, 930, 21.30, 9 -> 21:30, 09:30, 21:30, 09:00. Anlaşılmazsa ''.
+const saatCoz = v => { const m = /^\s*(\d{1,2})(?:\D+(\d{1,2})|(\d\d))?\s*$/.exec(/^\d{3}$/.test(v) ? '0' + v : v ?? ''); return m && m[1] < 24 && (m[2] ?? m[3] ?? 0) < 60 ? `${iki(+m[1])}:${iki(+(m[2] ?? m[3] ?? 0))}` : ''; };
+const saatKutu = (deger, ek) => `<input class="st" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="21:30" value="${deger}" ${ek}>`;
 const an = (g, s) => new Date(`${g}T${s}`).getTime();
 const ileri = (g, n) => { const d = new Date(g + 'T12:00'); d.setDate(d.getDate() + n); return gs(d); };
 const tr = (g, o) => new Date(g + 'T12:00').toLocaleDateString('tr-TR', o);
@@ -79,7 +82,8 @@ function etiket(v, h) {
   if (n && n === pl.length) return { d: 'p', y: ['Paylaşıldı', kisa(Object.values(y.p).sort()[0])].filter(Boolean).join(', ') };
   const b = Object.values(y.bf).sort()[0];
   if (n) return { d: 'p', y: `${n}/${pl.length} paylaşıldı`, yari: 1 };
-  if (b) return { d: 'b', y: `Buffer, ${kisa(b)}` };
+  if (b) return { d: 'b', y: `${dosyali(v) ? 'Buffer' : 'YouTube'}, ${kisa(b)}` };
+  if (y.uye && v.once > bugun()) return { d: 's', y: `${kisa(v.once)} sonrası` };
   return y.uye ? { d: 's', y: 'Paylaşılmadı' } : { d: 'n', y: 'Kategori dışı' };
 }
 const dosyali = v => !!v.u;   // depoda dosyası olan; olmayanlar (telefondan paylaşılmış, uzun bölüm) yalnız gösterilir
@@ -141,7 +145,7 @@ function gecisAc() {
     `<div class="ku">${adim(1, 'Bildirimleri görme izni', 'Instagram, TikTok ve YouTube bildirimleri geçiş için kullanılır. Yazıları telefondan çıkmaz.', g.gecis, '<button class="dg a" data-izin="gecis">Aç</button>')}${adim(2, 'Üstte görünme izni', 'Hesap açılırken videoyu aktaran küçük şerit için.', g.ustte, '<button class="dg a" data-izin="ustte">Aç</button>')}</div>` +
     (g.izin ? '' : '<div class="not"><b>İzin düğmesi gri mi?</b>Telefon, siteden kurulan uygulamalarda bunu kilitler. Uygulama bilgisini aç, sağ üstteki üç noktadan “Kısıtlanmış ayarlara izin ver”i seç, sonra buraya dön.<br><button class="dg c" data-izin="bilgi">Uygulama bilgisini aç</button></div>') +
     (g.izin ? `${g.bilinmeyen.length ? `<div class="ku"><b>Bu bildirimler hangi hesabın?</b><small>Bir kez seçmen yeter.</small>${g.bilinmeyen.map((b, i) => `<div style="padding:10px 0;border-top:1px solid var(--cizgi)"><p style="font-size:15px;margin-bottom:8px;overflow-wrap:anywhere">${b.p}: ${esc(b.m)}</p><select data-ata="${i}" aria-label="Hesap seç"><option value="">Hesap seç</option>${D.hesaplar.filter(h => h.p[b.p]).map(h => `<option value="${h.id}">${esc(h.ad)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}` +
-      `<div class="not ${n === L.length ? 'y' : 'm'}"><b>${n} / ${L.length} hesap hazır</b>${n === L.length ? 'Hepsine kendisi geçer.' : 'Bir hesaba ilk bildirim geldiğinde (beğeni, yorum, mesaj) o hesap hazır olur. Hızlandırmak için başka bir hesabından beğeni ya da mesaj at. Telefon yeniden başlarsa bildirimler yeniden toplanır.'}</div>` +
+      `<div class="not ${n === L.length ? 'y' : 'm'}"><b>${n} / ${L.length} hesap hazır</b>${n === L.length ? 'Hepsine kendisi geçer.' : 'Hesaba bir bildirim gelince hazır olur. Hepsini bir kerede hazırlamak için Instagram ve TikTok’ta bütün hesaplarınla bir mesaj grubu kur, adını Paylaşım koy, gruba kendi kişisel hesabından bir mesaj at. YouTube için kanallarının birer videosuna yorum yaz. Telefon yeniden başlarsa bir mesaj daha at.'}</div>` +
       `<div class="ku">${D.hesaplar.map(h => `<div class="ds">${yz(h.id)}<b>${esc(h.ad)}</b><span style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end">${L.filter(x => x[0] === h).map(x => `<span class="et ${x[2] ? 'p' : 'n'}">${x[1]}${x[2] ? ' ✓' : ''}</span>`).join('')}</span></div>`).join('')}</div>` : ''), 1);
   gecisAc.acik = 1;
   $$('[data-ata]', d).forEach(e => e.onchange = () => { if (e.value) { Y.gecisAta(g.bilinmeyen[e.dataset.ata].k, e.value); tost('Öğrendim.'); gecisAc(); } });
@@ -163,7 +167,7 @@ function uyarilar() {
     const i = JSON.parse(Y.izinler());
     if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
     else if (!i.alarm) h += '<div class="not k"><b>Tam saatinde alarm izni kapalı</b><button class="dg a" data-izin="alarm">İzin ver</button></div>';
-    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm: hesaba kendisi geçiyor</b>Paylaş’a basınca doğru hesap kendiliğinden açılır.<br><a class="dg a" href="paylasim-merkezi.apk">Güncelle</a></div>';
+    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm: “Profili aç” kalktı</b>Paylaş’a basman yeter, panele geri dönmezsin.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
     else if (gecisVar && !(i.gecis && i.ustte)) h += '<div class="not m"><b>Hesaba kendisi geçsin</b>İki izin ver, Paylaş’a basınca doğru hesap kendiliğinden açılsın.<br><button class="dg a" data-gecis>Kur</button></div>';
     else if (!i.pil) h += '<div class="not"><b>Pil tasarrufu bildirimi geciktirebilir</b><button class="dg a" data-izin="pil">Uygulamayı muaf tut</button></div>';
   } else if (/Android/.test(navigator.userAgent)) h += `<div class="not m"><b>Android uygulamasını kur</b>Tek dokunuşla Instagram’a gönderir, internet olmasa da saatinde haber verir.<br><a class="dg a" href="paylasim-merkezi.apk" download>Uygulamayı indir</a>${anahtar ? ` <a class="dg c" href="${bagLink()}">Uygulamaya bağlan</a>` : ''}</div>`;
@@ -202,7 +206,7 @@ function videoListesi(h, k, dd, q) {
     return dd === 'n' ? e === 'n' && dosyali(v) : dd ? e === dd : e !== 'n';
   });
   const gunu = v => Object.entries(v.h).filter(([x]) => !h || x === h).flatMap(([x]) => Object.values(yer(v, x).p)).sort().pop() || '', sr = { s: 0, l: 1, b: 2 };
-  return dd === 'p' ? L.map(v => [gunu(v), v]).sort((a, b) => b[0].localeCompare(a[0])).map(x => x[1]) : h && dd === 's' ? L.map(v => [sr[etiket(v, h).d], v]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L;
+  return dd === 'p' ? L.map(v => [gunu(v), v]).sort((a, b) => b[0].localeCompare(a[0])).map(x => x[1]) : h && dd === 's' ? L.map(v => [v.once > bugun() ? 3 : sr[etiket(v, h).d], v]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L;
 }
 const izle = (v, h) => v.iz ? (h ? v.iz[h] : Object.values(v.iz).reduce((a, b) => a + b, 0)) : 0;
 const vkart = (v, h, ek = '') => {
@@ -219,7 +223,7 @@ function suzgec(f, hesapli = true) {
 let sinir = 60;
 function ekranVideo() {
   const L = videoListesi(sz.h, sz.k, sz.d, sz.q);
-  return `<div class="bas"><h1>Videolar</h1><small>${L.length} video</small></div>${suzgec(sz)}<div class="ark"><input class="ara" id="q" type="search" placeholder="Video ara" aria-label="Video ara" value="${esc(sz.q)}">${konuSec(sz)}</div>` +
+  return `<div class="bas"><h1>Videolar</h1><small>${L.length} video</small></div>${suzgec(sz)}<div class="ark"><input class="ara" id="q" type="search" placeholder="Video ara" aria-label="Video ara" value="${esc(sz.q)}">${konuSec(sz)}</div>${sz.h && L.length && !kalanSay(sz.h) ? `<button class="dg a g" data-eh="${sz.h}">Telefonumdan video ekle</button>` : ''}` +
     (L.length ? `<div class="vg">${L.slice(0, sinir).map(v => vkart(v, sz.h)).join('')}</div>${L.length > sinir ? '<button class="dg c g" data-daha>Daha fazla göster</button>' : ''}` : `<div class="bos"><p>${sz.h && sz.d === 's' && !sz.q ? `${esc(H(sz.h).ad)} için depoda bekleyen video yok. Videoyu telefonundan seçip paylaşabilirsin.` : 'Aradığın gibi bir video yok.'}</p>${sz.h ? `<button class="dg a" data-eh="${sz.h}">Paylaşım ekle</button>` : ''}</div>`);
 }
 function ekranHesap() {
@@ -248,9 +252,9 @@ function ekranAyar() {
 function ciz() {
   if (!D.hesaplar.length) return;
   $$('#nav button').forEach(b => b.dataset.sekme === sekme ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  const f = document.activeElement?.id === 'q' && document.activeElement.selectionStart, k = $$('.sz,.gunler', $('#ana')).map(x => x.scrollLeft), ay = ciz.s === sekme;
+  const f = document.activeElement?.id === 'q' && document.activeElement.selectionStart, k = $$('.sz,.gunler,.hl', $('#ana')).map(x => x.scrollLeft), ay = ciz.s === sekme;
   $('#ana').innerHTML = { plan: ekranPlan, video: ekranVideo, hesap: ekranHesap, ayar: ekranAyar }[sekme]();
-  if (ay) $$('.sz,.gunler', $('#ana')).forEach((x, i) => { x.scrollLeft = k[i] || 0; });
+  if (ay) $$('.sz,.gunler,.hl', $('#ana')).forEach((x, i) => { x.scrollLeft = k[i] || 0; });
   if (Number.isInteger(f)) { const q = $('#q'); q?.focus(); q?.setSelectionRange(f, f); }
   ciz.s = sekme;
   if (paylasEkrani && d.open && !$('textarea', d)) paylasCiz();
@@ -291,7 +295,7 @@ function uygunSaat(h, g, dolu = []) {
 function duzenle(r, yeni) {
   r = structuredClone(r); bosPlatform(r);
   const hp = Object.keys(H(r.h).p); let mp = '';
-  const oku = () => { const g = $('#f_g')?.value, s = $('#f_s')?.value, m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; const ad = $('#f_ad'); if (ad) r.b = ad.value.trim() || 'Kendi videom'; };
+  const oku = () => { const g = $('#f_g')?.value, s = saatCoz($('#f_s')?.value), m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; const ad = $('#f_ad'); if (ad) r.b = ad.value.trim() || 'Kendi videom'; };
   (function form() {
     const v = V(r.v), y = v && yer(v, r.h), cik = v ? hp.filter(p => p in y.p) : [], dis = v ? baska(v, r.h) : [], bf = v && Object.values(y.bf)[0];
     ac(bas(yeni ? 'Plana ekle' : 'Paylaşımı düzenle') +
@@ -299,11 +303,11 @@ function duzenle(r, yeni) {
       (yeni && cik.length ? `<div class="not"><b>Bu video ${esc(r.ha)} hesabında daha önce çıktı</b>${cik.map(p => `${p} ${kisa(y.p[p])}`).join(', ')}</div>` : bf ? `<div class="not"><b>Bu video Buffer’da da planlı</b>${kisa(bf)} ${bf.slice(11, 16)} için. İki kez çıkmasın.</div>` : yeni && dis.length ? `<div class="not m">${dis.map(x => esc(H(x).ad)).join(', ')} hesabında çıkmıştı. Aynı video ikinci hesapta genelde az izleniyor.</div>` : '') +
       erken(v, gs(r.t)) +
       (r.v ? '' : `<div><label class="a" for="f_ad">Video adı</label><input class="ara" id="f_ad" maxlength="80" value="${esc(r.b === 'Kendi videom' ? '' : r.b)}" placeholder="Kendi videom"></div>`) +
-      `<div class="iki"><div><label class="a" for="f_g">Gün</label><input type="date" id="f_g" value="${gs(r.t)}"></div><div><label class="a" for="f_s">Saat</label><input type="time" id="f_s" value="${ss(r.t)}"></div></div>` +
+      `<div class="iki"><div><label class="a" for="f_g">Gün</label><input type="date" id="f_g" value="${gs(r.t)}"></div><div><label class="a" for="f_s">Saat</label>${saatKutu(ss(r.t), 'id="f_s"')}</div></div>` +
       (hp.length > 1 ? `<div><span class="lb">Nerede paylaşılacak</span><div class="sz" style="margin:0;padding:2px 0">${hp.map(p => dugme('fp', p, r.p.includes(p), p)).join('')}</div></div>` : '') +
       (r.v ? `<div><span class="lb">Kapak</span><div class="kar">${[0, 1, 2].map(i => `<button data-fk="${i}" aria-pressed="${r.kz === i}" aria-label="${i + 1}. kapak">${kp(r.v, i)}</button>`).join('')}</div></div>` : '') +
       `<div><label class="a" for="f_m">Metin</label>${r.p.length > 1 ? `<div class="pl" style="margin-bottom:8px">${['', ...r.p].map(p => dugme('fm', p, mp === p, p || 'Ortak')).join('')}</div>` : ''}<textarea id="f_m">${esc(mp ? metin(r, mp) : r.m[''] ?? '')}</textarea></div>` +
-      (r.p.includes('YouTube') ? `<div><label class="a" for="f_b">YouTube başlığı</label><input class="ara" id="f_b" maxlength="100" value="${esc(r.yb || r.b)}"></div>` : '') +
+      (r.p.includes('YouTube') ? `<div><label class="a" for="f_b">YouTube başlığı</label><input class="ara" id="f_b" maxlength="100" value="${esc(r.yb || (r.b === 'Kendi videom' ? '' : r.b))}"></div>` : '') +
       `<button class="dg a g buyuk" data-kaydet>${yeni ? 'Plana ekle' : 'Kaydet'}</button><div class="iki">${yeni ? '<button class="dg b" data-hemen style="grid-column:1/-1">Şimdi paylaş</button>' : '<button class="dg b" data-paylasa>Paylaşım ekranı</button><button class="dg c k" data-sil>Plandan sil</button>'}</div>`, 1);
     $$('[data-fp]', d).forEach(b => b.onclick = () => { oku(); const p = b.dataset.fp; r.p = hp.filter(x => x === p ? !r.p.includes(p) : r.p.includes(x)); if (!r.p.length) { r.p = [p]; tost('En az bir platform seçili olmalı.'); } if (!r.p.includes(mp)) mp = ''; form(); });
     $$('[data-fk]', d).forEach(b => b.onclick = () => { oku(); r.kz = +b.dataset.fk; form(); });
@@ -332,9 +336,9 @@ function hazirla() {
 function hzCiz() {
   const n = hz.filter(x => x.ac && x.v).length;
   ac(bas('Günü hazırla', `<small>${tr(gun, { weekday: 'long', day: 'numeric', month: 'long' })}. Beğenmediğini değiştir, istemediğinin işaretini kaldır.</small>`) +
-    `<div>${hz.map((x, i) => `<div class="gh ${x.ac ? '' : 'kapali'}"><input type="checkbox" class="sec" data-hz="${i}" ${x.ac ? 'checked' : ''} ${x.v ? '' : 'disabled'} aria-label="${esc(H(x.h).ad)}">${kp(x.v?.id)}<span><span class="hs">${yz(x.h, 'm')}<span>${esc(H(x.h).ad)}</span></span><b>${x.v ? esc(x.v.b) : 'Paylaşılmamış video kalmadı'}</b>${x.var_ ? `<span><span class="et l">Bu gün planında ${x.var_} var</span></span>` : x.bf ? '<span><span class="et b">Buffer’da planlı</span></span>' : x.v && baska(x.v, x.h).length ? '<span><span class="et n">Başka hesapta çıktı</span></span>' : ''}</span>${x.v ? `<div class="alt"><input type="time" data-hs="${i}" value="${ss(x.t)}" aria-label="Saat"><div class="iki"><button class="dg b" data-hd="${i}">Başkası</button><button class="dg c" data-hc="${i}">Seç</button></div></div>` : ''}</div>`).join('')}</div>` +
+    `<div>${hz.map((x, i) => `<div class="gh ${x.ac ? '' : 'kapali'}"><input type="checkbox" class="sec" data-hz="${i}" ${x.ac ? 'checked' : ''} ${x.v ? '' : 'disabled'} aria-label="${esc(H(x.h).ad)}">${kp(x.v?.id)}<span><span class="hs">${yz(x.h, 'm')}<span>${esc(H(x.h).ad)}</span></span><b>${x.v ? esc(x.v.b) : 'Paylaşılmamış video kalmadı'}</b>${x.var_ ? `<span><span class="et l">Bu gün planında ${x.var_} var</span></span>` : x.bf ? '<span><span class="et b">Buffer’da planlı</span></span>' : x.v && baska(x.v, x.h).length ? '<span><span class="et n">Başka hesapta çıktı</span></span>' : ''}</span>${x.v ? `<div class="alt">${saatKutu(ss(x.t), `data-hs="${i}" aria-label="Saat"`)}<div class="iki"><button class="dg b" data-hd="${i}">Başkası</button><button class="dg c" data-hc="${i}">Seç</button></div></div>` : ''}</div>`).join('')}</div>` +
     `<button class="dg a g buyuk" data-hk ${n ? '' : 'disabled'}>${n ? `${n} paylaşımı plana ekle` : 'Seçili video yok'}</button>`, 1);
-  const saat = () => $$('[data-hs]', d).forEach(e => { if (e.value) hz[e.dataset.hs].t = an(gun, e.value); });
+  const saat = () => $$('[data-hs]', d).forEach(e => { const s = saatCoz(e.value); if (s) hz[e.dataset.hs].t = an(gun, s); });
   $$('[data-hz]', d).forEach(b => b.onchange = () => { saat(); hz[b.dataset.hz].ac = b.checked; hzCiz(); });
   $$('[data-hd]', d).forEach(b => b.onclick = () => { saat(); const x = hz[b.dataset.hd]; x.g ||= new Set(); x.g.add(x.v.id); const kul_ = new Set([...x.g, ...hz.filter(o => o !== x && o.v).map(o => o.v.id)]); x.v = oneri(x.h, kul_, gun)[0] || (x.g = null, oneri(x.h, new Set(), gun)[0]); x.ac = true; hzCiz(); });
   $$('[data-hc]', d).forEach(b => b.onclick = () => { saat(); const x = hz[b.dataset.hc]; sec(x.h, v => { if (v) { x.v = v; x.ac = true; } else tost('Kendi videonu hesabın yanındaki “Seç” ile ekle.'); hzCiz(); }); });
@@ -381,16 +385,17 @@ function paylasAc(id) {
 }
 function paylasCiz() {
   const s = paylasEkrani, r = P.get(s.id); if (!r || r.sil) return kapat();
-  const p = s.p, y = r.y[p], i = indirmeDurumu(r), oto = !s.elle && gecHazir(r.h, p), web = !Y && i.f, olur = web && navigator.canShare?.({ files: [i.f] });
+  const p = s.p, y = r.y[p], i = indirmeDurumu(r), gz = gecis(), oto = !s.elle && gecHazir(r.h, p, gz), serit = !oto && gz.izin && Y.surum() >= 3, web = !Y && i.f, olur = web && navigator.canShare?.({ files: [i.f] });
   s.d = i.d;
   const hesapSatiri = oto ? `<p class="alts"><b>${kul(r.h, p)}</b> hesabına kendisi geçecek.</p>` :
-    `<div class="ds" style="border:0;padding:0">${yz(r.h, 'l')}<span><b>${kul(r.h, p)}</b><br><small>${p} uygulamasında bu hesap açık olmalı.</small></span><button class="dg c" data-profil>Profili aç</button></div>` + (gecisVar ? `<button class="dg b g" data-gecis>${gecis().izin ? 'Bu hesaptan henüz bildirim gelmedi' : 'Hesaba kendisi geçsin: kur'}</button>` : '');
+    serit ? `<p class="alts">${p} açılınca <b>${kul(r.h, p)}</b> hesabını seç, üstteki şeritte Aktar’a bas.</p><button class="dg b g" data-gecis>Kendisi geçsin: hesapları hazırla</button>` :
+    `<div class="ds" style="border:0;padding:0">${yz(r.h, 'l')}<span><b>${kul(r.h, p)}</b><br><small>${p} uygulamasında bu hesap açık olmalı.</small></span></div>` + (gecisVar ? `<button class="dg b g" data-gecis>${gz.izin ? 'Kendisi geçsin: hesapları hazırla' : 'Hesaba kendisi geçsin: kur'}</button>` : '');
   let orta;
   if (y && y.d !== 'g') orta = `<div class="not y"><b>${EK[p]} ${y.d === 'v' ? 'yayında, doğrulandı' : 'paylaşıldı'}</b>${y.d === 'e' ? 'Sen onayladın. Yayında görünce kendiliğinden doğrulanacak.' : ''}</div><div class="iki">${y.u ? `<a class="dg b" href="${esc(y.u)}" target="_blank" rel="noopener">Gönderiyi aç</a>` : ''}<button class="dg c" data-geri>Paylaşılmadı say</button></div>`;
   else if (y) orta = (s.yanlis ? `<div class="not k"><b>Video yanlış hesaba gitmiş olabilir</b>${esc(H(s.yanlis.h).ad)} hesabında az önce yeni bir gönderi çıktı.<br><a class="dg c" href="${esc(s.yanlis.u)}" target="_blank" rel="noopener">Gönderiyi aç</a></div>` : `<div class="not"><span class="hs" style="color:inherit;font-size:16px;font-weight:700">${s.ara ? '<i class="don"></i>' : ''}<span>${s.ara ? `${EK[p]} aranıyor` : 'Henüz yayında görünmüyor'}</span></span>${s.ara ? 'Yayınladıysan birazdan kendiliğinden işaretlenir.' : 'Yeni gönderinin görünmesi birkaç dakika sürebilir.'}</div>`) +
     `<button class="dg y g" data-evet>Evet, yayınladım</button><div class="iki"><button class="dg c" data-hayir>Hayır, yayınlamadım</button><button class="dg c" data-kontrol ${s.ara ? 'disabled' : ''}>Yeniden kontrol et</button></div>`;
   else if (i.d === 'sec') orta = `${hesapSatiri}<label class="dg a g buyuk">Videoyu galeriden seç<input type="file" accept="video/*" id="dsy" hidden></label>`;
-  else if (i.d === 'hazir') orta = `${oto ? '' : hesapSatiri}<button class="dg a g buyuk" data-gonder>${Y || olur ? (oto || !Y ? `${EK[p]} paylaş` : `Hesap doğru, ${EK[p]} paylaş`) : 'Videoyu indir'}</button>${oto ? hesapSatiri : ''}${!Y && !olur ? `<div class="not m">Bu tarayıcı videoyu ${p} uygulamasına aktaramıyor. İndirip elle yükleyebilir ya da telefondaki uygulamadan paylaşabilirsin.</div>` : ''}`;
+  else if (i.d === 'hazir') orta = `${oto || serit ? '' : hesapSatiri}<button class="dg a g buyuk" data-gonder>${Y || olur ? (oto || serit || !Y ? `${EK[p]} paylaş` : `Hesap doğru, ${EK[p]} paylaş`) : 'Videoyu indir'}</button>${oto || serit ? hesapSatiri : ''}${!Y && !olur ? `<div class="not m">Bu tarayıcı videoyu ${p} uygulamasına aktaramıyor. İndirip elle yükleyebilir ya da telefondaki uygulamadan paylaşabilirsin.</div>` : ''}`;
   else if (i.d === 'hata') orta = '<div class="not k"><b>Video inmedi</b>İnternet bağlantını kontrol et.<br><button class="dg c" data-tekrar>Yeniden dene</button></div>';
   else orta = `${hesapSatiri}<div><p id="pry" style="margin-bottom:8px;font-weight:600">Video hazırlanıyor, %${i.y || 0}</p><progress id="pr" max="100" value="${i.y || 0}"></progress></div>`;
   const yb = p === 'YouTube' && r.yb;
@@ -406,7 +411,6 @@ function paylasCiz() {
   const on = (q, f) => { const e = $(q, d); if (e) e.onclick = f; };
   $$('[data-pp]', d).forEach(b => b.onclick = () => { Object.assign(s, { p: b.dataset.pp, yanlis: null, ara: 0 }); paylasCiz(); if (r.y[s.p]?.d === 'g') kontrol(r, s.p); });
   $$('[data-ert]', d).forEach(b => b.onclick = () => { const dk = +b.dataset.ert, t = dk === 1440 ? Math.max(r.t, Date.now() - GUN) + GUN : Date.now() + dk * DK; yaz({ ...r, t }); kapat(); tost(`${kisa(gs(t))} ${ss(t)} için ertelendi.`); });
-  on('[data-profil]', () => Y ? Y.ac(H(r.h).p[p], PAKET[p]) : open(H(r.h).p[p], '_blank', 'noopener'));
   on('[data-kopya]', () => kopyala(tamMetin(r, p)).then(o => tost(o ? 'Metin kopyalandı.' : 'Kopyalanamadı, metni basılı tutup seç.')));
   on('[data-kbas]', () => kopyala(r.yb || r.b).then(o => tost(o ? 'Başlık kopyalandı.' : 'Kopyalanamadı.')));
   on('[data-duz]', () => { paylasEkrani = null; duzenle(r); });
@@ -424,7 +428,7 @@ async function kopyala(m) { if (Y) { Y.kopyala(m); return true; } try { await na
 async function gonder(r, p, i, olur) {
   const t = Date.now(), aktar = () => { cihaz.bek = { id: r.id, p }; yaz({ ...P.get(r.id), y: { ...P.get(r.id).y, [p]: { d: 'g', t } } }); kontrol(P.get(r.id), p); };
   if (Y) {
-    const g = [r.v ? r.id : '', PAKET[p], metin(r, p), p === 'YouTube' ? r.yb || r.b : r.b], oto = !paylasEkrani?.elle && gecHazir(r.h, p);
+    const g = [r.v ? r.id : '', PAKET[p], metin(r, p), p === 'YouTube' ? r.yb || r.b : r.b], oto = !paylasEkrani?.elle && gecis().izin && (Y.surum() >= 3 || gecHazir(r.h, p));   // sürüm 3 hazır olmayan hesapta da uygulamayı açar, şeritle bekler
     const s = oto ? Y.paylasHesap(...g, `${p}|${r.h}`, r.ha) : Y.paylas(...g);
     if (s === 'gecis') { paylasEkrani.elle = 1; paylasCiz(); return tost('Bu hesaba geçiş süresi dolmuş. Hesabı bu sefer sen seç, sonra paylaş.'); }
     if (s === 'yok') return tost(`${p} uygulaması bu telefonda yüklü değil.`);
@@ -539,9 +543,9 @@ function hesapSaat(h) {
   const L = [...saatler(h)];
   (function c() {
     ac(bas('Paylaşım saatleri', `<span class="hs">${yz(h, 'm')}<span>${esc(H(h).ad)}</span></span>`) + '<p class="s">“Günü hazırla” bu saatleri önerir. İki ya da üç saat eklersen aynı güne daha çok paylaşım koyar.</p>' +
-      L.map((s, i) => `<div class="iki"><input type="time" value="${s}" data-i="${i}" aria-label="${i + 1}. saat"><button class="dg c k" data-x="${i}" ${L.length < 2 ? 'disabled' : ''}>Kaldır</button></div>`).join('') +
+      L.map((s, i) => `<div class="iki">${saatKutu(s, `data-i="${i}" aria-label="${i + 1}. saat"`)}<button class="dg c k" data-x="${i}" ${L.length < 2 ? 'disabled' : ''}>Kaldır</button></div>`).join('') +
       `${L.length < 5 ? '<button class="dg b g" data-y>Saat ekle</button>' : ''}<button class="dg a g" data-k>Kaydet</button>`);
-    const oku = () => $$('[data-i]', d).forEach(e => { if (e.value) L[e.dataset.i] = e.value; });
+    const oku = () => $$('[data-i]', d).forEach(e => { const s = saatCoz(e.value); if (s) L[e.dataset.i] = s; });
     $$('[data-x]', d).forEach(b => b.onclick = () => { oku(); L.splice(b.dataset.x, 1); c(); });
     const y = $('[data-y]', d); if (y) y.onclick = () => { oku(); L.push('12:30'); c(); };
     $('[data-k]', d).onclick = () => { oku(); yaz({ ...ayar(), saat: { ...ayar().saat, [h]: L.sort() } }); kapat(); tost('Saatler kaydedildi.'); };
@@ -560,7 +564,7 @@ document.addEventListener('click', e => {
   else if ('kendi' in s) sc.geri(null);
   else if (s.video) videoAc(s.video);
   else if (s.pv) { const g = gun < bugun() ? bugun() : gun; $('video', d)?.pause(); duzenle(bosPlatform(yeniKayit(s.ph, V(s.pv), uygunSaat(s.ph, g))), 1); }
-  else if ('sh' in s || 'sd' in s || 'sk' in s) { const f = d.open ? sc : sz; if ('sh' in s) { f.h = s.sh; f.k = ''; if (f.d === 'n') f.d = 's'; } if ('sd' in s) { f.d = s.sd; if (s.sd === 'n') f.k = ''; } if ('sk' in s) f.k = s.sk; sinir = 60; d.open ? secCiz() : ciz(); }
+  else if ('sh' in s || 'sd' in s || 'sk' in s) { const f = d.open ? sc : sz; if ('sh' in s) { f.h = s.sh; f.k = ''; if (f.d === 'n') f.d = 's'; if (!d.open && f.h) f.d = f.d === 's' && !kalanSay(f.h) ? 'p' : f.d; } if ('sd' in s) { f.d = s.sd; if (s.sd === 'n') f.k = ''; } if ('sk' in s) f.k = s.sk; sinir = 60; d.open ? secCiz() : ciz(); }
   else if ('daha' in s) { sinir += 120; ciz(); }
   else if (s.hsaat) hesapSaat(s.hsaat);
   else if (s.hvid) { sekme = 'video'; sz = { h: s.hvid, k: '', d: 's', q: '' }; ciz(); scrollTo(0, 0); }
@@ -571,8 +575,11 @@ document.addEventListener('click', e => {
   else if ('tani' in s) tani();
   else if ('yenile' in s) veriYukle(1).then(o => tost(o ? 'Liste güncel.' : 'Liste alınamadı.'));
 });
+document.addEventListener('focusin', e => { if (e.target.matches('.st')) e.target.select(); });
+document.addEventListener('focusout', e => { const k = e.target; if (!k.matches('.st')) return; const s = saatCoz(k.value); if (!s) tost('Saati 2130 ya da 21:30 gibi yaz.'); k.value = s || k.defaultValue; });
 document.addEventListener('change', e => { if ('konu' in e.target.dataset) { (d.open ? sc : sz).k = e.target.value; sinir = 60; d.open ? secCiz() : ciz(); } });
 document.addEventListener('input', e => {
+  if (e.target.matches('.st') && /^\d{4}$/.test(e.target.value)) e.target.value = e.target.value.replace(/(..)/, '$1:');
   if (e.target.id === 'q') { sz.q = e.target.value; clearTimeout(ekranVideo.z); ekranVideo.z = setTimeout(ciz, 150); }
   if (e.target.id === 'sq') { sc.q = e.target.value; clearTimeout(ekranVideo.z); ekranVideo.z = setTimeout(secCiz, 150); }
 });
