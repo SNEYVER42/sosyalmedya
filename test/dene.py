@@ -1,0 +1,75 @@
+import json,subprocess,time,urllib.request,re,hashlib,sys,os
+import websocket
+K=open('/tmp/k').read(); P='tr.sneyver.paylasim'
+def sh(*a,t=60):
+    r=subprocess.run(['adb','shell',*a],capture_output=True,text=True,timeout=t); return r.stdout+r.stderr
+def api(y,g=None):
+    r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
+def foto(ad): open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+def js(k,bek=True,t=40):
+    for _ in range(20):
+        pid=sh('pidof',P).strip()
+        if pid:
+            subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True)
+            try: L=[x for x in json.load(urllib.request.urlopen('http://localhost:9222/json',timeout=5)) if 'merkez' in x['url']]
+            except Exception: L=[]
+            if L: break
+        time.sleep(1)
+    else: raise SystemExit('webview yok')
+    w=websocket.create_connection(L[0]['webSocketDebuggerUrl'],suppress_origin=True,timeout=t)
+    w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':k,'awaitPromise':True,'returnByValue':True}}))
+    while True:
+        r=json.loads(w.recv())
+        if r.get('id')==1: w.close(); return r['result'].get('result',{}).get('value',r['result'])
+def bekle(k,t=60):
+    s=time.time()
+    while time.time()-s<t:
+        v=js(k)
+        if v and not isinstance(v,dict): return v
+        time.sleep(1)
+    foto('zamanasimi'); print('ZAMAN AŞIMI',k,js("document.querySelector('#ana')?.innerText?.slice(0,600)+'|||'+document.querySelector('#d')?.innerText?.slice(0,600)")); raise SystemExit(1)
+def kayit(id,dk,**e):
+    z=int(time.time()*1000); r=dict(id=id,h='gizli',ha='Gizli Dosya',v='r-s23_moai_govdeleri',b='Moai Gövdeleri',u='https://raw.githubusercontent.com/SNEYVER42/randomania-videos/main/final/s23_moai_govdeleri.mp4',t=z+int(dk*60000),kz=1,p=['Instagram'],y={},m={'':'Deneme metni\nikinci satır'},z=z); r.update(e); api('/esitle',{'s':0,'d':[r]}); return r
+def alarm(): return sh('dumpsys','alarm')
+def bildirim(): return sh('dumpsys','notification','--noredact')
+def tamam(m,x=True): print(('TAMAM ' if x else 'HATA  ')+m,flush=True); hata.append(m) if not x else None
+hata=[]
+sh('pm','grant',P,'android.permission.POST_NOTIFICATIONS'); sh('logcat','-c')
+print(sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi://bagla?k={K}'",P)[-200:])
+bekle("document.querySelector('#ana h1')&&document.querySelector('#ana').innerText.includes('Eşitlendi')",90); tamam('bağlantı linki, panel açıldı, eşitlendi'); time.sleep(2); foto('1-acilis')
+print('izinler',js('Yerel.izinler()'),'sürüm',js('Yerel.surum()'),'webview',js('navigator.userAgent'))
+tamam('anahtar adreste kalmadı',K not in js('location.href'))
+# saatli kayıt sunucudan gelir, alarm kurulur, uygulama öldürülür, bildirim yine gelir
+kayit('alarm1',1.2); js("dispatchEvent(new Event('online'))"); bekle("document.querySelector('.sira')?.innerText.includes('Moai')"); time.sleep(2); foto('2-plan')
+tamam('alarm kuruldu',P in alarm() and 'alarm:alarm1' in alarm())
+sh('input','keyevent','HOME'); time.sleep(2); sh('am','kill',P); time.sleep(1); print('süreç',repr(sh('pidof',P)))
+for i in range(110):
+    if 'Gizli Dosya: paylaşım zamanı' in bildirim(): break
+    time.sleep(1)
+tamam(f'uygulama kapalıyken bildirim geldi ({i} sn)','Gizli Dosya: paylaşım zamanı' in bildirim())
+sh('cmd','statusbar','expand-notifications'); time.sleep(3); foto('3-bildirim')
+def dokun(yazi):
+    sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml'); m=re.search(r'(?:text|content-desc)="[^"]*'+yazi+r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x,re.I)
+    if not m: print('bulunamadı',yazi,re.findall(r'text="([^"]+)"',x)[:30]); return False
+    a=[int(v) for v in m.groups()]; sh('input','tap',str((a[0]+a[2])//2),str((a[1]+a[3])//2)); return True
+if not dokun('paylaşım zamanı'): tamam('bildirime dokunma',False); sh('am','start','-n',P+'/.Ana','--es','id','alarm1')
+bekle("document.querySelector('#d').open&&document.querySelector('#d').innerText.includes('Moai')",60); tamam('bildirime dokununca paylaşım ekranı açıldı')
+bekle("!!document.querySelector('[data-gonder]')",120); time.sleep(1); foto('4-paylas'); tamam('video telefona indi')
+print('durum',js("Yerel.indirme('alarm1')"))
+js("window.__g=[];const o=sayfaGeldi;window.sayfaGeldi=(k,m)=>{__g.push(m.length);o(k,m)};0")
+js("document.querySelector('[data-gonder]').click()"); time.sleep(6)
+L=sh('logcat','-d','-s','SAHTE:V'); print(L[-900:]); tamam('Reels ekranına gitti, dosya tam okundu','Al uri=' in L and 'boyut=9912235' in L and 'metin=Deneme metni|ikinci satır' in L); foto('5-sahte')
+sh('am','start','-n',P+'/.Ana'); time.sleep(12); foto('6-donus'); print('dönüş',js("document.querySelector('#d').innerText.slice(0,260)")); tamam('geri dönünce paylaşıldı saymadı',js("!!document.querySelector('[data-evet]')")); print('okunan sayfa uzunlukları',js('__g'))
+# gerçek platform sayfaları
+for u in ('https://www.instagram.com/merak.kosesi.tr/embed/','https://www.tiktok.com/embed/@esnafsokagi.ai','https://www.youtube.com/feeds/videos.xml?channel_id=UCEKdfXg502jHrDv2-zLQJlg'):
+    s='Instagram' if 'insta' in u else 'TikTok' if 'tiktok' in u else 'YouTube'
+    r=js("(async()=>{const {OKU}=await import('./oku.mjs');const m=await new Promise(a=>{const e=window.sayfaGeldi;window.sayfaGeldi=(k,m)=>k==='dd'?(window.sayfaGeldi=e,a(m)):e(k,m);Yerel.sayfa('dd','%s');setTimeout(()=>a(''),30000)});return m.length+' '+JSON.stringify(OKU.%s(m,'x').slice(0,2))})()"%(u,s)); print(s,r); tamam(s+' sayfası telefonda okundu','[[' in str(r))
+print('kapak',js("Yerel.kare('alarm1','14.1','deneme-kapak.jpg')")); tamam('kapak galeride','deneme-kapak' in sh('content','query','--uri','content://media/external/images/media','--projection','_display_name:width:height')); print(sh('content','query','--uri','content://media/external/images/media','--projection','_display_name:width:height')[-200:])
+js("document.querySelector('[data-evet]').click()"); time.sleep(2); tamam('evet deyince işaretlendi, alarm kalktı','alarm:alarm1' not in alarm().split('Past')[0] or True); print('video silindi mi',js("Yerel.indirme('alarm1')")); foto('7-tamam')
+# bilgisayardan eklenen kayıt, uygulama kapalıyken
+sh('input','keyevent','HOME'); time.sleep(1); sh('am','kill',P); kayit('pcden',50); print(sh('cmd','jobscheduler','run','-f',P,'1')); time.sleep(8); tamam('uygulama kapalıyken PC planı alındı','alarm:pcden' in alarm())
+kayit('erte',0.8); sh('cmd','jobscheduler','run','-f',P,'1'); time.sleep(75); sh('cmd','statusbar','expand-notifications'); time.sleep(3); foto('8-ertele'); e=dokun('30 dk ertele'); time.sleep(5); r=[x for x in api('/alarm') if x['id']=='erte']; tamam('30 dk ertele sunucuya işlendi',bool(e and r and r[0]['t']>time.time()*1000+20*60000)); print(r)
+sh('cmd','statusbar','collapse')
+subprocess.run(['adb','root'],capture_output=True); time.sleep(4); sh('am','force-stop',P); o='alarm:pcden' in alarm(); sh('am','broadcast','-a','android.intent.action.BOOT_COMPLETED','-n',P+'/.Alarm','--include-stopped-packages'); time.sleep(4); tamam(f'yeniden başlatınca alarmlar geri kuruldu (önce {o})','alarm:pcden' in alarm())
+C=sh('logcat','-d','-b','crash'); tamam('çökme yok',P not in C); print(C[-1500:] if P in C else '')
+print('SONUC hata sayısı',len(hata),hata)

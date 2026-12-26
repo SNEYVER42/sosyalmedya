@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.instagram.android"><application android:label="Sahte Instagram">
+<activity android:name="sahte.Hikaye" android:label="Hikâyen" android:exported="true"><intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="video/*"/></intent-filter></activity>
+<activity android:name="sahte.Al" android:label="Reels videosu" android:exported="true"><intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="video/*"/></intent-filter></activity>
+</application></manifest>

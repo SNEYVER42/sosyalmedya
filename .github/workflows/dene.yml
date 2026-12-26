@@ -3,12 +3,37 @@ permissions: {contents: write}
 jobs:
   dene:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
         with: {ref: merkez-deneme}
-      - run: python3 -m pip install -q --break-system-packages curl-cffi && python3 merkez_kontrol.py . && head -c 1800 merkez-son.json
-      - run: sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1; ffmpeg -version | head -1
-      - run: |
-          git clone -q --depth 1 -b merkez-kapak "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" k 2>/dev/null || { mkdir k; git -C k init -q -b merkez-kapak; git -C k remote add origin "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"; }
-          time python3 merkez_kapak.py merkez-veri.json k; du -sh k --exclude=.git
-          cd k; git config user.name sosyalmedya-bot; git config user.email bot@users.noreply.github.com; git add -A; git commit -qm "Kapaklar"; git push -q origin merkez-kapak
+      - name: Derle
+        run: |
+          mkdir -p /tmp/cikti; bash merkez-android/yap.sh /tmp/cikti/imzasiz.apk; bash merkez-android/yap.sh /tmp/dene.apk http://10.0.2.2:8123/merkez/
+          BT=$(ls -d $ANDROID_HOME/build-tools/3[45]* | sort -V | tail -1); PL=$ANDROID_HOME/platforms/android-35/android.jar
+          $BT/aapt2 link -o /tmp/s0.apk -I $PL --manifest test/sahte/AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 35
+          mkdir -p /tmp/sc; javac -nowarn --release 17 -encoding UTF-8 -cp $PL -d /tmp/sc $(find test/sahte -name '*.java'); $BT/d8 --min-api 29 --lib $PL --output /tmp $(find /tmp/sc -name '*.class'); (cd /tmp && zip -q s0.apk classes.dex); $BT/zipalign -f 4 /tmp/s0.apk /tmp/sahte.apk
+          keytool -genkeypair -keystore /tmp/k.jks -storepass denemee -alias a -keyalg RSA -dname CN=d -validity 99 2>/dev/null; for a in dene sahte; do $BT/apksigner sign --ks /tmp/k.jks --ks-pass pass:denemee /tmp/$a.apk; done
+      - name: Sunucu
+        run: |
+          python3 -c "import secrets;open('/tmp/k','w').write(secrets.token_urlsafe(24))"
+          O=$(python3 -c "import hashlib;print(hashlib.sha256(open('/tmp/k').read().encode()).hexdigest())")
+          sed -i "s#^ANAHTAR_OZET.*#ANAHTAR_OZET = \"$O\"#; s#https://sneyver42.github.io#http://10.0.2.2:8123#" merkez-sunucu/wrangler.toml
+          sed -i "s#https://paylasim-merkezi.sneyver42.workers.dev#http://10.0.2.2:8787#" merkez/uygulama.js
+          (npx --yes wrangler@4 dev -c merkez-sunucu/wrangler.toml --ip 0.0.0.0 --port 8787 > /tmp/cikti/wr.log 2>&1 &); (python3 -m http.server 8123 --bind 0.0.0.0 >/dev/null 2>&1 &)
+          for i in $(seq 1 60); do curl -s localhost:8787/ >/dev/null && break; sleep 1; done; python3 -m pip install -q --break-system-packages websocket-client
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r /tmp/sahte.apk && adb install -r /tmp/dene.apk
+            python3 test/dene.py
+      - if: always()
+        run: |
+          adb logcat -d 2>/dev/null | tail -300 > /tmp/cikti/logcat.txt || true
+          cd /tmp/cikti && git init -q -b merkez-cikti && git config user.name b && git config user.email b@users.noreply.github.com && git add -A && git commit -qm cikti && git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" merkez-cikti
