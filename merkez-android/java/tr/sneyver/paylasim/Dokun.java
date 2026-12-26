@@ -36,7 +36,7 @@ public class Dokun extends AccessibilityService {
     Intent aktar;
     android.view.View serit;
     final Set<String> onceki = new HashSet<>();   // liste açılmadan önce ekranda olanlar: liste ancak yeni gelen satırlarda aranır
-    boolean menuAcildi;
+    boolean menuAcildi, ayarAcildi;
     int adim, deneme, tur, kaydir, geri;
     long basladi, t, geriT;
     final Map<String, Integer> denendi = new HashMap<>();
@@ -111,7 +111,7 @@ public class Dokun extends AccessibilityService {
             if (gecen < 700) return false;
             Oge d = ilk(L, DEGIS), a = ilk(L, AYAR);
             if (d != null) { hatirla(L); bas(d); gec(2); }
-            else if (a != null) { bas(a); gec(4); }
+            else if (a != null && !ayarAcildi) { bas(a); menuAcildi = ayarAcildi = true; gec(4); }   // sayfanın başlığı da aynı yazı: bir kez basılır
             else if (!menuAcildi) {
                 Oge m = L.stream().filter(o -> o.r.centerY() < boy * .15 && o.r.centerX() > getResources().getDisplayMetrics().widthPixels * .6 && MENU.matcher(o.m).find()).findFirst().orElse(null);
                 if (m == null) m = L.stream().filter(o -> o.r.centerY() < boy * .12 && o.n.isClickable() && o.r.width() < boy * .12).max(Comparator.comparingInt(o -> o.r.centerX())).orElse(null);   // adı yazmıyorsa en sağdaki düğme
@@ -129,7 +129,7 @@ public class Dokun extends AccessibilityService {
         gec(2);
         for (int i = 0; i < 4; i++, deneme++) {
             int k = (platform.equals("Instagram") ? new int[]{0, 1, 2, 3} : new int[]{4, 0, 1, 3})[deneme % 4];
-            if (k == 4) { menuAcildi = false; gec(4); return; }
+            if (k == 4) { menuAcildi = ayarAcildi = false; gec(4); return; }
             if (k == 0 && sekme != null && uzunBas(sekme)) return;
             if (k == 1 && sekme != null) { dokun(sekme.r, 700); return; }
             if (k == 2) for (Oge o : L) if (DEGIS.matcher(o.m).find()) { bas(o); return; }
