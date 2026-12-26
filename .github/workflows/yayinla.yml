@@ -52,6 +52,9 @@ jobs:
           # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
           python3 izlenme.py "$RUNNER_TEMP/d" || { echo "::warning::izlenme.py bozuldu, son ölçüm kaldı"; git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
           [ -e haftalik.json ] || echo "[]" > haftalik.json
+          # Paylaşım Merkezi: bozulursa yayındaki son liste kalır
+          python3 -m pip install -q --break-system-packages curl-cffi; python3 merkez_kontrol.py || echo "::warning::merkez_kontrol.py bozuldu"
+          python3 merkez.py "$RUNNER_TEMP/d" || { echo "::warning::merkez.py bozuldu, son liste kaldı"; curl -sfL -o merkez-veri.json https://sneyver42.github.io/sosyalmedya/merkez/veri.json; }
           cp bugun.js haftalik.json index.html izlenme.html ozet.json izlenme.json hesaplar.json site/
       - uses: actions/cache/restore@v6
         with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
@@ -75,10 +78,20 @@ jobs:
       - run: mkdir -p kapak profil && cp -r onizleme logolar kapak profil merkez site/
       - name: 3D stil galerisi   # ayrı dalda durur, main şişmesin; inmezse asıl site yine yayınlanır
         run: mkdir -p site/stiller && curl -sfL --retry 3 https://codeload.github.com/SNEYVER42/sosyalmedya/tar.gz/refs/heads/stiller | tar xz --strip-components=1 -C site/stiller || echo "::warning::stiller inmedi"
+      - name: Paylaşım Merkezi kapakları   # ayrı dalda durur; yeni video gelince eksik kapak üretilir
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do git clone -q --depth 1 -b merkez-kapak "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" mk && break; rm -rf mk; sleep 8; done
+          if python3 -c "import json;L=json.load(open('mk/liste.json'));raise SystemExit(all(v['id'] in L for v in json.load(open('merkez-veri.json'))['videolar']))"; then
+            command -v ffprobe >/dev/null || sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+            timeout 900 python3 merkez_kapak.py merkez-veri.json mk && cd mk && git config user.name sosyalmedya-bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Yeni kapaklar" && git push -q origin merkez-kapak; cd "$GITHUB_WORKSPACE"
+          fi
+          mkdir -p site/merkez/kapak && cp mk/*.jpg mk/liste.json site/merkez/kapak/; ls site/merkez/kapak | wc -l
+      - run: cp merkez-veri.json site/merkez/veri.json
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
-          git add ozet.json gecmis.json; for x in izlenme_acik.json canli.json takipci.json haftalik.json kapak profil; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && break; [ $i -lt 4 ] || echo "::warning::özet kaydedilemedi"; sleep 5; done   # araya başka kayıt girerse yeniden dener; aynı anda çalışan iki yayında yeni özet kazanır
+          git add ozet.json gecmis.json; for x in izlenme_acik.json canli.json takipci.json haftalik.json merkez-son.json merkez-boyut.json kapak profil; do if [ -e "$x" ]; then git add "$x"; fi; done; git diff --cached --quiet || git commit -qm "Günlük özet"; for i in 1 2 3 4; do git pull -q --rebase -X theirs && git push -q && break; [ $i -lt 4 ] || echo "::warning::özet kaydedilemedi"; sleep 5; done   # araya başka kayıt girerse yeniden dener; aynı anda çalışan iki yayında yeni özet kazanır
       - uses: actions/upload-pages-artifact@v5
         with: {path: site}
       - uses: actions/deploy-pages@v5

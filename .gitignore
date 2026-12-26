@@ -5,3 +5,5 @@ site/
 __pycache__/
 acik.err
 .wrangler/
+merkez-veri.json
+mk/

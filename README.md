@@ -29,7 +29,14 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 
 - https://sneyver42.github.io/sosyalmedya/stiller/ : 630 C++ stilinin 5 sn'lik örnekleri (petergpt/cpp-3d-styles, MIT). Dosyalar `stiller` dalında (~96 MB); `yayinla.yml` siteye ekler.
 
-## Paylaşım Merkezi denemesi (merkez/)
+## Paylaşım Merkezi (merkez/)
 
-- https://sneyver42.github.io/sosyalmedya/merkez/ : hesap, video, gün ve saat seçilir; saati gelince video telefonun paylaş menüsüyle Instagram, TikTok ya da YouTube uygulamasına aktarılır, son düğmeye kullanıcı basar.
-- Deneme sürümü: 3 video, plan yalnız o cihazda (localStorage), bildirim yalnız sayfa açıkken. Buffer planına ve plan.csv'ye dokunmaz.
+Bütün hesapların elle paylaşım paneli: https://sneyver42.github.io/sosyalmedya/merkez/ (Buffer kullanmaz, paylaşımı kullanıcı kendi telefonundan yapar).
+
+- `merkez/`: panel. `uygulama.js` ekranlar, `oku.mjs` herkese açık profil sayfası okuyucusu (sunucu da kullanır), `sw.js` çevrimdışı ve tarayıcı bildirimi.
+- `merkez.py`: video listesi, hangi hesapta ne zaman çıktı, metin, konu -> `merkez/veri.json`. `yayinla.yml` her saat üretir.
+- `merkez_kontrol.py`: 19 profilin son gönderileri -> `merkez-son.json`; panel "gerçekten yayınlandı mı" kontrolünü bununla da yapar.
+- `merkez_kapak.py`: videodan 3 kare; kapaklar `merkez-kapak` dalında, yeni video gelince kendiliğinden üretilir.
+- `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi gizli depoda (ortak-hafiza).
+- `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı gizli depoda. Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.
+- Emülatör denemesi: `merkez-deneme` dalı (`test/dene.py`).

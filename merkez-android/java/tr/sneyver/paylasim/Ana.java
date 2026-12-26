@@ -1,0 +1,193 @@
+package tr.sneyver.paylasim;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
+import android.net.Uri;
+import android.os.*;
+import android.provider.*;
+import android.view.*;
+import android.webkit.*;
+import android.widget.FrameLayout;
+import java.io.OutputStream;
+import org.json.*;
+
+/** Paneli açar ve telefonun işlerini ona açar: indirme, uygulamaya gönderme, alarm. Ekranların hepsi sitededir, uygulama güncellenmeden yenilenir. */
+public class Ana extends Activity {
+    WebView w, gizli;
+    String kok, acilacak = "";
+    ValueCallback<Uri[]> secim;
+    volatile Uri secilen;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        kok = getString(R.string.adres);
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(getColor(R.color.zemin));
+        w = new WebView(this);
+        w.setBackgroundColor(getColor(R.color.zemin));
+        f.addView(w);
+        f.setOnApplyWindowInsetsListener((v, i) -> {
+            if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets s = i.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime() | WindowInsets.Type.displayCutout()); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
+            return v.onApplyWindowInsets(i);
+        });
+        setContentView(f);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setAllowFileAccess(false);
+        w.addJavascriptInterface(new Kopru(), "Yerel");
+        w.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {   // köprü yalnız kendi sayfamızda: başka her adres dışarıda açılır
+                if (r.getUrl().toString().startsWith(kok) && !r.getUrl().getPath().endsWith(".apk")) return false;
+                disarida(r.getUrl().toString(), null);
+                return true;
+            }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame()) v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='font:18px sans-serif;padding:20vh 24px;text-align:center'><p>Bağlantı yok. İnternete bağlanınca yeniden dene.</p><p><a style='display:inline-block;background:#2348d8;color:#fff;padding:14px 24px;border-radius:14px;text-decoration:none' href='" + kok + "'>Yeniden dene</a></p>", "text/html", "utf-8", null);
+            }
+        });
+        w.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
+                if (secim != null) secim.onReceiveValue(null);
+                secim = c;
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/*"), 1);
+                return true;
+            }
+        });
+        Alarm.kanal(this);
+        Esitle.kur(this);
+        gelen(getIntent(), true);
+    }
+
+    void gelen(Intent i, boolean ilk) {
+        Uri u = i.getData();
+        String id = i.getStringExtra("id"), k = u != null && "paylasimmerkezi".equals(u.getScheme()) ? u.getQueryParameter("k") : null;
+        if (k != null && k.matches("[\\w-]{20,80}")) { w.loadUrl(kok + "?b=" + System.currentTimeMillis() + "#k=" + k); return; }
+        if (id != null && id.matches("[\\w-]{1,60}")) {
+            if (ilk) acilacak = id; else w.evaluateJavascript("window.yerelAc&&yerelAc('" + id + "')", null);
+            i.removeExtra("id");
+        }
+        if (ilk) w.loadUrl(kok);
+    }
+
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); gelen(i, false); }
+    @Override protected void onResume() { super.onResume(); w.onResume(); w.evaluateJavascript("window.yerelDondu&&yerelDondu()", null); }
+    @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+    @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else moveTaskToBack(true); }
+    @Override public void onRequestPermissionsResult(int n, String[] p, int[] s) { w.evaluateJavascript("window.yerelDondu&&yerelDondu()", null); }
+
+    @Override protected void onActivityResult(int n, int s, Intent i) {
+        if (n != 1 || secim == null) return;
+        Uri u = s == RESULT_OK && i != null ? i.getData() : null;
+        if (u != null) secilen = u;
+        secim.onReceiveValue(u == null ? null : new Uri[]{u});
+        secim = null;
+    }
+
+    boolean disarida(String adres, String paket) {
+        for (String p : paket == null ? new String[]{null} : new String[]{paket, null}) {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(adres)).setPackage(p).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (ActivityNotFoundException e) { }
+        }
+        return false;
+    }
+
+    /** Instagram'ın gömülü profil sayfası yalnız gerçek tarayıcıya gönderi listesi veriyor; köprüsüz, görünmez bir sayfada okunur. */
+    void sayfaOku(String k, String adres) {
+        if (gizli != null) gizli.destroy();
+        final WebView g = gizli = new WebView(this);
+        g.getSettings().setJavaScriptEnabled(true); g.getSettings().setLoadsImagesAutomatically(false);
+        g.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String u) {
+                if (gizli != g) return;
+                g.evaluateJavascript("document.documentElement.outerHTML", m -> { if (gizli == g) { w.evaluateJavascript("sayfaGeldi('" + k + "'," + m + ")", null); gizli = null; g.post(g::destroy); } });
+            }
+        });
+        g.loadUrl(adres);
+    }
+
+    class Kopru {
+        final Ana c = Ana.this;
+
+        @JavascriptInterface public int surum() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (PackageManager.NameNotFoundException e) { return 0; } }
+
+        @JavascriptInterface public String izinler() throws JSONException {
+            NotificationManager n = getSystemService(NotificationManager.class);
+            NotificationChannel k = n.getNotificationChannel(Alarm.KANAL);
+            return new JSONObject().put("bildirim", n.areNotificationsEnabled() && (k == null || k.getImportance() != NotificationManager.IMPORTANCE_NONE))
+                .put("alarm", Build.VERSION.SDK_INT < 31 || getSystemService(AlarmManager.class).canScheduleExactAlarms())
+                .put("pil", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())).toString();
+        }
+
+        @JavascriptInterface public void izinIste(String ne) {
+            Uri p = Uri.parse("package:" + getPackageName());
+            runOnUiThread(() -> {
+                if (ne.equals("pil")) startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, p));
+                else if (ne.equals("alarm") && Build.VERSION.SDK_INT >= 31) startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, p));
+                else if (Build.VERSION.SDK_INT >= 33 && !Alarm.kutu(c).getBoolean("soruldu", false)) { Alarm.kutu(c).edit().putBoolean("soruldu", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2); }
+                else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+            });
+        }
+
+        @JavascriptInterface public void bagla(String k, String api) { Alarm.kutu(c).edit().putString("k", k).putString("api", api).apply(); Esitle.kur(c); }
+        @JavascriptInterface public void alarmlar(String j) throws JSONException { Alarm.kur(c, new JSONArray(j), false); }
+        @JavascriptInterface public void dene() {
+            AlarmManager a = getSystemService(AlarmManager.class);
+            PendingIntent p = Alarm.niyet(c, "dene", "dene");
+            if (Build.VERSION.SDK_INT < 31 || a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 10000, p); else a.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 10000, p);
+        }
+        @JavascriptInterface public String acilan() { String a = acilacak; acilacak = ""; return a; }
+
+        @JavascriptInterface public void indir(String id, String adres, String ad) { Indir.basla(c, id, adres, ad); }
+        @JavascriptInterface public String indirme(String id) throws JSONException { String[] d = Indir.durum(c, id).split(":"); return new JSONObject().put("d", d[0]).put("y", d.length > 1 ? Integer.parseInt(d[1]) : 0).toString(); }
+        @JavascriptInterface public void sil(String id) { Indir.sil(c, id); }
+        @JavascriptInterface public void kopyala(String m) { runOnUiThread(() -> getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Metin", m))); }
+        @JavascriptInterface public void ac(String adres, String paket) { runOnUiThread(() -> disarida(adres, paket)); }
+
+        /** "tamam" | "yok" (uygulama yüklü değil) | "dosya" (video hazır değil) */
+        @JavascriptInterface public String paylas(String id, String paket, String metin, String baslik) {
+            Uri u = id.isEmpty() ? secilen : Indir.adres(c, id);
+            if (u == null) return "dosya";
+            PackageManager pm = getPackageManager();
+            for (String p : paket.equals("com.zhiliaoapp.musically") ? new String[]{paket, "com.ss.android.ugc.trill"} : new String[]{paket}) {
+                Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").setPackage(p).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, metin).putExtra(Intent.EXTRA_SUBJECT, baslik).putExtra(Intent.EXTRA_TITLE, baslik)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                i.setClipData(ClipData.newUri(getContentResolver(), "video", u));
+                java.util.List<ResolveInfo> l = pm.queryIntentActivities(i, 0);
+                if (l.isEmpty()) continue;
+                for (ResolveInfo r : l) if (r.loadLabel(pm).toString().toLowerCase().contains("reel")) { i.setClassName(p, r.activityInfo.name); break; }   // Instagram: hikâye ve mesaj değil, doğrudan Reels
+                kopyala(metin);
+                runOnUiThread(() -> startActivity(i));
+                return "tamam";
+            }
+            return "yok";
+        }
+
+        /** Seçilen kapak karesini tam boyda galeriye kaydeder. */
+        @JavascriptInterface public boolean kare(String id, String sn, String ad) {
+            Uri u = Indir.adres(c, id);
+            if (u == null) return false;
+            MediaMetadataRetriever m = new MediaMetadataRetriever();
+            try {
+                m.setDataSource(c, u);
+                Bitmap b = m.getFrameAtTime((long) (Double.parseDouble(sn) * 1e6), MediaMetadataRetriever.OPTION_CLOSEST);
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, ad); v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg"); v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Paylasim Merkezi");
+                Uri y = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                try (OutputStream o = getContentResolver().openOutputStream(y)) { return b.compress(Bitmap.CompressFormat.JPEG, 94, o); }
+            } catch (Exception e) { return false; } finally { try { m.release(); } catch (Exception e) { } }
+        }
+
+        @JavascriptInterface public void sayfa(String k, String adres) {
+            if (!k.matches("\\w+") || !adres.matches("https://www\\.(instagram|tiktok|youtube)\\.com/.*")) return;
+            if (adres.contains("instagram.com")) { runOnUiThread(() -> sayfaOku(k, adres)); return; }
+            new Thread(() -> {
+                String m = "";
+                try { m = Esitle.al(adres, null, null); } catch (Exception e) { }
+                String j = JSONObject.quote(m).replace("\u2028", "").replace("\u2029", "");
+                runOnUiThread(() -> w.evaluateJavascript("sayfaGeldi('" + k + "'," + j + ")", null));
+            }).start();
+        }
+    }
+}

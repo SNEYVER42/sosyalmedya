@@ -36,7 +36,7 @@ export class Plan extends DurableObject {
     if (yol === '/esitle' && r.method === 'POST') return json(await this.esitle(await r.json()));
     if (yol === '/alarm') {   // Android uygulaması arka planda okur
       const an = Date.now();
-      return json(this.plan().filter(x => x.t > an - 36e5 && x.t < an + 7 * 864e5).map(({ id, t, b, ha, u }) => ({ id, t, b, ha, u })));
+      return json(this.plan().filter(x => x.t > an - 36e5 && x.t < an + 7 * 864e5).map(({ id, t, b, ha, u, v }) => ({ id, t, b, ha, u, v })));
     }
     if (yol === '/zamani') return json(this.plan().filter(x => x.t <= Date.now() + 6e4 && x.t > Date.now() - TEKRAR * EN_COK).map(({ id, t, b, ha, v }) => ({ id, t, b, ha, v })));
     if (yol === '/anahtar') return json({ k: (await this.vapid()).acik });
@@ -45,6 +45,10 @@ export class Plan extends DurableObject {
       if (!/^https:\/\/[\w.-]+\.(googleapis\.com|mozilla\.com|windows\.com|apple\.com)\//.test(u)) return json({ hata: 'abone' }, 400);
       this.sql.exec(sil ? 'delete from abone where u=?' : 'insert or ignore into abone values(?)', u);
       return json({ tamam: 1 });
+    }
+    if (yol === '/ertele' && r.method === 'POST') {   // bildirimdeki "30 dk ertele"
+      const { id, t } = await r.json(), k = this.plan().find(x => x.id === id);
+      return k && Number.isFinite(t) ? json(await this.esitle({ d: [{ ...k, t, z: Math.max(Date.now(), k.z + 1) }], s: 1e15 })) : json({ hata: 'kayıt' }, 404);
     }
     if (yol === '/dene' && r.method === 'POST') return json({ gonderilen: await this.bildir() });
     if (yol === '/son') return this.son(new URL(r.url).searchParams);
