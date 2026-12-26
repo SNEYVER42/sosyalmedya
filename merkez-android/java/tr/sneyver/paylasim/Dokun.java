@@ -306,7 +306,7 @@ public class Dokun extends AccessibilityService {
         Oge s = a == null ? null : L.stream().filter(o -> (o.n.isCheckable() || String.valueOf(o.n.getClassName()).endsWith("Switch")) && Math.abs(o.r.centerY() - a.r.centerY()) < boy * .07).min(Comparator.comparingInt(o -> Math.abs(o.r.centerY() - a.r.centerY()))).orElse(null);
         Oge onay = aiTik > 0 || platform.equals("YouTube") && a != null ? ilk(L, ONAY) : null;
         if (s != null && s.n.isChecked() && onay == null) { ai = false; aiGeri = dahaAcildi ? 1 : 0; return; }
-        if (onay != null) { bas(onay); if (s == null) { ai = false; aiGeri = 1; } else aiTik++; }
+        if (onay != null && aiTik < 6) { bas(onay); if (s == null || platform.equals("YouTube")) { ai = false; aiGeri = 1; } else aiTik++; }
         else if (aiTik > 3) { ai = false; aiGeri = dahaAcildi ? 1 : 0; bulamadi(L); }
         else if (s != null) { bas(s); aiTik++; }
         else if (a != null) { bas(a); aiTik++; dahaAcildi = true; }
