@@ -6,12 +6,12 @@ def sh(*a,t=60):
 def api(y,g=None):
     r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
 def foto(ad):
-    print('foto',ad,flush=True); open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+    print('foto',ad,flush=True); open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True,timeout=40).stdout)
 def js(k,bek=True,t=40):
-    for _ in range(120):
+    for _ in range(40):
         pid=sh('pidof',P).strip()
         if pid:
-            subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True)
+            subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True,timeout=20)
             try: L=[x for x in json.load(urllib.request.urlopen('http://localhost:9222/json',timeout=5)) if 'merkez' in x['url']]
             except Exception: L=[]
             if L: break
