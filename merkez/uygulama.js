@@ -538,8 +538,8 @@ async function abone() {
     if (cihaz.abone !== a.endpoint) { await api('/abone', { u: a.endpoint }); cihaz.abone = a.endpoint; sakla(); }
   } catch (e) { console.warn('bildirim', e); }
 }
-// Başka eşitleme sürüyorsa esitle hemen döner; yeni kayıt gelene kadar yeniden denenir
-window.yerelAc = id => { if (!hazir) { yerelBek = id; return; } sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else (async () => { for (let i = 0; i < 12 && !P.get(id); i++) { await esitle(); if (!P.get(id)) await new Promise(o => setTimeout(o, 500)); } P.get(id) ? paylasAc(id) : tost('Bu paylaşım planda yok.'); })(); };
+// Başka eşitleme sürüyorsa esitle hemen döner; yeni kayıt gelene kadar yeniden denenir. bek silinir: donus() önceki paylaşımın ekranını bunun üstüne açmasın
+window.yerelAc = id => { if (!hazir) { yerelBek = id; return; } delete cihaz.bek; sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else (async () => { for (let i = 0; i < 12 && !P.get(id); i++) { await esitle(); if (!P.get(id)) await new Promise(o => setTimeout(o, 500)); } P.get(id) ? paylasAc(id) : tost('Bu paylaşım planda yok.'); })(); };
 let yerelBek = null, hazir = false;
 
 /* ---------- olaylar ---------- */
