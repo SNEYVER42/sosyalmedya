@@ -81,7 +81,7 @@ public class Gecis extends NotificationListenerService {
      * yazının geri kalanındaki ad, mesajı atan ya da beğenen başka bir hesabımız olabilir. Kanal grubu (DIRECT) bütün hesaplarda aynı, hesabı göstermez.
      */
     static String bul(JSONArray hesaplar, String platform, String ust, String yazi) {
-        Matcher b = Pattern.compile("^(?:[(\\[]([^)\\]]{3,40})[)\\]]|([\\w.]{3,40}):)").matcher(yazi.trim());
+        Matcher b = Pattern.compile("^(?:[(\\[]([^)\\]]{3,40})[)\\]]|([A-Za-z0-9._]{3,40}):)").matcher(yazi.trim());
         String bas = b.find() ? (b.group(1) != null ? b.group(1) : b.group(2)) : null, m = (ust + "\n" + (bas == null ? "" : bas)).toLowerCase(Locale.ROOT);
         for (String alan : new String[]{"k", "ad"}) {
             String en = null; int yer = Integer.MAX_VALUE;
@@ -95,7 +95,7 @@ public class Gecis extends NotificationListenerService {
             }
             if (en != null) return en;
         }
-        return bas != null && bas.matches("[\\w.]+") ? "" : null;
+        return bas != null && bas.matches("[A-Za-z0-9._]+") ? "" : null;
     }
 
     static JSONArray hesaplar(Context c) { try { return new JSONArray(Alarm.kutu(c).getString("hesaplar", "[]")); } catch (JSONException e) { return new JSONArray(); } }
