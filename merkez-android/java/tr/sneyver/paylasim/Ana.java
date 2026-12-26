@@ -65,7 +65,7 @@ public class Ana extends Activity {
         });
         Alarm.kanal(this);
         Esitle.kur(this);
-        gelen(getIntent(), true);
+        gelen(b == null ? getIntent() : new Intent(), true);   // sistem ekranı geri kurarken eski linki yeniden işleme
     }
 
     void gelen(Intent i, boolean ilk) {
@@ -73,7 +73,8 @@ public class Ana extends Activity {
         String id = i.getStringExtra("id"), k = u != null && "paylasimmerkezi".equals(u.getScheme()) ? u.getQueryParameter("k") : null;
         if (k != null && k.matches("[\\w-]{20,80}")) { ac(kok + "?b=" + System.currentTimeMillis() + "#k=" + k); return; }
         if (id != null && id.matches("[\\w-]{1,60}")) {
-            if (ilk) acilacak = id; else w.evaluateJavascript("window.yerelAc&&yerelAc('" + id + "')", null);
+            acilacak = id;   // sayfa henüz yüklenmediyse açılınca kendisi alır
+            if (!ilk) w.evaluateJavascript("window.yerelAc&&yerelAc(Yerel.acilan())", null);
             i.removeExtra("id");
         }
         if (ilk) ac(kok);

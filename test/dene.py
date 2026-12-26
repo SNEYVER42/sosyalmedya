@@ -5,7 +5,8 @@ def sh(*a,t=60):
     r=subprocess.run(['adb','shell',*a],capture_output=True,text=True,timeout=t); return r.stdout+r.stderr
 def api(y,g=None):
     r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
-def foto(ad): open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+def foto(ad):
+    print('foto',ad,flush=True); open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
 def js(k,bek=True,t=40):
     for _ in range(120):
         pid=sh('pidof',P).strip()

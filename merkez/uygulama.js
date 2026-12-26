@@ -485,8 +485,8 @@ async function abone() {
     if (cihaz.abone !== a.endpoint) { await api('/abone', { u: a.endpoint }); cihaz.abone = a.endpoint; sakla(); }
   } catch (e) { console.warn('bildirim', e); }
 }
-window.yerelAc = id => { sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else { yerelBek = id; esitle().then(() => P.get(id) && paylasAc(id)); } };
-let yerelBek = null;
+window.yerelAc = id => { if (!hazir) { yerelBek = id; return; } sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else esitle().then(() => P.get(id) ? paylasAc(id) : tost('Bu paylaşım planda yok.')); };
+let yerelBek = null, hazir = false;
 
 /* ---------- olaylar ---------- */
 function hesapSaat(h) {
@@ -554,6 +554,6 @@ if ('serviceWorker' in navigator) {
 $('#ana').innerHTML = '<div class="bos"><i class="don"></i><p>Videolar yükleniyor</p></div>';
 if (Y && anahtar) Y.bagla(anahtar, API);
 await veriYukle(1);
-await esitle(); alarmKur(); abone();
+await esitle(); alarmKur(); abone(); hazir = true;
 const ilk = (location.search.match(/[?&]p=([\w-]+)/) || [])[1] || yerelBek || (Y && Y.acilan());
 if (ilk) { history.replaceState(null, '', location.pathname); window.yerelAc(ilk); } else donus();

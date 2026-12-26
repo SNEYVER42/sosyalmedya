@@ -57,10 +57,11 @@ class Indir {
                     HttpURLConnection b = null;
                     try {
                         b = (HttpURLConnection) new URL(adres).openConnection();
-                        b.setConnectTimeout(12000); b.setReadTimeout(15000);
+                        b.setRequestProperty("Accept-Encoding", "identity"); b.setConnectTimeout(12000); b.setReadTimeout(15000);
                         if (n > 0) b.setRequestProperty("Range", "bytes=" + n + "-");
                         int kod = b.getResponseCode();
                         if (kod != (n > 0 ? 206 : 200)) throw new IOException("HTTP " + kod);
+                        if (b.getContentLengthLong() < 0) throw new IOException("boyut yok");
                         top = n + b.getContentLengthLong();
                         try (InputStream i = b.getInputStream()) {
                             for (int k; (k = i.read(t)) > 0; ) { o.write(t, 0, k); n += k; deneme = 0; suren.put(id, (int) (n * 99 / Math.max(1, top))); }
