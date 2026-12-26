@@ -538,7 +538,7 @@ async function abone() {
     if (cihaz.abone !== a.endpoint) { await api('/abone', { u: a.endpoint }); cihaz.abone = a.endpoint; sakla(); }
   } catch (e) { console.warn('bildirim', e); }
 }
-window.yerelAc = id => { if (!hazir) { yerelBek = id; return; } sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else esitle().then(() => P.get(id) ? paylasAc(id) : tost('Bu paylaşım planda yok.')); };
+window.yerelAc = id => { if (!hazir) { yerelBek = id; return; } sekme = 'plan'; const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id); } else (async () => { for (let i = 0; i < 12 && !P.get(id); i++) { await esitle(); if (!P.get(id)) await new Promise(o => setTimeout(o, 500)); } P.get(id) ? paylasAc(id) : tost('Bu paylaşım planda yok.'); })();   // o sırada başka eşitleme sürüyorsa esitle hemen döner };
 let yerelBek = null, hazir = false;
 
 /* ---------- olaylar ---------- */
