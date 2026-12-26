@@ -1,0 +1,22 @@
+name: gecici-yazi
+on: {push: {branches: [metin-gecici], paths: ['liste.txt']}}
+permissions: {contents: write}
+jobs:
+  y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper
+      - run: |
+          cat > /tmp/y.py <<'P'
+          import json,subprocess
+          from faster_whisper import WhisperModel
+          m=WhisperModel('large-v3-turbo',compute_type='int8'); C={}
+          for a in open('liste.txt').read().split():
+              subprocess.run(['ffmpeg','-loglevel','error','-y','-t','20','-i',f'https://raw.githubusercontent.com/SNEYVER42/randomania-videos/main/final/{a}.mp4','-vn','-ar','16000','-ac','1','/tmp/a.wav'],check=True)
+              C[a]=' '.join(s.text.strip() for s in m.transcribe('/tmp/a.wav',language='tr',beam_size=5)[0]); print(a,C[a],flush=True)
+          json.dump(C,open('yazi.json','w'),ensure_ascii=False,indent=0)
+          P
+          python3 /tmp/y.py
+          git config user.name bot; git config user.email bot@users.noreply.github.com; git add yazi.json; git commit -qm "yazı"; git push -q
