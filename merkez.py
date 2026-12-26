@@ -3,7 +3,7 @@ Her video için: hangi hesabın videosu, hangi hesapta/platformda ne zaman payla
 import csv, json, os, re, sys, urllib.request
 from datetime import datetime, timedelta
 from urllib.parse import quote
-from ozet import ADRES, TR, oku, tarih, videolar
+from ozet import ADRES, TR, git, oku, tarih, videolar
 from izlenme import sade
 
 R, A, E, N, C = "randomania-videos", "animasyontarih-videos", "SNEYVER42-esnaf-sokagi", "nur-yolu-videos", "cocuk-shorts"
@@ -13,6 +13,7 @@ HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliy
          ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["21:30"]),
          ("nur", "Nur Yolu", "#2f7d4f", ["20:45"]), ("kukla", "Kıpır Kukla", "#d6336c", ["18:30"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
 EK = json.load(open("merkez-ek.json", encoding="utf-8"))
+HAZIR = json.load(open("merkez-metin.json", encoding="utf-8"))  # depolardan toplanan hazır metinler: r = randomania-videos dosyaları, evin/tutar = dosyası depoda olmayan bölümler
 KIM = {ad: i for i, ad, *_ in HESAP}
 YT = {"rnd": "UCEKdfXg502jHrDv2-zLQJlg", "nur": "UCWSRgxat2B2pbPDuRNvNqFg", "kukla": "UC8biopJT6TIQX-6K_S_8Zew", "tutar": "UCkpTrmyTlNqM8-gXJojWLYg"}
 GIZEM = r"rnd|zz|gece2|asansor|yanlis|gunluk|otobus|ikikapi|r_|v6_|v9_kripto|v9_gizem|v10_kar_|v10_otuz|v11_akil|v12_(kar_|kapi|kutular)|v13_(kedi_|asansor|koy|tren)|v14_|v15_|v16_|s(28|29|30|38|39|40)_"
@@ -29,6 +30,21 @@ def kategori(depo, f):
         if re.match(k, f):
             return ad
     return "Merak edilenler"
+
+
+def paket(t):
+    """Yükleme paketinin (.md) Türkçe başlık, açıklama, etiket ve sabit yorumu: {b, m, et, sy}. Metin ya ``` kutusunda ya da '## ' başlığının altındadır."""
+    x = {}
+    for k, ad in (("b", "Başlık"), ("m", "Açıklama"), ("et", "Etiketler"), ("sy", "Sabit yorum")):
+        if m := re.search(rf"^(?:\*\*|## )?(?:Türkçe )?{ad}\b[^\n]*\n+(?:```\n(.*?)\n```|(.*?)(?=\n## |\Z))", t, re.M | re.S | re.I):
+            x[k] = (m[1] or (m[2].split("\n")[0] if k == "b" else m[2])).strip()
+    return x
+
+
+def gun_saat(s, saat, simdi):
+    """'26 Aralık 2026 Cumartesi' + '20:00' -> 2026-12-26T20:00"""
+    m = re.match(r"(\d+) (\S{3})", s)
+    return tarih(f"{m[1]} {m[2]} {saat} planlı", simdi)[:16]
 
 
 def boyutlar(depo):
@@ -74,9 +90,12 @@ def topla(simdi, izl, boyut):
             return metin[f]
         if (q.get(f, {}).get("ig") or "").strip():
             return q[f]["ig"].strip()
+        if HAZIR["r"].get(f, {}).get("m"):
+            return HAZIR["r"][f]["m"]
+        # yeni video, metni henüz yazılmamış: randomania-videos/paylasim'daki plan betiklerinin Buffer'a koyduğu kalıp
         if f in ab:
-            return f"{b}. Sen olsan ne yapardın?\n\n🅰️ {ab[f][0]}\n🅱️ {ab[f][1]}\n\n👇 Yorumlara yaz!\n\n#gizem #hikaye #keşfet #reels"
-        return f"{b} 👀\n\nBunu daha önce biliyor muydun? 👇\n\n#ilginçbilgiler #merak #keşfet #reels"
+            return f"{b} 👀 Ne yaparsın?\n🅰️ {ab[f][0]}\n🅱️ {ab[f][1]}\n👇 Yorumlara yaz, 2. bölüm sizin seçiminizle!\n\n#gizem #hikaye #keşfet #reels"
+        return f"{b} 👀 Bunu biliyor muydun? Yorumlara yaz! 👇\n\n#keşfet #reels"
     for r in oku_satir(R, "paylasim/plan.csv"):
         if r[1] not in var[R]:
             continue
@@ -90,20 +109,26 @@ def topla(simdi, izl, boyut):
         if r[1] in var[R]:
             v = video(R, r[1], r[2])
             v["m"].setdefault("", yazi(r[1], v["b"]))
-            durum(v, "rnd", tarih(r[3], simdi) or (r[3] if r[3].startswith("payl") else ""), ["Instagram", "TikTok", "YouTube"])
+            g = tarih(r[3], simdi)
+            durum(v, "rnd", g or (r[3] if r[3].startswith("payl") else ""), ["Instagram", "TikTok"])
+            durum(v, "rnd", g and g[:11] + "21:00:00+03:00" or (r[3] if r[3].startswith("payl") else ""), ["YouTube"])  # YouTube her gün 21:00 (randomania_plan.py)
             if m := re.match(r"elle paylaşılacak \((\d+ \S+)\)", r[3]):
                 elle[tarih(m[1] + " 12:00 planlı", simdi)[:10]] = v
             x = q.get(r[1], {})
             if (x.get("tt") or "").strip():
                 v["m"]["TikTok"] = x["tt"].strip()
-            v["yb"] = (x.get("yt_title") or "").replace("#shorts", "").strip() or v["b"]
-    m = json.loads(oku(A, "paylasim/metin.json"))
+            z = HAZIR["r"].get(r[1], {})
+            if z.get("r"):  # Randomania'nın kendi metni; diğer hesaplar "m" metnini kullanır
+                v["mh"] = {"rnd": z["r"]}
+            v["yb"] = (x.get("yt_title") or "").replace("#shorts", "").strip() or z.get("yb") or (f"{v['b']}: A mı B mi?" if r[1] in ab else v["b"])
+    m = json.loads(oku(A, "paylasim/metin.json")); el = {x["video"].rsplit("/", 1)[-1]: (g, x["metin"]) for g, x in json.loads(oku(A, "paylasim/tiktok_elle.json")).items()}
     for r in oku_satir(A, "paylasim/plan.csv"):
         if r[1] in var[A]:
             v = video(A, r[1], r[0]); v["kz"] = .7
-            v["m"][""] = m.get(r[1]) or f"{r[0]}\n\n#tarih #animasyon #animasyontarih"
+            v["m"][""] = m.get(r[1]) or el.get(r[1], ("", ""))[1] or f"{r[0]}\n\n#tarih #animasyon #animasyontarih"
             durum(v, "anim", tarih(r[2], simdi) or (r[2] if r[2].startswith("payl") else ""), ["Instagram"])
-            durum(v, "anim", "", ["TikTok"])
+            if r[1] in el and el[r[1]][0] >= an[:10]:
+                v["h"]["anim"]["el"] = {"TikTok": el[r[1]][0] + "T21:00"}
     for x in json.loads(oku(E, "paylasim/kuyruk.json")):
         f = x["dosya"].rsplit("/", 1)[-1]
         if f in var[E] and not x.get("atlandi"):
@@ -112,6 +137,14 @@ def topla(simdi, izl, boyut):
             p = x.get("planlandi", "").replace(" ", "T")
             durum(v, "esnaf", p and p + ":00+03:00", ["Instagram", "TikTok"])
     P = json.loads(oku(N, "paylasim/plan.json"))
+    pk = {}  # YouTube'da planlı Shorts'ların yükleme paketleri: başlık -> paket
+    for y in git(N, "ls-tree", "--name-only", "HEAD", "tanitim/").splitlines():
+        if re.fullmatch(r"tanitim/shorts-[\w-]+-yukleme\.md", y):
+            for k in re.split(r"^## ", oku(N, y), flags=re.M)[1:]:
+                x = paket(k)
+                if m := re.search(r"\*\*Gün:\*\* (.+), (\d\d:\d\d)", k):
+                    pk[x["b"]] = {**x, "t": gun_saat(m[1], m[2], simdi)}
+    el = {f: (gun_saat(g, s, simdi), m) for g, s, f, m in re.findall(r"^(\d+ \S+)[^\n,]*, (\d\d:\d\d) · final/(\S+\.mp4)[^\n]*\n```\n(.*?)\n```", oku(N, "tanitim/tiktok-elle.md"), re.M | re.S)}
     for x in P:
         if x["dosya"] in var[N]:
             v = video(N, x["dosya"], x.get("baslik") or x["metin"].split("\n")[0].rstrip("."))
@@ -120,7 +153,15 @@ def topla(simdi, izl, boyut):
                 v["m"]["YouTube"] = x["metin_yt"]
             durum(v, "nur", x.get("instagram"), ["Instagram"])
             durum(v, "nur", x.get("tiktok"), ["TikTok"])
-            durum(v, "nur", x.get("instagram"), ["YouTube"])  # YouTube Studio'da aynı güne planlandı (sohbetler/siyer-youtube.md)
+            z = pk.get(v["b"], {}); y = EK["nur"]["yt_saat"].get(x["dosya"]) or z.get("t") or x.get("instagram")
+            durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
+            v.update({k: z[k] for k in ("et", "sy") if k in z})
+            if x["dosya"] in el:
+                g, m = el[x["dosya"]]
+                if m != x["metin"]:
+                    v["m"]["TikTok"] = m
+                if g[:10] >= an[:10]:
+                    v["h"]["nur"]["el"] = {"TikTok": g}
     for x in EK["nur"]["dosya"]:
         if x["dosya"] in var[N] and (N, x["dosya"]) not in V:
             v = video(N, x["dosya"], x["b"]); v["m"] = x["m"]; v["yb"] = v["b"]; v["kz"] = x["kz"]; v["once"] = x["once"]
@@ -152,8 +193,9 @@ def topla(simdi, izl, boyut):
                     for s in [s for s in y["p"] if s not in x["p"] and y["p"][s] < (simdi - timedelta(days=2)).isoformat()[:10]]:
                         del y["p"][s]
     for x in EK["nur"]["uzun"]:
-        if ("", "y-" + x["y"]) not in V:
-            V["", "y-" + x["y"]] = {"id": "y-" + x["y"], "b": x["b"], "k": "Yayındakiler", "l": {"YouTube": "https://youtu.be/" + x["y"]}, "kp": x.get("kapak"), "h": {"nur": {"bf": {"YouTube": x["t"]}}}, "m": {}}
+        z = paket(oku(N, x["paket"]))
+        v = V.setdefault(("", "y-" + x["y"]), {"id": "y-" + x["y"], "k": "Yayındakiler", "l": {"YouTube": "https://youtu.be/" + x["y"]}, "kp": x.get("kapak"), "h": {"nur": {"bf": {"YouTube": x["t"]}}}})
+        v.update({"b": z["b"], "yb": z["b"], "m": {"": z["m"]}, "et": z["et"], "sy": z["sy"]})
     for v in V.values():
         v["h"] = {h: {k: w for k, w in x.items() if w} for h, x in v["h"].items()}
     return list(V.values())
@@ -198,12 +240,14 @@ def main():
     V = topla(simdi, izl, boyut)
     foto = {k["ad"]: k["profil"] for k in izl["kanallar"]}
     H = [{"id": i, "ad": ad, "renk": r, "saat": s, "foto": foto.get(ad), "p": ADRES[ad], "gun": 1, **({"yt": YT[i]} if i in YT else {})} for i, ad, r, s in HESAP]
-    json.dump({"z": simdi.isoformat(timespec="minutes"), "hesaplar": H, "videolar": V, "son": son_gonderiler(simdi), "apk": int(open("merkez-android/surum.txt").read())}, open("merkez-veri.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"z": simdi.isoformat(timespec="minutes"), "hesaplar": H, "videolar": V, "son": son_gonderiler(simdi), "apk": int(open("merkez-android/surum.txt").read()), "hazir": {h: HAZIR[h] for h in ("evin", "tutar")}}, open("merkez-veri.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for h in H:
         X = [v["h"][h["id"]] for v in V if h["id"] in v["h"]]
         print(h["ad"], "| video", len(X), "| paylaşılan", sum(bool(x.get("p")) for x in X), "| Buffer'da", sum(bool(x.get("bf")) for x in X))
 
 
 assert kategori(R, "zincir_ada.mp4") == "Zincir sorun" and kategori(R, "rnd7_dugme.mp4") == "Gizem" and kategori(R, "v7_bal.mp4") == "Merak edilenler" and kategori(R, "s22_kosta_rika_kureleri.mp4") == "Tarih ve yerler"
+assert paket("## Başlık (TR)\nA | B\n\nEski\n\n## Açıklama (TR)\nbir\n\niki\n\n## Etiketler (x)\na, b\n") == {"b": "A | B", "m": "bir\n\niki", "et": "a, b"}
+assert paket("**Türkçe başlık:**\n\n```\nX\n```\n\n**Türkçe açıklama:**\n\n```\nY\n```\n") == {"b": "X", "m": "Y"}
 if __name__ == "__main__":
     main()

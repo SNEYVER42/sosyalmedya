@@ -55,7 +55,6 @@ nav [aria-current]{color:var(--vurgu)}nav [aria-current] svg{background:var(--vu
 .hl .yz,.hl u{width:58px;height:58px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--r,#5b45f5) 35%,#fff)}
 .hl u{display:grid;place-items:center;text-decoration:none;background:var(--vurguz);color:var(--vurgu);font:800 19px var(--bas)}
 .hl [aria-pressed=true]{color:var(--yazi)}.hl [aria-pressed=true] .yz,.hl [aria-pressed=true] u{box-shadow:0 0 0 2px #fff,0 0 0 6px var(--r,#5b45f5)}
-.hiz{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hiz .dg{padding:8px 6px;font-size:14.5px;border-radius:16px}
 .pys{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center}.pys .kp{width:112px;height:199px;border-radius:18px}.pys>div{display:grid;gap:8px;min-width:0}.pys h2{overflow-wrap:anywhere}
 .alts{font-size:15px;text-align:center;color:var(--soluk)}.alts b{color:var(--yazi)}
 .hs{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--soluk);min-width:0}.hs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -112,3 +111,8 @@ progress{appearance:none;width:100%;height:8px;border-radius:4px;overflow:hidden
 #tost{position:fixed;inset:auto auto calc(92px + env(safe-area-inset-bottom)) 50%;transform:translateX(-50%);margin:0;border:0;background:var(--yazi);color:#fff;border-radius:16px;padding:12px 18px;font-size:15px;font-weight:500;max-width:92vw;width:max-content}
 .don{width:20px;height:20px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;flex:none;animation:don 1s linear infinite}@keyframes don{to{transform:rotate(1turn)}}
 .hz{border:0;font-family:inherit;cursor:pointer;min-height:44px;padding:0 14px}
+/* hazır metinler: satıra dokununca kopyalanır */
+.hml{border:1.5px solid var(--cizgi);border-radius:18px;padding:2px 14px}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:60px;padding:9px 0;border-bottom:1px solid var(--cizgi)}.hm:last-child{border:0}
+.hm small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.hm i{font-style:normal;font-weight:700;font-size:14.5px;color:var(--vurgu);background:var(--vurguz);border-radius:12px;padding:9px 12px}
