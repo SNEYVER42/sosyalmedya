@@ -161,7 +161,7 @@ function gecis() {
 const gecHazir = (h, p, g = gecis()) => g.dokun || g.izin && g.hazir.includes(`${p}|${h}`);
 function gecisAc() {
   const g = gecis(), kayit = Y.dokunKayit();
-  ac(bas('Hesabı kendisi seçsin') + (g.dokun ? '<div class="not y"><b>Açık</b>Paylaş’a basınca uygulama açılır, doğru hesap kendiliğinden seçilir, video aktarılır.</div>' :
+  ac(bas('Hesabı kendisi seçsin') + (g.dokun ? '<div class="not y"><b>Açık</b>Paylaş’a basınca uygulama açılır, doğru hesap kendiliğinden seçilir, video aktarılır, metinler doldurulur.</div>' :
     `<div class="ku"><p style="font-size:16px"><b>1.</b> Aşağıdaki düğmeye bas.<br><b>2.</b> “Paylaşım Merkezi hesap seçimi”ni bul. Bazı telefonlarda “İndirilen uygulamalar” ya da “Yüklü hizmetler” içindedir.<br><b>3.</b> Aç ve izin ver.</p><button class="dg a g" data-izin="dokun">İzin ekranını aç</button></div>` +
     '<div class="not"><b>Düğme gri mi?</b>Uygulama bilgisini aç, sağ üstteki üç noktadan “Kısıtlanmış ayarlara izin ver”i seç, sonra buraya dön.<br><button class="dg c" data-izin="bilgi">Uygulama bilgisini aç</button></div>') +
     '<p class="alts">Yalnız Instagram, TikTok ve YouTube’da, yalnız sen Paylaş’a basınca çalışır. Bazı banka uygulamaları bu izin açıkken uyarı verebilir ya da açılmayabilir; öyle olursa aynı yerden kapat.</p>' +
@@ -185,9 +185,9 @@ function uyarilar() {
   else if (esit === 'anahtar') h += '<div class="not k"><b>Bağlantı anahtarı geçersiz</b>Bağlantı linkini yeniden aç.</div>';
   if (Y) {
     const i = JSON.parse(Y.izinler());
-    if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
+    if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>TikTok ve YouTube hesabını da kendisi seçer; başlık, açıklama ve etiketleri kendisi yazar.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
+    else if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
     else if (!i.alarm) h += '<div class="not k"><b>Tam saatinde alarm izni kapalı</b><button class="dg a" data-izin="alarm">İzin ver</button></div>';
-    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>Paylaş’a basınca hesabı kendisi seçer. Mesaj atmak, hesap hazırlamak yok.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
     else if (gecisVar && !i.dokun) h += '<div class="not m"><b>Hesabı kendisi seçsin</b>Tek izin ver, hesap değiştirmekle uğraşma.<br><button class="dg a" data-gecis>Aç</button></div>';
     else if (!i.pil) h += '<div class="not"><b>Pil tasarrufu bildirimi geciktirebilir</b><button class="dg a" data-izin="pil">Uygulamayı muaf tut</button></div>';
   } else if (/Android/.test(navigator.userAgent)) h += `<div class="not m"><b>Android uygulamasını kur</b>Tek dokunuşla Instagram’a gönderir, internet olmasa da saatinde haber verir.<br><a class="dg a" href="paylasim-merkezi.apk" download>Uygulamayı indir</a>${anahtar ? ` <a class="dg c" href="${bagLink()}">Uygulamaya bağlan</a>` : ''}</div>`;
@@ -296,7 +296,7 @@ function ekranAyar() {
     (Y || anahtar ? sat('Bildirimi dene', Y ? '10 saniye sonra gelir. Uygulamayı kapatıp bekle.' : 'Bağlı tarayıcılara hemen gider.', '<button class="dg b" data-dene>Dene</button>') : '') +
     sat('Yayın kontrolü', tani.m || 'Paylaştığın video gerçekten çıktı mı diye bakılan sayfalar okunuyor mu?', '<button class="dg b" data-tani>Dene</button>') +
     sat('Video listesi', `Son yenileme ${D.z ? kisa(D.z) + ' ' + D.z.slice(11, 16) : 'yok'}. GitHub her saat yeniler.`, '<button class="dg b" data-yenile>Yenile</button>') +
-    sat('Sürüm', Y ? `Uygulama ${Y.surum()}` : 'Tarayıcı', '') + '</div>';
+    sat('Sürüm', Y ? `Uygulama ${Y.surum()}${D.apk > Y.surum() ? `, yenisi ${D.apk}` : ', güncel'}` : 'Tarayıcı', Y && D.apk > Y.surum() ? `<a class="dg a" href="paylasim-merkezi.apk?v=${D.apk}">Güncelle</a>` : '') + '</div>';
 }
 function ciz() {
   if (!D.hesaplar.length) return;
@@ -454,7 +454,7 @@ function paylasCiz() {
   ac(bas(esc(r.ha), `<small>${gs(r.t) === bugun() ? 'Bugün' : kisa(gs(r.t))} ${ss(r.t)}</small>`) +
     (r.p.length > 1 ? `<div class="pl">${r.p.map(x => `<button data-pp="${x}" aria-pressed="${x === p}" class="${tamam(r, x) ? 'tm' : ''}">${x}</button>`).join('')}</div>` : '') +
     (r.yk !== undefined && !y ? `<div class="not k"><b>Kendiliğinden çıkmadı</b>${/authoriz|refresh your|reconnect/i.test(r.yk) ? 'Buffer’ın bu hesapla bağlantısı kopmuş. Buradan sen paylaşabilirsin.' : r.yk ? 'Buffer hata verdi. Buradan sen paylaşabilirsin.' : 'Yayında göremedim. İki kez çıkmasın diye önce profile bak.'}${r.yk ? '' : `<br><a class="dg c" href="${esc(H(r.h).p[p])}" target="_blank" rel="noopener">Profile bak</a>`}</div>` : '') +
-    `<div class="pys">${kp(r.v, r.kz)}<div><h2>${esc(r.b)}</h2><small>${metin(r, p) ? 'Paylaş’a basınca açıklama kopyalanır. Kutuya basılı tutup yapıştır.' : 'Kendi videon'}</small></div></div>` + orta +
+    `<div class="pys">${kp(r.v, r.kz)}<div><h2>${esc(r.b)}</h2><small>${metin(r, p) ? gz.dokun && Y.surum() >= 8 ? 'Hesabı seçer, metinleri kendisi yazar.' : 'Paylaş’a basınca açıklama kopyalanır. Kutuya basılı tutup yapıştır.' : 'Kendi videon'}</small></div></div>` + orta +
     `<div class="hml">${yb ? hm('Başlık', r.yb) : ''}${hm('Açıklama', metin(r, p))}${p === 'YouTube' ? hm('Etiketler', V(r.v)?.et) : ''}${hm('Sabit yorum', V(r.v)?.sy)}</div>` +
     `<div class="iki">${r.v ? '<button class="dg b" data-kapak>Kapağı kaydet</button>' : ''}<button class="dg b" data-duz>Düzenle</button></div>` +
     (!bitti(r) ? `<details><summary>Sonraya bırak</summary><div class="sz" style="margin:0;padding:2px 0">${[[15, '15 dk sonra'], [60, '1 saat sonra'], [1440, 'Yarın aynı saatte']].map(([a, b]) => dugme('ert', a, false, b)).join('')}</div></details>` : '') +
@@ -478,6 +478,7 @@ async function gonder(r, p, i, olur) {
   const t = Date.now(), aktar = () => { cihaz.bek = { id: r.id, p }; yaz({ ...P.get(r.id), y: { ...P.get(r.id).y, [p]: { d: 'g', t } } }); kontrol(P.get(r.id), p); };
   if (Y) {
     const g = [r.v ? r.id : '', PAKET[p], metin(r, p), p === 'YouTube' ? r.yb || r.b : r.b], oto = !paylasEkrani?.elle && gecis().izin && (Y.surum() >= 3 || gecHazir(r.h, p));   // sürüm 3 hazır olmayan hesapta da uygulamayı açar, şeritle bekler
+    if (Y.surum() >= 8) Y.etiketler(p === 'YouTube' ? V(r.v)?.et || '' : '');
     const s = oto ? Y.paylasHesap(...g, `${p}|${r.h}`, r.ha) : Y.paylas(...g);
     if (s === 'gecis') { paylasEkrani.elle = 1; paylasCiz(); return tost('Bu hesaba geçiş süresi dolmuş. Hesabı bu sefer sen seç, sonra paylaş.'); }
     if (s === 'yok') return tost(`${p} uygulaması bu telefonda yüklü değil.`);
