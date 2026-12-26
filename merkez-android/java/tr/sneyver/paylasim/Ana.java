@@ -136,9 +136,10 @@ public class Ana extends Activity {
             if (!Gecis.bagli && Gecis.izin(c)) Gecis.requestRebind(new ComponentName(c, Gecis.class));
             JSONArray b = new JSONArray();
             synchronized (Gecis.bilinmeyen) { for (java.util.Map.Entry<String, Object[]> e : Gecis.bilinmeyen.entrySet()) b.put(new JSONObject().put("k", e.getKey()).put("p", e.getValue()[0]).put("m", e.getValue()[2])); }
-            synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).toString(); }
+            synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).put("son", new JSONArray(new java.util.ArrayList<>(Gecis.son))).toString(); }
         }
         @JavascriptInterface public void hesaplar(String j) { Alarm.kutu(c).edit().putString("hesaplar", j).apply(); }
+        @JavascriptInterface public void gecisDene(String k) { runOnUiThread(() -> Gecis.dene(c, k)); }
         @JavascriptInterface public void gecisAta(String k, String h) { Gecis.ata(c, k, h); }
 
         @JavascriptInterface public void izinIste(String ne) {
