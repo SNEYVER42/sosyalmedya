@@ -185,9 +185,9 @@ function uyarilar() {
   else if (esit === 'anahtar') h += '<div class="not k"><b>Bağlantı anahtarı geçersiz</b>Bağlantı linkini yeniden aç.</div>';
   if (Y) {
     const i = JSON.parse(Y.izinler());
-    if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
+    if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>Paylaş’a basınca hesabı kendisi seçer. Mesaj atmak, hesap hazırlamak yok.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
+    else if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
     else if (!i.alarm) h += '<div class="not k"><b>Tam saatinde alarm izni kapalı</b><button class="dg a" data-izin="alarm">İzin ver</button></div>';
-    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>Paylaş’a basınca hesabı kendisi seçer. Mesaj atmak, hesap hazırlamak yok.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
     else if (gecisVar && !i.dokun) h += '<div class="not m"><b>Hesabı kendisi seçsin</b>Tek izin ver, hesap değiştirmekle uğraşma.<br><button class="dg a" data-gecis>Aç</button></div>';
     else if (!i.pil) h += '<div class="not"><b>Pil tasarrufu bildirimi geciktirebilir</b><button class="dg a" data-izin="pil">Uygulamayı muaf tut</button></div>';
   } else if (/Android/.test(navigator.userAgent)) h += `<div class="not m"><b>Android uygulamasını kur</b>Tek dokunuşla Instagram’a gönderir, internet olmasa da saatinde haber verir.<br><a class="dg a" href="paylasim-merkezi.apk" download>Uygulamayı indir</a>${anahtar ? ` <a class="dg c" href="${bagLink()}">Uygulamaya bağlan</a>` : ''}</div>`;
@@ -296,7 +296,7 @@ function ekranAyar() {
     (Y || anahtar ? sat('Bildirimi dene', Y ? '10 saniye sonra gelir. Uygulamayı kapatıp bekle.' : 'Bağlı tarayıcılara hemen gider.', '<button class="dg b" data-dene>Dene</button>') : '') +
     sat('Yayın kontrolü', tani.m || 'Paylaştığın video gerçekten çıktı mı diye bakılan sayfalar okunuyor mu?', '<button class="dg b" data-tani>Dene</button>') +
     sat('Video listesi', `Son yenileme ${D.z ? kisa(D.z) + ' ' + D.z.slice(11, 16) : 'yok'}. GitHub her saat yeniler.`, '<button class="dg b" data-yenile>Yenile</button>') +
-    sat('Sürüm', Y ? `Uygulama ${Y.surum()}` : 'Tarayıcı', '') + '</div>';
+    sat('Sürüm', Y ? `Uygulama ${Y.surum()}${D.apk > Y.surum() ? `, yenisi ${D.apk}` : ', güncel'}` : 'Tarayıcı', Y && D.apk > Y.surum() ? `<a class="dg a" href="paylasim-merkezi.apk?v=${D.apk}">Güncelle</a>` : '') + '</div>';
 }
 function ciz() {
   if (!D.hesaplar.length) return;
