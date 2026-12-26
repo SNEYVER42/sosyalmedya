@@ -5,4 +5,5 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: {ref: merkez-deneme}
-      - run: python3 -m pip install -q --break-system-packages curl-cffi && python3 dene.py
+      - env: {T: "${{ secrets.CLOUDFLARE_API_TOKEN }}"}
+        run: python3 dene.py
