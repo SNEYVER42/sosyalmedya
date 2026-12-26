@@ -92,9 +92,9 @@ public class Alarm extends BroadcastReceiver {
                 return;
             }
             if (r == null) return;   // bu arada paylaşıldı ya da silindi
-            if ("hazirla".equals(is)) { Indir.basla(c, id, r.getString("u"), r.optString("v", id)); return; }
+            if ("hazirla".equals(is)) { Indir.arkada(c, id, r.getString("u"), r.optString("v", id)); return; }
             if ("cal".equals(is)) {
-                if (r.optString("u").length() > 0) Indir.basla(c, id, r.getString("u"), r.optString("v", id));
+                if (r.optString("u").length() > 0) Indir.arkada(c, id, r.getString("u"), r.optString("v", id));
                 goster(c, id, r.getString("ha") + ": paylaşım zamanı", r.getString("b"), true);
                 r.put("n", r.getInt("n") + 1).put("s", System.currentTimeMillis() + TEKRAR);
             } else {

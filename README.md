@@ -37,6 +37,6 @@ Bütün hesapların elle paylaşım paneli: https://sneyver42.github.io/sosyalme
 - `merkez.py`: video listesi, hangi hesapta ne zaman çıktı, metin, konu -> `merkez/veri.json`. `yayinla.yml` her saat üretir.
 - `merkez_kontrol.py`: 19 profilin son gönderileri -> `merkez-son.json`; panel "gerçekten yayınlandı mı" kontrolünü bununla da yapar.
 - `merkez_kapak.py`: videodan 3 kare; kapaklar `merkez-kapak` dalında, yeni video gelince kendiliğinden üretilir.
-- `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi gizli depoda (ortak-hafiza).
-- `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı gizli depoda. Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.
+- `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi hiçbir depoda yok, kullanıcıdaki bağlantı linkindedir (kaybolursa yeni anahtar üretip özetini değiştir).
+- `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı hiçbir depoda yok (kullanıcıda). Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.
 - Emülatör denemesi: `merkez-deneme` dalı (`test/dene.py`).
