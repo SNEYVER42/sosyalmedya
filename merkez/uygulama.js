@@ -165,7 +165,7 @@ function gecisAc() {
     `<div class="ku"><p style="font-size:16px"><b>1.</b> Aşağıdaki düğmeye bas.<br><b>2.</b> “Paylaşım Merkezi hesap seçimi”ni bul. Bazı telefonlarda “İndirilen uygulamalar” ya da “Yüklü hizmetler” içindedir.<br><b>3.</b> Aç ve izin ver.</p><button class="dg a g" data-izin="dokun">İzin ekranını aç</button></div>` +
     '<div class="not"><b>Düğme gri mi?</b>Uygulama bilgisini aç, sağ üstteki üç noktadan “Kısıtlanmış ayarlara izin ver”i seç, sonra buraya dön.<br><button class="dg c" data-izin="bilgi">Uygulama bilgisini aç</button></div>') +
     '<p class="alts">Yalnız Instagram, TikTok ve YouTube’da, yalnız sen Paylaş’a basınca çalışır. Bazı banka uygulamaları bu izin açıkken uyarı verebilir ya da açılmayabilir; öyle olursa aynı yerden kapat.</p>' +
-    (kayit ? '<button class="dg c g" data-kopya-kayit>Son olmayan geçişin kaydını kopyala</button>' : ''), 1);
+    (kayit ? '<button class="dg c g" data-kopya-kayit>Sorun kaydını kopyala</button>' : ''), 1);
   gecisAc.acik = 1;
   const k = $('[data-kopya-kayit]', d); if (k) k.onclick = () => { Y.kopyala(kayit); tost('Kopyalandı.'); };
 }
@@ -185,7 +185,7 @@ function uyarilar() {
   else if (esit === 'anahtar') h += '<div class="not k"><b>Bağlantı anahtarı geçersiz</b>Bağlantı linkini yeniden aç.</div>';
   if (Y) {
     const i = JSON.parse(Y.izinler());
-    if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>TikTok ve YouTube hesabını da kendisi seçer; başlık, açıklama ve etiketleri kendisi yazar.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
+    if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>YouTube hesabını seçer, Instagram metnini yazar, yapay zekâ etiketini açar, Paylaş’ta seni bekler.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
     else if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
     else if (!i.alarm) h += '<div class="not k"><b>Tam saatinde alarm izni kapalı</b><button class="dg a" data-izin="alarm">İzin ver</button></div>';
     else if (gecisVar && !i.dokun) h += '<div class="not m"><b>Hesabı kendisi seçsin</b>Tek izin ver, hesap değiştirmekle uğraşma.<br><button class="dg a" data-gecis>Aç</button></div>';
@@ -457,11 +457,11 @@ function paylasCiz() {
   ac(bas(esc(r.ha), `<small>${gs(r.t) === bugun() ? 'Bugün' : kisa(gs(r.t))} ${ss(r.t)}</small>`) +
     (r.p.length > 1 ? `<div class="pl">${r.p.map(x => `<button data-pp="${x}" aria-pressed="${x === p}" class="${tamam(r, x) ? 'tm' : ''}">${x}</button>`).join('')}</div>` : '') +
     (r.yk !== undefined && !y ? `<div class="not k"><b>Kendiliğinden çıkmadı</b>${/authoriz|refresh your|reconnect/i.test(r.yk) ? 'Buffer’ın bu hesapla bağlantısı kopmuş. Buradan sen paylaşabilirsin.' : r.yk ? 'Buffer hata verdi. Buradan sen paylaşabilirsin.' : 'Yayında göremedim. İki kez çıkmasın diye önce profile bak.'}${r.yk ? '' : `<br><a class="dg c" href="${esc(H(r.h).p[p])}" target="_blank" rel="noopener">Profile bak</a>`}</div>` : '') +
-    `<div class="pys">${kp(r.v, r.kz)}<div><h2>${esc(r.b)}</h2><small>${metin(r, p) ? gz.dokun && Y.surum() >= 8 ? 'Hesabı seçer, metinleri kendisi yazar.' : 'Paylaş’a basınca açıklama kopyalanır. Kutuya basılı tutup yapıştır.' : 'Kendi videon'}</small></div></div>` + orta +
+    `<div class="pys">${kp(r.v, r.kz)}<div><h2>${esc(r.b)}</h2><small>${metin(r, p) ? gz.dokun && Y.surum() >= 8 ? 'Hesabı seçer, metinleri yazar, yapay zekâ etiketini açar. Kontrol edip sen paylaşırsın.' : 'Paylaş’a basınca açıklama kopyalanır. Kutuya basılı tutup yapıştır.' : 'Kendi videon'}</small></div></div>` + orta +
     `<div class="hml">${yb ? hm('Başlık', r.yb) : ''}${hm('Açıklama', metin(r, p))}${p === 'YouTube' ? hm('Etiketler', V(r.v)?.et) : ''}${hm('Sabit yorum', V(r.v)?.sy)}</div>` +
     `<div class="iki">${r.v ? '<button class="dg b" data-kapak>Kapağı kaydet</button>' : ''}<button class="dg b" data-duz>Düzenle</button></div>` +
     (!bitti(r) ? `<details><summary>Sonraya bırak</summary><div class="sz" style="margin:0;padding:2px 0">${[[15, '15 dk sonra'], [60, '1 saat sonra'], [1440, 'Yarın aynı saatte']].map(([a, b]) => dugme('ert', a, false, b)).join('')}</div></details>` : '') +
-    '<p class="s">Yayınlamadan önce yapay zekâ etiketini açmayı unutma.</p>', 1);
+    (gz.dokun && Y.surum() >= 9 ? '' : '<p class="s">Yayınlamadan önce yapay zekâ etiketini açmayı unutma.</p>'), 1);
 
   const on = (q, f) => { const e = $(q, d); if (e) e.onclick = f; };
   $$('[data-pp]', d).forEach(b => b.onclick = () => { Object.assign(s, { p: b.dataset.pp, yanlis: null, ara: 0 }); paylasCiz(); if (r.y[s.p]?.d === 'g') kontrol(r, s.p); });
@@ -523,6 +523,27 @@ function olc(h, p, m) {
   const o = OLC[p](m), k = `${h}|${p}`, e = ayar().ol?.[k];
   if (o.tk === undefined && !Object.keys(o.iz).length) return;   // sayfa okunamadı
   yaz({ ...ayar(), ol: { ...ayar().ol, [k]: { ...e, ...JSON.parse(JSON.stringify(o)), iz: Object.fromEntries(Object.entries({ ...e?.iz, ...o.iz }).sort((a, b) => o.iz[b[0]] === undefined ? -1 : 1).slice(0, 15)), t: Date.now() } } });
+}
+const sayi = s => { const [, a, b = ''] = s.match(/^([\d.,]+) ?(\D*)$/) || [], k = { B: 1e3, bin: 1e3, K: 1e3, Mn: 1e6, M: 1e6 }[b], n = a && (k ? parseFloat(a.replace(',', '.')) * k : +a.replace(/[.,]/g, '')); return [n, k ? k / 10 ** (a.split(/[.,]/)[1]?.length || 0) : 0]; };   // [sayı, yuvarlama payı]
+// Instagram ızgarasındaki izlenmeleri son gönderilerle eşler. Başta sabitlenmiş ya da listeye girmemiş gönderi olabilir: bilinen sayıların altına düşmeyen, en yakın kaydırma seçilir.
+function eslestir(s, sira, bil) {
+  let en = null;
+  for (let k = 0; k < 4; k++) {
+    const L = sira.map((id, i) => [id, s[i + k] && sayi(s[i + k])]).filter(x => x[1]), B = L.filter(([id]) => bil[id] !== undefined);
+    if (B.length < 2 || B.some(([id, [n, pay]]) => n + pay < bil[id])) continue;
+    const f = B.reduce((t, [id, [n]]) => t + Math.log((n + 20) / (bil[id] + 20)), 0) / B.length;
+    if (!en || f < en[0]) en = [f, Object.fromEntries(L.map(([id, [n]]) => [id, Math.round(n)]))];
+  }
+  return en && en[0] < 1.5 ? en[1] : null;
+}
+function igOku() {   // hesap seçilirken profilde okunan izlenmeler
+  if (!Y || Y.surum() < 9) return;
+  for (const [k, o] of Object.entries(JSON.parse(Y.olcumler()))) {
+    const h = k.split('|')[1], a = `${h}|Instagram`, e = ayar().ol?.[a];
+    if (!HM.has(h) || o.t <= (e?.ti || 0) || !D.son[h]) continue;
+    const iz = eslestir(o.s, (D.son[h].Instagram || []).map(x => x[1].match(/\/(?:reel|p)\/([\w-]+)/)?.[1]), Object.fromEntries(D.videolar.filter(v => v.ip?.[h]?.Instagram).map(v => v.ip[h].Instagram)));
+    yaz({ ...ayar(), ol: { ...ayar().ol, [a]: { t: 0, ...e, ti: o.t, iz: iz || e?.iz || {} } } });
+  }
 }
 async function hesapOku(h) {   // hesaba girince son sayılar okunur
   if (!Y) return;
@@ -658,12 +679,12 @@ async function veriYukle(zorla) {
     const [v, k] = await Promise.all([fetch('veri.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch('kapak/liste.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}, () => ({}))]);
     D = v; KP = k; VM = new Map(D.videolar.map(x => [x.id, x])); HM = new Map(D.hesaplar.map(x => [x.id, x])); veriYukle.t = Date.now();
     if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
-    topluKontrol(); listeler(); metinYenile(); ciz(); return true;
+    topluKontrol(); listeler(); metinYenile(); igOku(); ciz(); return true;
   } catch (e) { if (!D.hesaplar.length) $('#ana').innerHTML = '<div class="bos"><p>Video listesi alınamadı. İnternet bağlantını kontrol et.</p><button class="dg a" onclick="location.reload()">Yeniden dene</button></div>'; return false; }
 }
 function donus() {
   if (document.hidden) return;
-  esitle(); veriYukle(); ciz(); if (gecisAc.acik && !(document.activeElement?.tagName === 'SELECT')) gecisAc();
+  esitle(); veriYukle(); if (D.hesaplar.length) igOku(); ciz(); if (gecisAc.acik && !(document.activeElement?.tagName === 'SELECT')) gecisAc();
   const b = cihaz.bek, r = b && P.get(b.id);   // gönderdikten sonra panele dönüldü: hemen kontrol et
   if (r?.y[b.p]?.d === 'g' && Date.now() - r.y[b.p].t < 2 * 36e5) { if (paylasEkrani?.id !== b.id) paylasAc(b.id); else { paylasEkrani.p = b.p; kontrol(r, b.p); } }
 }

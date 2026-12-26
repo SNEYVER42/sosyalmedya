@@ -27,12 +27,12 @@ public class Ana extends Activity {
     String mod = getSharedPreferences("s", 0).getString("mod", ""); String[] a = acik();
     kok = new FrameLayout(this); kok.setBackgroundColor(-1); LinearLayout l = new LinearLayout(this); l.setOrientation(1); kok.addView(l);
     if (!profil) { y(l, "gizli.dosya.tv", 200); y(l, "Beğenenler: randomaniatr ve diğerleri", 40); y(l, "merak.kosesi.tr", 40); }
-    else if (yt()) { y(l, a[2], 200); y(l, "@" + a[1], 20); y(l, youtube() ? "Kanalı görüntüle" : "Profili düzenle", 20); }
-    else { TextView t = y(l, a[1], 120); if (mod.equals("baslik")) t.setOnClickListener(v -> liste()); y(l, "Tarih ve bilgi", 100); y(l, "@gizli.dosya.tv @randomaniatr", 20); y(l, "Profili düzenle", 20); }
+    else if (yt()) { if (youtube()) { TextView c = y(l, "Hesaplar", 80); c.setOnClickListener(v -> acilir(c)); y(l, "Premium Üyesi Ol", 200); } else { y(l, a[2], 200); y(l, "@" + a[1], 20); y(l, "Profili düzenle", 20); } }
+    else { TextView t = y(l, a[1], 120); if (mod.equals("baslik")) t.setOnClickListener(v -> liste()); y(l, "Tarih ve bilgi", 100); y(l, "@gizli.dosya.tv @randomaniatr", 20); y(l, "Profili düzenle", 20); y(l, "Reels", 200).setOnClickListener(v -> { for (String n : new String[]{"43,8 B", "25", "1.600", "151"}) y(l, n, 20); }); }
     LinearLayout alt = new LinearLayout(this); alt.setBackgroundColor(0xffeeeeee); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, 200, 80); kok.addView(alt, p);
-    for (String m : new String[]{"Ana Sayfa", "Ara", "Oluştur", "Reels", youtube() ? "Siz" : "Profil"}) {
+    for (String m : new String[]{"Ana Sayfa", "Ara", "Oluştur", "Reels", youtube() ? "Hesap resmi" : "Profil"}) {
       View b = new View(this); b.setContentDescription(m); alt.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
-      if (m.equals("Siz") || m.equals("Profil")) {
+      if (m.equals("Hesap resmi") || m.equals("Profil")) {
         b.setOnClickListener(v -> kok.postDelayed(() -> ciz(true), 600));
         if (mod.equals("normal") || mod.equals("acilir")) b.setOnLongClickListener(v -> { liste(); return true; });
         if (mod.equals("jest")) { GestureDetector g = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() { @Override public void onLongPress(MotionEvent e) { liste(); } }); b.setOnTouchListener((v, e) -> { g.onTouchEvent(e); return false; }); }
@@ -42,6 +42,9 @@ public class Ana extends Activity {
     setContentView(kok);
     if (mod.equals("acilir") && !profil) { Dialog d = new Dialog(this); d.setContentView(new TextView(this)); ((TextView) ((ViewGroup) d.findViewById(android.R.id.content)).getChildAt(0)).setText("Bildirimleri aç\n\nŞimdi değil"); d.show(); }
   }
+  void acilir(View c) { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); PopupWindow p = new PopupWindow(l, 700, -2, true); y(l, "Hesap değiştir", 10);
+    for (String[] x : new String[][]{{"tutar", "Ya Tutarsa Ai"}, {"x1", "Mevlüt"}, {"rnd", "Randomania"}, {"nur", "NUR YOLU"}}) y(l, x[1], 10).setOnClickListener(v -> { p.dismiss(); getSharedPreferences("s", 0).edit().putString("h", x[0]).commit(); Log.i("SAHTE", "hesap degisti " + x[0]); kok.postDelayed(() -> ciz(false), 1000); });
+    y(l, "Hesap ekle", 10); p.showAsDropDown(c); Log.i("SAHTE", "acilir liste"); }
   void menu() { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); y(l, "TikTok Studio", 40); y(l, "Ayarlar ve gizlilik", 40).setOnClickListener(v -> ayarlar()); kok.addView(l, new FrameLayout.LayoutParams(-1, -2, 80)); Log.i("SAHTE", "menu acildi"); }
   void ayarlar() { ScrollView s = new ScrollView(this); s.setBackgroundColor(-1); LinearLayout l = new LinearLayout(this); l.setOrientation(1); s.addView(l); y(l, youtube() ? "Ayarlar" : "Ayarlar ve gizlilik", 40); for (int i = 0; i < (youtube() ? 3 : 40); i++) y(l, "Seçenek " + i, 30).setOnClickListener(v -> Log.i("SAHTE", "yanlis satir")); y(l, "Hesap değiştir", 30).setOnClickListener(v -> liste()); y(l, "Oturumu kapat", 30).setOnClickListener(v -> Log.i("SAHTE", "yanlis satir")); kok.addView(s, new FrameLayout.LayoutParams(-1, -1)); Log.i("SAHTE", "ayarlar acildi"); }
   void liste() {

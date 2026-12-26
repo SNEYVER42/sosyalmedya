@@ -57,14 +57,14 @@ def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=50,cek=None,ytb=0
         if 'Al hesap=' in L: break
     print(h,mod,round(time.time()-s,1),'sn',re.findall(r'SAHTE *: (.{0,60})',L)); return L
 def dolu(ad,*b,s=14):
-    time.sleep(s); L=sh('logcat','-d','-s','SAHTE:V'); print(re.findall(r'SAHTE *: ((?:KUTU|geri|TASLAK|PAYLAS|yanlis|aciklama).{0,70})',L)); foto('dolu-'+ad); tamam(ad+' metinleri yazıldı',all(x in L for x in b) and 'PAYLAS' not in L and 'TASLAK' not in L and 'KUTU yorum' not in L and 'yanlis' not in L)
-tamam('Randomania: listeyi kaydırıp seçti',(L:=paylas('rnd','Randomania',cek='5-geciyor')) and 'Al hesap=rnd' in L and 'boyut=9912235' in L); dolu('Instagram','KUTU aciklama=Deneme metni|ikinci satır')
-tamam('Merak: yalnız gerçek dokunuşla açılan liste','Al hesap=merak' in paylas('merak','Merak Köşesi','jest','rnd'))
+    time.sleep(s); L=sh('logcat','-d','-s','SAHTE:V'); print(re.findall(r'SAHTE *: ((?:KUTU|geri|TASLAK|PAYLAS|yanlis|aciklama|ETIKET|secenek).{0,70})',L)); foto('dolu-'+ad); tamam(ad+' metinleri yazıldı',all(x in L for x in b) and 'PAYLAS' not in L and 'TASLAK' not in L and 'KUTU yorum' not in L and 'yanlis' not in L)
+tamam('Randomania: listeyi kaydırıp seçti',(L:=paylas('rnd','Randomania',cek='5-geciyor')) and 'Al hesap=rnd' in L and 'boyut=9912235' in L); dolu('Instagram','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true',s=20); print('OLCUM',js('Yerel.olcumler()')); tamam('Instagram izlenmeleri okundu','1.600' in js('Yerel.olcumler()'))
+tamam('Merak: yalnız gerçek dokunuşla açılan liste','Al hesap=merak' in paylas('merak','Merak Köşesi','jest','rnd')); dolu('Instagram-dokunmalı','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true',s=22)
 tamam('Gizli: liste tepedeki addan açılıyor','Al hesap=gizli' in paylas('gizli','Gizli Dosya','baslik','rnd'))
 tamam('Evin: araya giren pencere kapandı','Al hesap=evin' in paylas('evin','Evin Sesi','acilir','rnd'))
 L=paylas('nur','Nur Yolu','','nur'); tamam('Nur: hesap zaten açıktı, listeye girmeden aktardı','Al hesap=nur' in L and 'liste' not in L)
-L=paylas('rnd','Randomania','youtube','merak','com.zhiliaoapp.musically',cek='7-youtube',ytb=1); tamam('YouTube: Ayarlar > Hesap değiştir',L and 'Al hesap=rnd' in L and 'ayarlar acildi' in L); dolu('YouTube','KUTU baslik=Kısa başlık','KUTU aciklama=Uzun açıklama #siyer','geri dondu',s=20)
-L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b-tiktok'); tamam('TikTok: menü > Ayarlar ve gizlilik > Hesap değiştir',L and 'Al hesap=nur' in L and 'menu acildi' in L); dolu('TikTok','KUTU aciklama=Deneme metni|ikinci satır')
+L=paylas('rnd','Randomania','youtube','merak','com.zhiliaoapp.musically',cek='7-youtube',ytb=1); tamam('YouTube: Hesaplar düğmesinden seçti',L and 'Al hesap=rnd' in L and 'acilir liste' in L); dolu('YouTube','KUTU baslik=Kısa başlık','KUTU aciklama=Uzun açıklama #siyer','geri dondu','ETIKET Evet',s=32)
+L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b-tiktok'); tamam('TikTok: menü > Ayarlar ve gizlilik > Hesap değiştir',L and 'Al hesap=nur' in L and 'menu acildi' in L); dolu('TikTok','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true','geri dondu',s=24); L=paylas('nur','Nur Yolu','youtube','tutar','com.zhiliaoapp.musically',ytb=1); tamam('YouTube: NUR YOLU büyük harfle yazsa da seçti',L and 'Al hesap=nur' in L)
 L=paylas('bunu','Bunu Biliyor musun','bozuk','rnd',bek=34); foto('8-bozuk'); tamam('liste açılmayınca yanlış hesaba aktarmadı','Al hesap' not in L); print(js('Yerel.dokunKayit()'))
 sh('input','tap','934','375'); time.sleep(3); L=sh('logcat','-d','-s','SAHTE:V'); tamam('elle Aktar çalışıyor','Al hesap=' in L); foto('9-elle')
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); foto('10-donus')
