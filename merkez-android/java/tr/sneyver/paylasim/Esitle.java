@@ -7,7 +7,7 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 
-/** Bilgisayardan yapılan plan değişikliklerini uygulama kapalıyken de alır (15 dakikada bir, internet varken). */
+/** Arka plan işleri. Bilgisayardan yapılan plan değişikliklerini uygulama kapalıyken de alır (15 dakikada bir, internet varken). */
 public class Esitle extends JobService {
     static void kur(Context c) {
         if (Alarm.kutu(c).getString("k", "").isEmpty()) return;
@@ -30,8 +30,11 @@ public class Esitle extends JobService {
 
     @Override public boolean onStartJob(JobParameters p) {
         new Thread(() -> {
-            try { Alarm.kur(this, new JSONArray(istek(this, "/alarm", null)), true); } catch (Exception e) { }   // olmazsa eldeki alarmlar durur
-            jobFinished(p, false);
+            boolean yeniden = false;
+            String id = p.getExtras().getString("id");
+            if (id != null) yeniden = !Indir.indir(this, id, p.getExtras().getString("u"), p.getExtras().getString("ad"));   // video, saatinden önce hazır olsun
+            else try { Alarm.kur(this, new JSONArray(istek(this, "/alarm", null)), true); } catch (Exception e) { }   // olmazsa eldeki alarmlar durur
+            jobFinished(p, yeniden);
         }).start();
         return true;
     }
