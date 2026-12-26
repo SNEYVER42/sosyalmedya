@@ -42,7 +42,7 @@ public class Ana extends Activity {
     setContentView(kok);
     if (mod.equals("acilir") && !profil) { Dialog d = new Dialog(this); d.setContentView(new TextView(this)); ((TextView) ((ViewGroup) d.findViewById(android.R.id.content)).getChildAt(0)).setText("Bildirimleri aç\n\nŞimdi değil"); d.show(); }
   }
-  void acilir(View c) { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); PopupWindow p = new PopupWindow(l, 700, -2, true); y(l, "Hesap değiştir", 10);
+  void acilir(View c) { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); PopupWindow p = new PopupWindow(l, 700, -2, false); p.setOutsideTouchable(false);   // gerçek YouTube gibi: liste ayrı pencere, etkin pencere profil kalır y(l, "Hesap değiştir", 10);
     for (String[] x : new String[][]{{"tutar", "Ya Tutarsa Ai"}, {"x1", "Mevlüt"}, {"rnd", "Randomania"}, {"nur", "NUR YOLU"}}) y(l, x[1], 10).setOnClickListener(v -> { p.dismiss(); getSharedPreferences("s", 0).edit().putString("h", x[0]).commit(); Log.i("SAHTE", "hesap degisti " + x[0]); kok.postDelayed(() -> ciz(false), 1000); });
     y(l, "Hesap ekle", 10); p.showAsDropDown(c); Log.i("SAHTE", "acilir liste"); }
   void menu() { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); y(l, "TikTok Studio", 40); y(l, "Ayarlar ve gizlilik", 40).setOnClickListener(v -> ayarlar()); kok.addView(l, new FrameLayout.LayoutParams(-1, -2, 80)); Log.i("SAHTE", "menu acildi"); }
