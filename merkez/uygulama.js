@@ -127,7 +127,7 @@ d.addEventListener('click', e => { if (e.target === d) kapat(); });
 let sekme = 'plan', gun = bugun(), sz = { h: '', k: '', d: 's', q: '' }, paylasEkrani = null;
 const kalan = t => { const f = t - Date.now(), dk = Math.round(Math.abs(f) / DK), m = dk < 60 ? `${dk} dk` : dk < 1440 ? `${Math.floor(dk / 60)} sa ${dk % 60} dk` : `${Math.round(dk / 1440)} gün`; return f > 0 ? m + ' sonra' : dk < 1 ? 'Şimdi' : m + ' geçti'; };
 function rozet(r) {
-  if (bitti(r)) return '<span class="et p">Paylaşıldı</span>';
+  if (bitti(r)) return '<span class="et p">Paylaşıldı</span>' + (r.p.some(p => r.y[p].d === 'e' && Date.now() - r.y[p].t > 6 * 36e5) ? ' <span class="et n">Yayında görülmedi</span>' : '');
   const n = r.p.filter(p => tamam(r, p)).length, g = r.p.some(p => r.y[p]?.d === 'g');
   return (g ? '<span class="et s">Kontrol ediliyor</span>' : r.t <= Date.now() ? '<span class="et k">Zamanı geldi</span>' : '<span class="et l">Planlı</span>') + (n ? ` <span class="et p">${n}/${r.p.length}</span>` : '');
 }
