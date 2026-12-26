@@ -83,14 +83,15 @@ public class Dokun extends AccessibilityService {
         Oge sekme = sekme(L, boy);
         if (adim == 0) {   // profil sekmesini bul
             if (sekme != null) { bas(sekme); gec(1); }
-            else if (gecen > 4000 && SystemClock.uptimeMillis() - geriT > 3000) { geriT = SystemClock.uptimeMillis(); performGlobalAction(GLOBAL_ACTION_BACK); }   // önünde açılır pencere var
+            else if (gecen > 4000 && SystemClock.uptimeMillis() - geriT > 3000 && L.stream().anyMatch(o -> !o.m.isEmpty() && o.n.isVisibleToUser())) {   // boş açılış ekranında geri basmak uygulamayı kapatır
+                geriT = SystemClock.uptimeMillis(); performGlobalAction(GLOBAL_ACTION_BACK); }
         } else if (adim == 1) {   // profil açıldı: doğru hesap mı?
             boolean kendi = L.stream().anyMatch(o -> KENDI.matcher(o.m).find());
             if (kendi && gecen > 500 && ustte(L, boy)) { h.postDelayed(() -> { if (serit == Serit.acik) Serit.simdi.run(); }, 500); return true; }
             if (kendi && gecen > 1300 || gecen > 4000) { listeyiAc(L, sekme, boy); gec(2); }
         } else if (adim == 2) {   // hesap listesi
             List<Oge> yeni = new ArrayList<>(L); yeni.removeIf(o -> onceki.contains(imza(o)));
-            boolean liste = yeni.stream().anyMatch(o -> EKLE.matcher(o.m).find() || bilinen.stream().anyMatch(a -> esit(o.m, a)));
+            boolean liste = yeni.stream().anyMatch(o -> o.n.isScrollable() || EKLE.matcher(o.m).find() || bilinen.stream().anyMatch(a -> esit(o.m, a)));
             Oge o = yeni.stream().filter(x -> esit(x.m, hedef)).reduce((a, b) -> b).orElse(null);
             if (o != null && gecen > 500) { bas(o); gec(3); }
             else if (liste && gecen > 900 && kaydir < 12 && kaydir(L)) { kaydir++; gec(2); }
