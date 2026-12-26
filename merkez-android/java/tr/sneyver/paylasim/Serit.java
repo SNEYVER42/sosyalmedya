@@ -40,7 +40,7 @@ class Serit {
         } else { git.setText("Aktar"); h.postDelayed(() -> { if (acik == l) kapat(c); }, BEKLE); }
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, dokun ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
         p.gravity = (oto ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL; p.y = (int) ((oto ? 130 : 60) * d);   // altta sistemin pano önizlemesinin üstünde; elle seçimde hesap listesi altta açıldığı için yukarıda
-        if (oto && dokun) { p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; p.y = (int) (c.getResources().getDisplayMetrics().heightPixels * .22f); }   // tepedeki adın ve alttaki sekmenin üstünü örtmesin
+        if (oto && dokun && !"com.google.android.youtube".equals(aktar.getPackage())) { p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; p.y = (int) (c.getResources().getDisplayMetrics().heightPixels * .22f); }   // tepedeki adın ve alttaki sekmenin üstünü örtmesin; YouTube'da liste yukarıda açıldığı için şerit altta kalır
         p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
         c.getSystemService(WindowManager.class).addView(l, p);
     }
