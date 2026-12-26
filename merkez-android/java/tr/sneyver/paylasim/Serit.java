@@ -1,0 +1,51 @@
+package tr.sneyver.paylasim;
+
+import android.content.*;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+
+/** Hesap değişirken ekranda duran küçük şerit: geri sayar, sonra videoyu aktarır. Yanlış hesap açıldıysa buradan durdurulur. */
+class Serit {
+    static final int SANIYE = 6;   // hesabın açılması için; "Şimdi" ile beklemeden geçilir
+    static View acik;
+
+    static void goster(Context c, String ad, Intent aktar) {
+        kapat(c);
+        float d = c.getResources().getDisplayMetrics().density;
+        LinearLayout l = new LinearLayout(c);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        l.setPadding((int) (18 * d), (int) (10 * d), (int) (10 * d), (int) (10 * d));
+        GradientDrawable z = new GradientDrawable(); z.setColor(0xffffffff); z.setCornerRadius(24 * d); z.setStroke((int) (2 * d), 0xff5b45f5);
+        l.setBackground(z); l.setElevation(10 * d);
+        TextView y = yazi(c, ad + " açılıyor", 0xff1d1b3a, 0);
+        l.addView(y, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView dur = yazi(c, "Durdur", 0xff5f5c80, 0), git = yazi(c, "", 0xffffffff, 0xff5b45f5);
+        l.addView(dur); l.addView(git);
+        acik = l;
+        Handler h = new Handler(Looper.getMainLooper());
+        Runnable son = () -> { if (acik != l) return; try { c.startActivity(aktar); } catch (RuntimeException e) { Toast.makeText(c, "Video aktarılamadı, panelden yeniden dene.", Toast.LENGTH_LONG).show(); } h.postDelayed(() -> { if (acik == l) kapat(c); }, 700); };
+        dur.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); kapat(c); });
+        git.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); son.run(); });
+        for (int i = 0; i < SANIYE; i++) { int k = SANIYE - i; h.postDelayed(() -> git.setText("Şimdi (" + k + ")"), i * 1000L); }
+        h.postDelayed(son, SANIYE * 1000L);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+        p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL; p.y = (int) (130 * d);   // sistemin pano önizlemesinin üstünde
+        p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
+        c.getSystemService(WindowManager.class).addView(l, p);
+    }
+
+    static TextView yazi(Context c, String m, int renk, int zemin) {
+        float d = c.getResources().getDisplayMetrics().density;
+        TextView t = new TextView(c);
+        t.setText(m); t.setTextColor(renk); t.setTextSize(16); t.setTypeface(null, 1);
+        if (zemin == 0 && renk == 0xff1d1b3a) return t;
+        t.setGravity(Gravity.CENTER); t.setMinHeight((int) (48 * d)); t.setPadding((int) (14 * d), 0, (int) (14 * d), 0);
+        if (zemin != 0) { GradientDrawable z = new GradientDrawable(); z.setColor(zemin); z.setCornerRadius(16 * d); t.setBackground(z); }
+        return t;
+    }
+
+    static void kapat(Context c) { View v = acik; acik = null; if (v != null) try { c.getSystemService(WindowManager.class).removeView(v); } catch (IllegalArgumentException e) { } }
+}

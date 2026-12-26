@@ -12,6 +12,7 @@ KISA = {R: "r", A: "a", E: "e", N: "n", C: "c"}
 HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["21:00"]),
          ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["21:30"]),
          ("nur", "Nur Yolu", "#2f7d4f", ["20:45"]), ("kukla", "Kıpır Kukla", "#d6336c", ["18:30"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
+EK = json.load(open("merkez-ek.json", encoding="utf-8"))
 KIM = {ad: i for i, ad, *_ in HESAP}
 YT = {"rnd": "UCEKdfXg502jHrDv2-zLQJlg", "nur": "UCWSRgxat2B2pbPDuRNvNqFg", "kukla": "UC8biopJT6TIQX-6K_S_8Zew", "tutar": "UCkpTrmyTlNqM8-gXJojWLYg"}
 GIZEM = r"rnd|zz|gece2|asansor|yanlis|gunluk|otobus|ikikapi|r_|v6_|v9_kripto|v9_gizem|v10_kar_|v10_otuz|v11_akil|v12_(kar_|kapi|kutular)|v13_(kedi_|asansor|koy|tren)|v14_|v15_|v16_|s(28|29|30|38|39|40)_"
@@ -84,11 +85,14 @@ def topla(simdi, izl, boyut):
         for i, h in ((2, "merak"), (3, "bunu"), (4, "gizli")):
             if len(r) > i and r[i].strip():
                 durum(v, h, tarih(r[i], simdi) or (r[i] if r[i].startswith("payl") else ""), ["Instagram"])
+    elle = {}  # Randomania'nın elle paylaşılacak dosyası: başlığı değiştirilmiş olsa da o gün çıkan gönderi odur
     for r in oku_satir(R, "paylasim/randomania.csv"):
         if r[1] in var[R]:
             v = video(R, r[1], r[2])
             v["m"].setdefault("", yazi(r[1], v["b"]))
             durum(v, "rnd", tarih(r[3], simdi) or (r[3] if r[3].startswith("payl") else ""), ["Instagram", "TikTok", "YouTube"])
+            if m := re.match(r"elle paylaşılacak \((\d+ \S+)\)", r[3]):
+                elle[tarih(m[1] + " 12:00 planlı", simdi)[:10]] = v
             x = q.get(r[1], {})
             if (x.get("tt") or "").strip():
                 v["m"]["TikTok"] = x["tt"].strip()
@@ -117,6 +121,10 @@ def topla(simdi, izl, boyut):
             durum(v, "nur", x.get("instagram"), ["Instagram"])
             durum(v, "nur", x.get("tiktok"), ["TikTok"])
             durum(v, "nur", x.get("instagram"), ["YouTube"])  # YouTube Studio'da aynı güne planlandı (sohbetler/siyer-youtube.md)
+    for x in EK["nur"]["dosya"]:
+        if x["dosya"] in var[N] and (N, x["dosya"]) not in V:
+            v = video(N, x["dosya"], x["b"]); v["m"] = x["m"]; v["yb"] = v["b"]; v["kz"] = x["kz"]; v["once"] = x["once"]
+            durum(v, "nur", "", ["Instagram"])
     m = json.loads(oku(C, "paylasim/metin.json"))
     for r in oku_satir(C, "paylasim/plan.csv"):
         if r[1] in var[C]:
@@ -125,19 +133,27 @@ def topla(simdi, izl, boyut):
             durum(v, "kukla", tarih(r[2], simdi) or (r[2] if r[2].startswith("payl") else ""), ["YouTube"])
     # Platformlardan ölçülen gerçek paylaşımlar plan dosyalarını düzeltir: elle paylaşılan eklenir, çıkmamış olan geri alınır
     dosya = {v["u"]: v for v in V.values()}
-    olculen = {h: set() for h in KIM.values()}
     for k in izl["kanallar"]:
         h = KIM[k["ad"]]
         for x in k["videolar"]:
-            v = dosya.get(x.get("i"))
+            iz = sum(o[0] or 0 for o in x["p"].values())
+            v = dosya.get(x.get("i")) or (h == "rnd" and elle.get(x["t"][:10])) or None
+            if not v:  # dosyası depoda olmayan (telefondan paylaşılmış, uzun bölüm): yalnız "paylaşıldı" olarak görünür
+                l = {s: u for s, u in (("YouTube", x.get("y") and "https://youtu.be/" + x["y"]), ("TikTok", x.get("tt") and ADRES[k["ad"]]["TikTok"].rstrip("/") + "/video/" + x["tt"]), ("Instagram", x.get("ig") and f"https://www.instagram.com/reel/{x['ig']}/")) if u and s in x["p"]}
+                i = "y-" + (x.get("y") or x.get("tt") or x.get("ig") or "")
+                if len(i) > 2:
+                    V["", i] = {"id": i, "b": x["b"], "k": "Yayındakiler", "l": l, "iz": {h: iz}, "kp": x.get("kapak") or x.get("y") and f"https://i.ytimg.com/vi/{x['y']}/hqdefault.jpg", "h": {h: {"p": {s: x["t"][:10] for s in x["p"]}}}, "m": {}}
             if v:
+                v.setdefault("iz", {})[h] = iz
                 y = v["h"].setdefault(h, {"p": {}, "bf": {}, })
-                olculen[h].add(v["id"])
                 for s in x["p"]:
                     y["p"][s] = x["t"][:10]; y["bf"].pop(s, None)
                 if h == "rnd":  # üç platformdan birinde ölçülmediyse orada çıkmamıştır (YouTube günlük sınırı gibi)
                     for s in [s for s in y["p"] if s not in x["p"] and y["p"][s] < (simdi - timedelta(days=2)).isoformat()[:10]]:
                         del y["p"][s]
+    for x in EK["nur"]["uzun"]:
+        if ("", "y-" + x["y"]) not in V:
+            V["", "y-" + x["y"]] = {"id": "y-" + x["y"], "b": x["b"], "k": "Yayındakiler", "l": {"YouTube": "https://youtu.be/" + x["y"]}, "kp": x.get("kapak"), "h": {"nur": {"bf": {"YouTube": x["t"]}}}, "m": {}}
     for v in V.values():
         v["h"] = {h: {k: w for k, w in x.items() if w} for h, x in v["h"].items()}
     return list(V.values())

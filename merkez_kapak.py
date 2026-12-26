@@ -22,7 +22,7 @@ def main():
     V, k = json.load(open(sys.argv[1], encoding="utf-8"))["videolar"], sys.argv[2]
     yol = f"{k}/liste.json"
     L = json.load(open(yol, encoding="utf-8")) if os.path.exists(yol) else {}
-    yok = [v for v in V if v["id"] not in L or not os.path.exists(f"{k}/{v['id']}.jpg")]
+    yok = [v for v in V if "u" in v and (v["id"] not in L or not os.path.exists(f"{k}/{v['id']}.jpg"))]
     hata = 0
 
     def bir(v):

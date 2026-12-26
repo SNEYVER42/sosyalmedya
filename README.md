@@ -39,4 +39,6 @@ Bütün hesapların elle paylaşım paneli: https://sneyver42.github.io/sosyalme
 - `merkez_kapak.py`: videodan 3 kare; kapaklar `merkez-kapak` dalında, yeni video gelince kendiliğinden üretilir.
 - `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi hiçbir depoda yok, kullanıcıdaki bağlantı linkindedir (kaybolursa yeni anahtar üretip özetini değiştir).
 - `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı hiçbir depoda yok (kullanıcıda). Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.
+- `merkez-ek.json`: yayın planında olmayan ama paylaşılabilir videolar (`once`: bu günden önce önerilmez) ve YouTube Studio'da planlı uzun bölümler.
+- Hesap geçişi (`Gecis.java`, `Serit.java`): her hesabın son bildiriminin "aç" komutu saklanır, Paylaş'a basınca önce o çalışır (uygulama o hesaba geçer), 6 saniye sonra video aktarılır. Telefon yeniden başlayınca bildirimler yeniden toplanır.
 - Emülatör denemesi: `merkez-deneme` dalı (`test/dene.py`).
