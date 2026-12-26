@@ -34,13 +34,14 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 Bütün hesapların elle paylaşım paneli: https://sneyver42.github.io/sosyalmedya/merkez/ (Buffer kullanmaz, paylaşımı kullanıcı kendi telefonundan yapar).
 
 - `merkez/`: panel. `uygulama.js` ekranlar, `oku.mjs` herkese açık profil sayfası okuyucusu (sunucu da kullanır), `sw.js` çevrimdışı ve tarayıcı bildirimi.
-- `merkez.py`: video listesi, hangi hesapta ne zaman çıktı, metin, konu -> `merkez/veri.json`. `yayinla.yml` her saat üretir.
+- `merkez.py`: video listesi, hangi hesapta ne zaman çıktı, metin, konu -> `merkez/veri.json`. `yayinla.yml` her saat üretir. `gercek()` plandaki niyeti yayında görülenle ve Buffer'ın hatalarıyla düzeltir, kısa hali `merkez/durum.json` olur (sunucu okur).
 - `merkez_kontrol.py`: 19 profilin son gönderileri -> `merkez-son.json`; panel "gerçekten yayınlandı mı" kontrolünü bununla da yapar.
 - `merkez_kapak.py`: videodan 3 kare; kapaklar `merkez-kapak` dalında, yeni video gelince kendiliğinden üretilir.
-- `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi hiçbir depoda yok, kullanıcıdaki bağlantı linkindedir (kaybolursa yeni anahtar üretip özetini değiştir).
+- `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. 15 dakikada bir `turYap()`: profilleri metniyle okur, uygulama dışında paylaşılanı işaretler (bildirim gitmez), Buffer'dan çıkmayanı `yok-...` kaydına çevirir ("çıkmadı" bildirimi); 22:30'da günün özeti. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi hiçbir depoda yok, kullanıcıdaki bağlantı linkindedir (kaybolursa yeni anahtar üretip özetini değiştir).
 - `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı hiçbir depoda yok (kullanıcıda). Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.
 - `merkez-ek.json`: yayın planında olmayan ama paylaşılabilir videolar (`once`: bu günden önce önerilmez) ve YouTube Studio'da planlı uzun bölümler.
 - `merkez-metin.json`: depolardan toplanan hazır metinler. `r` = randomania-videos dosyaları (`m` ortak metin, `r` Randomania'nın kendi metni, `yb` YouTube başlığı), `evin` ve `tutar` = dosyası depoda olmayan bölümler. Sırası: `insta_metin.json`, `queue.json`, bu dosya, plan betiklerinin kalıbı.
 - Nur Yolu YouTube metinleri `nur-yolu-videos/tanitim/*-yukleme.md` paketlerinden, elle paylaşılacak TikTok günleri `tiktok-elle.md` ve `animasyontarih-videos/paylasim/tiktok_elle.json` dosyalarından her saat okunur; uygulama bugünün ve sonraki iki günün TikTok'larını plana kendisi ekler.
 - Hesap geçişi (`Gecis.java`, `Serit.java`): her hesabın son bildiriminin "aç" komutu saklanır, Paylaş'a basınca önce o çalışır (uygulama o hesaba geçer), 6 saniye sonra video aktarılır. Telefon yeniden başlayınca bildirimler yeniden toplanır.
 - Emülatör denemesi: `merkez-deneme` dalı (`test/dene.py`).
+- `topla.py`: elle paylaşılmış video Buffer sırasında duruyorsa o planı siler (`tekrarlar`). YouTube'da elle yüklenenin yalnız başlığı geldiği için orada tanımayabilir.

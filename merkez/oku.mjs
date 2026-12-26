@@ -6,9 +6,9 @@ export const ADRES = {
 };
 const coz = s => { try { return JSON.parse(`"${s}"`); } catch { return ''; } };
 export const OKU = {
-  Instagram: m => m.replace(/\\/g, '').split(/"shortcode":\s*/).slice(1).flatMap(p => {
-    const k = p.match(/^"([\w-]+)"/), t = p.match(/"taken_at_timestamp":\s*(\d+)/);
-    return k && t ? [[+t[1], `https://www.instagram.com/reel/${k[1]}/`, '']] : [];
+  Instagram: m => m.replace(/\\(.)/gs, '$1').split(/"shortcode":\s*/).slice(1).flatMap(p => {   // sayfa, tırnağı kaçışlı JSON taşır: bir kat açılır
+    const k = p.match(/^"([\w-]+)"/), t = p.match(/"taken_at_timestamp":\s*(\d+)/), b = p.match(/"edge_media_to_caption":\{"edges":\[\{"node":\{"text":"((?:[^"\\]|\\.)*)"/);
+    return k && t ? [[+t[1], `https://www.instagram.com/reel/${k[1]}/`, b ? coz(b[1]) : '']] : [];
   }),
   TikTok: (m, u) => {
     const i = m.indexOf('"videoList":[');
@@ -16,3 +16,8 @@ export const OKU = {
   },
   YouTube: m => [...m.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)/g)].map(x => [Date.parse(x[3]) / 1000, `https://www.youtube.com/shorts/${x[1]}`, x[2]]),
 };
+// Yayındaki metin plandaki metnin aynısı mı? Boşluk, noktalama ve emoji farkı sayılmaz; kısa metin birebir, uzun metin ilk 40 harfiyle karşılaştırılır (Python eşi: merkez_kontrol.py ayni).
+const oz = s => String(s ?? '').replace(/#shorts/gi, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 40);
+export const ayni = (a, b) => { a = oz(a); b = oz(b); return a.length > 5 && a === b; };
+// Bildirim başlığı. yk: Buffer'dan çıkmamış video (Buffer'ın hata yazısı ya da boş), oz: günün özeti
+export const bildirim = r => r.oz ? r.ha : r.yk !== undefined ? `${r.ha}: ${r.p.join(', ')} çıkmadı` : `${r.ha}: paylaşım zamanı`;

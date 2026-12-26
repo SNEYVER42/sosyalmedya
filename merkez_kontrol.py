@@ -7,13 +7,18 @@ TR = timezone(timedelta(hours=3)); DOSYA = "merkez-son.json"
 
 def instagram(m, u=""):
     """Gömülü profil sayfasındaki son 6 gönderi."""
-    m = m.replace("\\", "")
+    m = re.sub(r"\\(.)", r"\1", m, flags=re.S)  # sayfa, tırnağı kaçışlı JSON taşır: bir kat açılır
     L = []
     for p in re.split(r'"shortcode":\s*', m)[1:]:
-        k, t = re.match(r'"([\w-]+)"', p), re.search(r'"taken_at_timestamp":\s*(\d+)', p)
+        k, t, b = re.match(r'"([\w-]+)"', p), re.search(r'"taken_at_timestamp":\s*(\d+)', p), re.search(r'"edge_media_to_caption":\{"edges":\[\{"node":\{"text":"((?:[^"\\]|\\.)*)"', p)
         if k and t:
-            L.append([int(t[1]), f"https://www.instagram.com/reel/{k[1]}/", ""])
+            L.append([int(t[1]), f"https://www.instagram.com/reel/{k[1]}/", json.loads(f'"{b[1]}"', strict=False) if b else ""])
     return L
+
+
+def oz(s):
+    """Metnin karşılaştırılan hali: ilk 40 harf ve rakam. JavaScript eşi: merkez/oku.mjs ayni."""
+    return re.sub(r"[\W_]", "", re.sub("#shorts", "", s or "", flags=re.I).lower())[:40]
 
 
 def tiktok(m, u):
@@ -43,7 +48,7 @@ def main():
                     L = oku(r.text, u)
                     if not L:
                         raise ValueError(f"gönderi yok, HTTP {r.status_code}")
-                    S.setdefault(h, {})[s] = [[datetime.fromtimestamp(t, TR).isoformat(timespec="minutes")[:16], a, re.sub(r"\s+", " ", m)[:60]] for t, a, m in L]
+                    S.setdefault(h, {})[s] = [[datetime.fromtimestamp(t, TR).isoformat(timespec="minutes")[:16], a, re.sub(r"\s+", " ", m)[:90]] for t, a, m in L]
                     tamam += 1
                     break
                 except Exception as e:
@@ -57,6 +62,8 @@ def main():
 
 
 assert instagram(r'x\"shortcode\":\"Ab-1\",\"taken_at_timestamp\":1798218595,') == [[1798218595, "https://www.instagram.com/reel/Ab-1/", ""]]
+assert instagram(r'x\"shortcode\":\"Ab-1\",\"edge_media_to_caption\":{\"edges\":[{\"node\":{\"text\":\"A \\\"b\\\" \\u0131\\nc\"}}]},\"taken_at_timestamp\":5,') == [[5, "https://www.instagram.com/reel/Ab-1/", 'A "b" ı\nc']]
+assert oz("A, B ve C. 📦 İki_1 #shorts") == "abveci̇ki1".replace("\u0307", "") and oz(None) == ""
 assert tiktok(r'''"videoList":[{"id":"7723314521506483457","desc":"A \"b\" c","h":1''', "u") == [[1798224291, "u/video/7723314521506483457", 'A "b" c']]
 assert youtube("<yt:videoId>a1</yt:videoId> <title>B &amp; C</title> <published>2026-12-25T20:00:00+00:00")[0][1:] == ["https://www.youtube.com/shorts/a1", "B & C"]
 if __name__ == "__main__":

@@ -48,13 +48,13 @@ jobs:
             for i in 1 2 3; do git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/SNEYVER42/$r" "$RUNNER_TEMP/d/$r" && break; sleep 10; done || true   # GitHub bir an cevap vermezse yayın durmasın
           done
           python3 ozet.py "$RUNNER_TEMP/d" ozet.json
-          python3 acik.py "$RUNNER_TEMP/d" 2>acik.err || echo "::warning::acik.py bozuldu: $(tail -1 acik.err)"; ls kapak 2>/dev/null | wc -l | sed "s/^/::notice::kapak sayısı /"   # Buffer'da olmayan hesaplar; olmazsa son ölçüm kalır
+          timeout 600 python3 acik.py "$RUNNER_TEMP/d" 2>acik.err || echo "::warning::acik.py bozuldu: $(tail -1 acik.err)"; ls kapak 2>/dev/null | wc -l | sed "s/^/::notice::kapak sayısı /"   # Buffer'da olmayan hesaplar; olmazsa son ölçüm kalır
           # izlenme hesabı bozulursa plan sayfası yine yayınlansın, izlenmede son iyi hali kalsın
           python3 izlenme.py "$RUNNER_TEMP/d" || { echo "::warning::izlenme.py bozuldu, son ölçüm kaldı"; git checkout -q gecmis.json; touch onizle.txt; curl -sfL -o izlenme.json https://sneyver42.github.io/sosyalmedya/izlenme.json || echo '{"kanallar":[]}' > izlenme.json; }
           [ -e haftalik.json ] || echo "[]" > haftalik.json
           # Paylaşım Merkezi: bozulursa yayındaki son liste kalır
           python3 -m pip install -q --break-system-packages curl-cffi; python3 merkez_kontrol.py || echo "::warning::merkez_kontrol.py bozuldu"
-          python3 merkez.py "$RUNNER_TEMP/d" || { echo "::warning::merkez.py bozuldu, son liste kaldı"; curl -sfL -o merkez-veri.json https://sneyver42.github.io/sosyalmedya/merkez/veri.json; }
+          python3 merkez.py "$RUNNER_TEMP/d" || { curl -sfL -o merkez-durum.json https://sneyver42.github.io/sosyalmedya/merkez/durum.json || true; echo "::warning::merkez.py bozuldu, son liste kaldı"; curl -sfL -o merkez-veri.json https://sneyver42.github.io/sosyalmedya/merkez/veri.json; }
           cp bugun.js haftalik.json index.html izlenme.html ozet.json izlenme.json hesaplar.json site/
       - uses: actions/cache/restore@v6
         with: {path: onizleme, key: onizleme-yok, restore-keys: onizleme-}
@@ -87,7 +87,7 @@ jobs:
             timeout 900 python3 merkez_kapak.py merkez-veri.json mk && cd mk && git config user.name sosyalmedya-bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Yeni kapaklar" && git push -q origin merkez-kapak; cd "$GITHUB_WORKSPACE"
           fi
           mkdir -p site/merkez/kapak && cp mk/*.jpg mk/liste.json site/merkez/kapak/; ls site/merkez/kapak | wc -l
-      - run: cp merkez-veri.json site/merkez/veri.json && sed -i -E "s/(stil\.css|uygulama\.js)\"/\1?v=${GITHUB_SHA::8}\"/" site/merkez/index.html   # tarayıcıdaki eski kopya yeni sayfayla karışmasın
+      - run: if [ -s merkez-durum.json ]; then cp merkez-durum.json site/merkez/durum.json; fi; cp merkez-veri.json site/merkez/veri.json && sed -i -E "s/(stil\.css|uygulama\.js)\"/\1?v=${GITHUB_SHA::8}\"/" site/merkez/index.html   # tarayıcıdaki eski kopya yeni sayfayla karışmasın
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"

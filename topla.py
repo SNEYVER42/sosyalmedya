@@ -1,6 +1,7 @@
-"""Buffer'daki plan (planlı, hatalı, bugün giden) ve günde iki kez (sabah, akşam) gönderilmiş paylaşımların izlenmeleri -> OUT (json). Yalnız okur.
+"""Buffer'daki plan (planlı, hatalı, bugün giden) ve günde iki kez (sabah, akşam) gönderilmiş paylaşımların izlenmeleri -> OUT (json).
+Tek değişikliği: elle paylaşılmış video Buffer sırasında duruyorsa o planı siler, aynı video ikinci kez çıkmasın.
 Diğer depoların izlenme-topla.yml iş akışı bu dosyayı indirip kendi anahtarıyla çalıştırır. Env: BUFFER_TOKEN, OUT."""
-import json, os, sys, urllib.request
+import json, os, re, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 TR = timezone(timedelta(hours=3)); GUN = 365
 
@@ -13,6 +14,16 @@ def gql(q, v=None):
         sys.exit("GQL HATA: " + json.dumps(d["errors"], ensure_ascii=False)[:800])
     return d["data"]
 
+
+def tekrarlar(plan, giden, once):
+    """Aynı kanalda `once` anından sonra çıkmış videonun hâlâ planlı gönderileri. Video dosyasından ya da metnin başından tanınır; elle paylaşılanda dosya adı yoktur."""
+    oz = lambda x: re.sub(r"[\W_]", "", x["m"][:80].lower())
+    C = {(x["k"], z) for x in giden if x["t"] > once for z in (x["f"] if x["f"].endswith(".mp4") else "", oz(x)) if len(z) > 9}
+    return [x for x in plan if x["d"] == "scheduled" and ((x["k"], x["f"]) in C or (x["k"], oz(x)) in C)]
+
+
+_x = lambda d, f, m, k="k": {"d": d, "f": f, "m": m, "k": k, "t": "2026-12-26"}
+assert [x["f"] for x in tekrarlar([_x("scheduled", "a1234567.mp4", "Magna Carta (1215)"), _x("scheduled", "b.mp4", "Başka bir video"), _x("scheduled", "a1234567.mp4", "Magna Carta (1215)", "k2")], [_x("sent", "AQP.mp4", "magna carta 1215")], "2026-12-01")] == ["a1234567.mp4"]
 
 simdi, out = datetime.now(TR), []
 eski = {}
@@ -31,12 +42,12 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     for durum, sart in (("scheduled", ""), ("error", ""), ("sent", ",dueAt:{start:$s}")):
         after = None
         while True:
-            d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[%s]%s}},first:100,after:$a){edges{node{channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % (durum, sart) if sart else
-                    'query($o:OrganizationId!,$a:String){posts(input:{organizationId:$o,filter:{status:[%s]}},first:100,after:$a){edges{node{channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % durum,
+            d = gql('query($o:OrganizationId!,$a:String,$s:DateTime){posts(input:{organizationId:$o,filter:{status:[%s]%s}},first:100,after:$a){edges{node{id channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % (durum, sart) if sart else
+                    'query($o:OrganizationId!,$a:String){posts(input:{organizationId:$o,filter:{status:[%s]}},first:100,after:$a){edges{node{id channelId dueAt text error{message} assets{source}}}pageInfo{endCursor hasNextPage}}}' % durum,
                     {"o": o["id"], "a": after, **({"s": simdi.replace(hour=0, minute=0, second=0, microsecond=0).isoformat()} if sart else {})})["posts"]
             for n in (e["node"] for e in d["edges"]):
                 if n["dueAt"]:
-                    plan.append({"d": durum, "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "k": n["channelId"], "m": (n["text"] or "").strip()[:80], **({"n": (n.get("error") or {}).get("message") or ""} if durum == "error" else {}),
+                    plan.append({"i": n["id"], "d": durum, "s": servis.get(n["channelId"], ("", ""))[0], "h": servis.get(n["channelId"], ("", ""))[1], "k": n["channelId"], "m": (n["text"] or "").strip()[:80], **({"n": (n.get("error") or {}).get("message") or ""} if durum == "error" else {}),
                                  "f": ((n.get("assets") or [{}])[0].get("source") or "").split("?")[0].rsplit("/", 1)[-1], "t": datetime.fromisoformat(n["dueAt"].replace("Z", "+00:00")).astimezone(TR).isoformat(timespec="minutes")})
             if not d["pageInfo"]["hasNextPage"]:
                 break
@@ -58,6 +69,16 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
 if olc and not out:
     sys.exit("Hiç izlenme gelmedi; eski dosya korunuyor")
 G = {"zaman": simdi.isoformat(timespec="minutes"), "gonderi": sorted(out, key=lambda x: x["t"])} if olc else {k: eski[k] for k in ("zaman", "gonderi")}
+for x in tekrarlar(plan, G["gonderi"] + [x for x in plan if x["d"] == "sent"], (simdi - timedelta(days=30)).isoformat()):
+    try:
+        r = gql("mutation($i:DeletePostInput!){deletePost(input:$i){__typename ... on MutationError{message}}}", {"i": {"id": x["i"]}})["deletePost"]
+    except SystemExit as e:  # silinemezse ölçüm yine kaydedilsin, bir sonraki çalışma yeniden dener
+        r = {"message": str(e)}
+    print("::notice::Elle paylaşılmış, Buffer sırasından düştü:", x["s"], x["h"], x["t"], x["f"], r)
+    if not r.get("message"):
+        plan.remove(x)
+for x in plan:
+    del x["i"]
 G |= {"plan_zaman": simdi.isoformat(timespec="minutes"), "plan": sorted(plan, key=lambda x: x["t"]), "profil": profil}
 json.dump(G, open(os.environ["OUT"], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print(len(out), "gönderi;", {s: sum(x["v"] for x in out if x["s"] == s) for s in {x["s"] for x in out}})
