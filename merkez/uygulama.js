@@ -150,28 +150,24 @@ d.addEventListener('close', () => { paylasEkrani = null; hsp = null; gecisAc.aci
 addEventListener('popstate', () => { if (d.open) d.close(); });
 d.addEventListener('click', e => { if (e.target === d) kapat(); });
 
-/* ---------- otomatik hesap geçişi (Android uygulaması 2+) ---------- */
-// Instagram, TikTok ve YouTube bildirimine dokununca o hesaba geçer; uygulama her hesabın son bildirimini bunun için kullanır.
-const gecisVar = Y && Y.surum() >= 2;
+/* ---------- otomatik hesap geçişi (Android uygulaması 7+) ---------- */
+// Tek izin: uygulama hesabı listeden kendisi seçer. İzin yoksa sürüm 2'den beri toplanan bildirim geçişleri (varsa) sessizce kullanılır.
+const gecisVar = Y && Y.surum() >= 7;
 function gecis() {
-  if (!gecisVar) return { izin: false, hazir: [], bilinmeyen: [] };
+  if (!Y || Y.surum() < 2) return { izin: false, hazir: [] };
   const i = JSON.parse(Y.izinler());
-  return { gecis: i.gecis, ustte: i.ustte, izin: i.gecis && i.ustte, ...JSON.parse(Y.gecisler()) };
+  return { dokun: i.dokun, izin: i.dokun || i.gecis && i.ustte, ...JSON.parse(Y.gecisler()) };
 }
-const gecHazir = (h, p, g = gecis()) => g.izin && g.hazir.includes(`${p}|${h}`);
+const gecHazir = (h, p, g = gecis()) => g.dokun || g.izin && g.hazir.includes(`${p}|${h}`);
 function gecisAc() {
-  const g = gecis(), adim = (n, a, b, tm, dgm) => `<div class="ds"><span><b>${n}. ${a}</b><br><small>${b}</small></span>${tm ? '<span class="et p">Tamam</span>' : dgm}</div>`;
-  const L = D.hesaplar.flatMap(h => Object.keys(h.p).map(p => [h, p, g.hazir.includes(`${p}|${h.id}`)])), n = L.filter(x => x[2]).length;
-  ac(bas('Hesaba kendisi geçsin', '<small>Paylaş’a basınca uygulama doğru hesaba kendisi geçer.</small>') +
-    `<div class="ku">${adim(1, 'Bildirimleri görme izni', 'Instagram, TikTok ve YouTube bildirimleri geçiş için kullanılır. Yazıları telefondan çıkmaz.', g.gecis, '<button class="dg a" data-izin="gecis">Aç</button>')}${adim(2, 'Üstte görünme izni', 'Hesap açılırken videoyu aktaran küçük şerit için.', g.ustte, '<button class="dg a" data-izin="ustte">Aç</button>')}</div>` +
-    (g.izin ? '' : '<div class="not"><b>İzin düğmesi gri mi?</b>Telefon, siteden kurulan uygulamalarda bunu kilitler. Uygulama bilgisini aç, sağ üstteki üç noktadan “Kısıtlanmış ayarlara izin ver”i seç, sonra buraya dön.<br><button class="dg c" data-izin="bilgi">Uygulama bilgisini aç</button></div>') +
-    (g.izin ? `${g.bilinmeyen.length ? `<div class="ku"><b>Bu bildirimler hangi hesabın?</b><small>${Y.surum() >= 4 ? 'Bilmiyorsan “Aç, gör”e bas: açılan hesaba bak, geri dön, seç. ' : ''}Seçince o hesap hazır olur.</small>${g.bilinmeyen.map((b, i) => `<div style="padding:10px 0;border-top:1px solid var(--cizgi)"><p style="font-size:15px;margin-bottom:8px;overflow-wrap:anywhere">${b.p}: ${esc(b.m)}</p>${Y.surum() >= 4 ? `<button class="dg b" data-gor="${i}" style="margin-bottom:8px">Aç, gör</button>` : ''}<select data-ata="${i}" aria-label="Hesap seç"><option value="">Hesap seç</option>${D.hesaplar.filter(h => h.p[b.p]).map(h => `<option value="${h.id}">${esc(h.ad)}</option>`).join('')}</select></div>`).join('')}</div>` : ''}` +
-      `<div class="not ${n === L.length ? 'y' : 'm'}"><b>${n} / ${L.length} hesap hazır</b>${n === L.length ? 'Hepsine kendisi geçer.' : 'Grup mesajı yetmez: Instagram telefona tek bildirim yollar. Instagram’da Randomania gibi bir hesabın açıkken sırayla “hazırla”ya dokun, her birine kısa bir mesaj at. Sonra başka hesaptan Randomania’ya da bir tane at. TikTok ve YouTube’da açılan hesabın bir videosuna yorum yaz. Telefon yeniden başlarsa bir kez daha gerekir.'}</div>` +
-      `<div class="ku">${D.hesaplar.map(h => `<div class="ds">${yz(h.id)}<b>${esc(h.ad)}</b><span style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end">${L.filter(x => x[0] === h).map(x => x[2] ? `<span class="et p">${x[1]} ✓</span>` : `<button class="et l hz" data-haz="${x[1]}|${x[0].id}">${x[1]} hazırla</button>`).join('')}</span></div>`).join('')}</div>` : '') + (g.son?.length ? `<details><summary>Gelen son bildirimler</summary>${g.son.map(x => `<div class="met" style="margin-bottom:8px">${esc(x)}</div>`).join('')}</details>` : ''), 1);
+  const g = gecis(), kayit = Y.dokunKayit();
+  ac(bas('Hesabı kendisi seçsin') + (g.dokun ? '<div class="not y"><b>Açık</b>Paylaş’a basınca uygulama açılır, doğru hesap kendiliğinden seçilir, video aktarılır.</div>' :
+    `<div class="ku"><p style="font-size:16px"><b>1.</b> Aşağıdaki düğmeye bas.<br><b>2.</b> “Paylaşım Merkezi hesap seçimi”ni bul. Bazı telefonlarda “İndirilen uygulamalar” ya da “Yüklü hizmetler” içindedir.<br><b>3.</b> Aç ve izin ver.</p><button class="dg a g" data-izin="dokun">İzin ekranını aç</button></div>` +
+    '<div class="not"><b>Düğme gri mi?</b>Uygulama bilgisini aç, sağ üstteki üç noktadan “Kısıtlanmış ayarlara izin ver”i seç, sonra buraya dön.<br><button class="dg c" data-izin="bilgi">Uygulama bilgisini aç</button></div>') +
+    '<p class="alts">Yalnız Instagram, TikTok ve YouTube’da, yalnız sen Paylaş’a basınca çalışır. Bazı banka uygulamaları bu izin açıkken uyarı verebilir ya da açılmayabilir; öyle olursa aynı yerden kapat.</p>' +
+    (kayit ? '<button class="dg c g" data-kopya-kayit>Son olmayan geçişin kaydını kopyala</button>' : ''), 1);
   gecisAc.acik = 1;
-  $$('[data-gor]', d).forEach(e => e.onclick = () => Y.gecisDene(g.bilinmeyen[e.dataset.gor].k));
-  $$('[data-haz]', d).forEach(e => e.onclick = () => { const [p, h] = e.dataset.haz.split('|'); Y.ac(p === 'Instagram' ? 'https://ig.me/m/' + kul(h, p).slice(1) : H(h).p[p], PAKET[p]); });
-  $$('[data-ata]', d).forEach(e => e.onchange = () => { if (e.value) { Y.gecisAta(g.bilinmeyen[e.dataset.ata].k, e.value); tost('Öğrendim.'); gecisAc(); } });
+  const k = $('[data-kopya-kayit]', d); if (k) k.onclick = () => { Y.kopyala(kayit); tost('Kopyalandı.'); };
 }
 
 /* ---------- ana ekranlar ---------- */
@@ -191,9 +187,8 @@ function uyarilar() {
     const i = JSON.parse(Y.izinler());
     if (!i.bildirim) h += '<div class="not k"><b>Bildirim izni kapalı</b>Saati gelince haber veremem.<br><button class="dg a" data-izin="bildirim">İzin ver</button></div>';
     else if (!i.alarm) h += '<div class="not k"><b>Tam saatinde alarm izni kapalı</b><button class="dg a" data-izin="alarm">İzin ver</button></div>';
-    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>Bildirimdeki Paylaş düğmesi videoyu doğrudan gönderir, akşam özeti gelir, paylaştığın video için boşuna çalmaz.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
-    else if (gecisVar && !(i.gecis && i.ustte)) h += '<div class="not m"><b>Hesaba kendisi geçsin</b>İki izin ver, Paylaş’a basınca doğru hesap kendiliğinden açılsın.<br><button class="dg a" data-gecis>Kur</button></div>';
-    else if ((g => g.bilinmeyen.some(b => D.hesaplar.some(x => x.p[b.p] && !g.hazir.includes(`${b.p}|${x.id}`))))(gecis())) h += '<div class="not m"><b>Hangi hesabın olduğu anlaşılmayan bildirim var</b>Seç, o hesaba kendisi geçsin.<br><button class="dg a" data-gecis>Seç</button></div>';
+    else if (D.apk > Y.surum()) h += '<div class="not m"><b>Yeni sürüm hazır</b>Paylaş’a basınca hesabı kendisi seçer. Mesaj atmak, hesap hazırlamak yok.<br><a class="dg a" href="paylasim-merkezi.apk?v=' + D.apk + '">Güncelle</a></div>';
+    else if (gecisVar && !i.dokun) h += '<div class="not m"><b>Hesabı kendisi seçsin</b>Tek izin ver, hesap değiştirmekle uğraşma.<br><button class="dg a" data-gecis>Aç</button></div>';
     else if (!i.pil) h += '<div class="not"><b>Pil tasarrufu bildirimi geciktirebilir</b><button class="dg a" data-izin="pil">Uygulamayı muaf tut</button></div>';
   } else if (/Android/.test(navigator.userAgent)) h += `<div class="not m"><b>Android uygulamasını kur</b>Tek dokunuşla Instagram’a gönderir, internet olmasa da saatinde haber verir.<br><a class="dg a" href="paylasim-merkezi.apk" download>Uygulamayı indir</a>${anahtar ? ` <a class="dg c" href="${bagLink()}">Uygulamaya bağlan</a>` : ''}</div>`;
   else if (anahtar && 'PushManager' in window && Notification.permission !== 'granted') h += '<div class="not m"><b>Bildirimler kapalı</b>Bu cihazda da saatinde haber alabilirsin.<br><button class="dg a" data-izin="web">Bildirimi aç</button></div>';
@@ -294,7 +289,7 @@ function ekranAyar() {
   const sat = (a, b, c) => `<div class="ds"><span><b>${a}</b><br><small>${b}</small></span>${c}</div>`;
   const gc = gecis();
   return `<h1>Ayarlar</h1><div class="ku">` +
-    (gecisVar ? sat('Hesaba kendisi geçsin', gc.izin ? `${gc.hazir.length} hesap hazır.` : 'Paylaş’a basınca doğru hesap kendiliğinden açılır.', `<button class="dg ${gc.izin ? 'b' : 'a'}" data-gecis>${gc.izin ? 'Aç' : 'Kur'}</button>`) : '') +
+    (gecisVar ? sat('Hesabı kendisi seçsin', 'Paylaş’a basınca doğru hesap kendiliğinden açılır.', gc.dokun ? '<button class="et p" data-gecis>Açık</button>' : '<button class="dg a" data-gecis>Aç</button>') : '') +
     sat('Cihazlar arası plan', anahtar ? (esit === 'tamam' ? 'Telefon ve bilgisayar aynı planı görüyor.' : 'Şu an sunucuya ulaşılamıyor, değişiklikler bekliyor.') : 'Bu cihaz bağlı değil.', `<span class="et ${esit === 'tamam' ? 'p' : 'k'}">${esit === 'tamam' ? 'Bağlı' : 'Bağlı değil'}</span>`) +
     (anahtar ? sat('Başka cihaz bağla', 'Linki kopyala, diğer cihazda aç. Kimseyle paylaşma.', '<button class="dg b" data-link>Linki kopyala</button>') : '') +
     (Y ? sat('Bildirim', 'Saati gelince telefon çalar.', i.bildirim && i.alarm ? '<span class="et p">Açık</span>' : '<button class="dg b" data-izin="bildirim">Aç</button>') : anahtar ? sat('Bildirim', 'Sayfa kapalıyken de gelir.', window.Notification?.permission === 'granted' ? '<span class="et p">Açık</span>' : '<button class="dg b" data-izin="web">Aç</button>') : '') +
@@ -444,9 +439,9 @@ function paylasCiz() {
   const p = s.p, y = r.y[p], i = indirmeDurumu(r), sonra = bitti(r) && plan().filter(x => x.id !== r.id && !bitti(x) && x.t <= Date.now() + 15 * DK && x.t > Date.now() - 2 * GUN).sort((a, b) => a.t - b.t)[0], gz = gecis(), oto = !s.elle && gecHazir(r.h, p, gz), serit = !oto && gz.izin && Y.surum() >= 3, web = !Y && i.f, olur = web && navigator.canShare?.({ files: [i.f] });
   s.d = i.d;
   if (s.hemen && !y && i.d === 'hazir' && (oto || serit)) { s.hemen = 0; setTimeout(() => gonder(r, p, i, olur)); }   // Paylaş'a zaten basıldı: video hazır olunca uygulama kendiliğinden açılır
-  const hesapSatiri = oto ? `<p class="alts"><b>${kul(r.h, p)}</b> hesabına kendisi geçecek.</p>` :
-    serit ? `<p class="alts">${p} açılınca <b>${kul(r.h, p)}</b> hesabını seç, üstteki şeritte Aktar’a bas.</p><button class="dg b g" data-gecis>Kendisi geçsin: hesapları hazırla</button>` :
-    `<div class="ds" style="border:0;padding:0">${yz(r.h, 'l')}<span><b>${kul(r.h, p)}</b><br><small>${p} uygulamasında bu hesap açık olmalı.</small></span></div>` + (gecisVar ? `<button class="dg b g" data-gecis>${gz.izin ? 'Kendisi geçsin: hesapları hazırla' : 'Hesaba kendisi geçsin: kur'}</button>` : '');
+  const hesapSatiri = oto ? `<p class="alts"><b>${kul(r.h, p)}</b> hesabını kendisi seçecek.</p>` :
+    serit ? `<p class="alts">${p} açılınca <b>${kul(r.h, p)}</b> hesabını seç, üstteki şeritte Aktar’a bas.</p>${gecisVar ? '<button class="dg b g" data-gecis>Hesabı kendisi seçsin</button>' : ''}` :
+    `<div class="ds" style="border:0;padding:0">${yz(r.h, 'l')}<span><b>${kul(r.h, p)}</b><br><small>${p} uygulamasında bu hesap açık olmalı.</small></span></div>` + (gecisVar ? '<button class="dg b g" data-gecis>Hesabı kendisi seçsin</button>' : '');
   let orta;
   if (y && y.d !== 'g') orta = `<div class="not y"><b>${EK[p]} ${y.d === 'v' ? 'yayında, doğrulandı' : 'paylaşıldı'}</b>${y.d === 'e' ? 'Sen onayladın. Yayında görünce kendiliğinden doğrulanacak.' : ''}</div><div class="iki">${y.u ? `<a class="dg b" href="${esc(y.u)}" target="_blank" rel="noopener">Gönderiyi aç</a>` : ''}<button class="dg c" data-geri>Paylaşılmadı say</button></div>${sonra ? `<button class="dg a g buyuk" data-ac="${sonra.id}" data-hemen>Sıradaki: ${esc(sonra.ha)}</button>` : ''}`;
   else if (y) orta = (s.yanlis ? `<div class="not k"><b>Video yanlış hesaba gitmiş olabilir</b>${esc(H(s.yanlis.h).ad)} hesabında az önce yeni bir gönderi çıktı.<br><a class="dg c" href="${esc(s.yanlis.u)}" target="_blank" rel="noopener">Gönderiyi aç</a></div>` : `<div class="not"><span class="hs" style="color:inherit;font-size:16px;font-weight:700">${s.ara ? '<i class="don"></i>' : ''}<span>${s.ara ? `${EK[p]} aranıyor` : 'Henüz yayında görünmüyor'}</span></span>${s.ara ? 'Yayınladıysan birazdan kendiliğinden işaretlenir.' : 'Yeni gönderinin görünmesi birkaç dakika sürebilir.'}</div>`) +
@@ -648,7 +643,7 @@ async function veriYukle(zorla) {
   try {
     const [v, k] = await Promise.all([fetch('veri.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch('kapak/liste.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}, () => ({}))]);
     D = v; KP = k; VM = new Map(D.videolar.map(x => [x.id, x])); HM = new Map(D.hesaplar.map(x => [x.id, x])); veriYukle.t = Date.now();
-    if (gecisVar) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
+    if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
     topluKontrol(); listeler(); metinYenile(); ciz(); return true;
   } catch (e) { if (!D.hesaplar.length) $('#ana').innerHTML = '<div class="bos"><p>Video listesi alınamadı. İnternet bağlantını kontrol et.</p><button class="dg a" onclick="location.reload()">Yeniden dene</button></div>'; return false; }
 }

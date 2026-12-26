@@ -12,8 +12,10 @@ class Serit {
     static final int SANIYE = 6;   // hesabın açılması için; "Şimdi" ile beklemeden geçilir
     static final long BEKLE = 180000;   // elle seçimde unutulan şerit ekranda kalmasın
     static View acik;
+    static Runnable simdi;   // beklemeden aktar
 
-    static void goster(Context c, String ad, Intent aktar, boolean oto) {
+    /** dokun: hesabı Dokun seçiyor; şerit saymaz, hesap doğrulanınca Dokun simdi'yi çağırır. */
+    static void goster(Context c, String ad, Intent aktar, boolean oto, boolean dokun) {
         kapat(c);
         float d = c.getResources().getDisplayMetrics().density;
         LinearLayout l = new LinearLayout(c);
@@ -24,18 +26,21 @@ class Serit {
         TextView y = yazi(c, ad + (oto ? " açılıyor" : " hesabını seç"), 0xff1d1b3a, 0);
         l.addView(y, new LinearLayout.LayoutParams(0, -2, 1));
         TextView dur = yazi(c, "Durdur", 0xff5f5c80, 0), git = yazi(c, "", 0xffffffff, 0xff5b45f5);
-        l.addView(dur); l.addView(git);
+        l.addView(dur); if (!(oto && dokun)) l.addView(git);
         acik = l;
         Handler h = new Handler(Looper.getMainLooper());
         Runnable son = () -> { if (acik != l) return; try { c.startActivity(aktar); } catch (RuntimeException e) { Toast.makeText(c, "Video aktarılamadı, panelden yeniden dene.", Toast.LENGTH_LONG).show(); } h.postDelayed(() -> { if (acik == l) kapat(c); }, 700); };
+        simdi = son;
         dur.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); kapat(c); });
         git.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); son.run(); });
-        if (oto) {
+        if (oto && dokun) { }
+        else if (oto) {
             for (int i = 0; i < SANIYE; i++) { int k = SANIYE - i; h.postDelayed(() -> git.setText("Şimdi (" + k + ")"), i * 1000L); }
             h.postDelayed(son, SANIYE * 1000L);
         } else { git.setText("Aktar"); h.postDelayed(() -> { if (acik == l) kapat(c); }, BEKLE); }
-        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, dokun ? WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY : WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
         p.gravity = (oto ? Gravity.BOTTOM : Gravity.TOP) | Gravity.CENTER_HORIZONTAL; p.y = (int) ((oto ? 130 : 60) * d);   // altta sistemin pano önizlemesinin üstünde; elle seçimde hesap listesi altta açıldığı için yukarıda
+        if (oto && dokun) { p.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; p.y = (int) (c.getResources().getDisplayMetrics().heightPixels * .22f); }   // tepedeki adın ve alttaki sekmenin üstünü örtmesin
         p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
         c.getSystemService(WindowManager.class).addView(l, p);
     }
