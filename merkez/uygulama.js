@@ -34,6 +34,7 @@ if (gelen) { anahtar = gelen[1]; sira = 0; bek = new Set(P.keys()); sakla(); his
 const V = id => VM.get(id), H = id => HM.get(id);
 const ayar = () => P.get('ayar') || { id: 'ayar', saat: {} };
 const saatler = h => ayar().saat[h] || H(h).saat;
+const gune = g => { gun = g; sekme = g === bugun() ? 'plan' : 'takvim'; };
 const plan = () => [...P.values()].filter(r => r.id !== 'ayar' && !r.sil && HM.has(r.h));
 const tamam = (r, p) => r.y?.[p] && r.y[p].d !== 'g';
 const bitti = r => r.p.every(p => tamam(r, p));
@@ -145,7 +146,7 @@ function ac(html, tam) {
 }
 const bas = (t, alt = '') => `<div class="dbas"><div><h2>${t}</h2>${alt}</div><button class="kapat" data-kapat aria-label="Kapat"></button></div>`;
 const kapat = () => { if (d.open) d.close(); };
-d.addEventListener('close', () => { paylasEkrani = null; gecisAc.acik = 0; d.innerHTML = ''; if (history.state?.d) history.back(); ciz(); });
+d.addEventListener('close', () => { paylasEkrani = null; hsp = null; gecisAc.acik = 0; d.innerHTML = ''; if (history.state?.d) history.back(); ciz(); });
 addEventListener('popstate', () => { if (d.open) d.close(); });
 d.addEventListener('click', e => { if (e.target === d) kapat(); });
 
@@ -200,12 +201,9 @@ function uyarilar() {
 }
 const bagLink = () => `intent://bagla?k=${anahtar}#Intent;scheme=paylasimmerkezi;package=tr.sneyver.paylasim;end`;
 
-const DISLI = '<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>';
 function ekranPlan() {
   const b = bugun(), G = Array.from({ length: 14 }, (_, i) => ileri(b, i - 2)); if (!G.includes(gun)) G.push(gun);
   const T = plan(), L = T.filter(r => gs(r.t) === gun).sort((a, c) => a.t - c.t);
-  const gecikmis = T.filter(r => !bitti(r) && r.t <= Date.now() && r.t > Date.now() - 2 * GUN).sort((a, c) => a.t - c.t);
-  const sr = gun === b && (gecikmis[0] || L.find(r => !bitti(r)));
   const bf = [];   // [hesap, video, [[platform, saat]]]: Buffer'dan ya da YouTube Studio'dan kendiliğinden çıkacaklar
   for (const v of D.videolar) for (const h of D.hesaplar) if (v.h[h.id]?.bf) {
     const x = Object.entries(yer(v, h.id).bf).filter(([, s]) => s.slice(0, 10) === gun).sort((a, c) => a[1].localeCompare(c[1]));
@@ -216,16 +214,15 @@ function ekranPlan() {
   bf.sort((a, c) => a[2][0][1].localeCompare(c[2][0][1]));
   const planli = new Set([...L.map(r => r.h), ...bf.map(x => x[0]), ...cik.map(x => x[0])]), bos = gun < b ? [] : D.hesaplar.filter(h => !planli.has(h.id)), dolacak = bos.filter(h => D.videolar.some(v => v.h[h.id] && dosyali(v))).length;
   const resim = (h, v, kz) => v ? `<i>${kp(v, kz)}${yz(h)}</i>` : `<i class="bs">${yz(h)}</i>`;
-  return `<div class="bas"><h1>${gun === b ? 'Bugün' : tr(gun, { weekday: 'long' })}<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(gun, { day: 'numeric', month: 'long', year: 'numeric' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}<button class="yuv" data-sekme="ayar" aria-label="Ayarlar">${DISLI}</button></div>` + uyarilar() +
+  return `<div class="bas"><h1>Takvim<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(gun, { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` +
     `<div class="gunler">${G.map(g => `<button data-gun="${g}" aria-pressed="${g === gun}" aria-label="${tr(g, { weekday: 'long', day: 'numeric', month: 'long' })}">${g === b ? 'Bugün' : tr(g, { weekday: 'short' })}<b>${+g.slice(8)}</b><i>${T.filter(r => gs(r.t) === g).slice(0, 5).map(r => `<s class="${bitti(r) ? 'p' : ''}"></s>`).join('')}</i></button>`).join('')}</div>` +
-    (sr ? `<section class="sira ${sr.t <= Date.now() ? 'gec' : ''}" style="--r:${H(sr.h).renk}">${kp(sr.v, sr.kz)}<div><span class="kalan">${sr.p.some(p => sr.y[p]?.d === 'g') ? 'Kontrol ediliyor' : sr.yk !== undefined ? 'Çıkmadı' : kalan(sr.t)}${gecikmis.length > 1 ? `, bekleyen ${gecikmis.length}` : ''}</span><time>${ss(sr.t)}</time><span class="hs">${yz(sr.h, 'm')}<span>${esc(sr.ha)}</span></span><h2>${esc(sr.b)}</h2><button class="dg g" data-ac="${sr.id}" ${sr.t <= Date.now() + 15 * DK ? 'data-hemen' : ''}>Paylaş</button></div></section>` : '') +
     (dolacak ? `<button class="dg a g buyuk" data-hazirla>${dolacak === D.hesaplar.filter(h => D.videolar.some(v => v.h[h.id] && dosyali(v))).length ? 'Günü benim için hazırla' : `Boş ${dolacak} hesabı doldur`}</button>` : '') +
     (L.length ? `<h2>Sen paylaşacaksın</h2><div class="gl">${L.map(r => `<button class="gs" data-ac="${r.id}">${resim(r.h, r.v, r.kz)}<span><b>${esc(r.ha)}</b><small>${esc(r.b)}</small><small>${r.p.join(', ')}</small></span><span class="sg"><time>${ss(r.t)}</time>${rozet(r)}</span></button>`).join('')}</div>` : '') +
     (bos.length ? `<h2>Video seç</h2><div class="hl">${bos.map(h => `<button data-eh="${h.id}" style="--r:${h.renk}">${yz(h.id)}${esc(h.ad)}</button>`).join('')}</div>` : '') +
     (bf.length ? `<h2>Kendiliğinden çıkacak</h2><div class="gl">${bf.map(([h, v, x]) => `<button class="gs" data-video="${v.id}">${v.u ? resim(h, v.id) : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(H(h).ad)}</b><small>${esc(v.b)}</small></span><span class="sg">${x.map(([p, s]) => `<span class="et n">${p} ${s.slice(11, 16)}</span>`).join('')}</span></button>`).join('')}</div>` : '') +
     (cik.length ? `<h2>Çıktı</h2><div class="gl">${cik.map(([h, v, x]) => `<button class="gs" data-video="${v.id}">${v.u ? resim(h, v.id) : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(H(h).ad)}</b><small>${esc(v.b)}</small></span><span class="sg">${x.map(p => `<span class="et p">${p}</span>`).join('')}</span></button>`).join('')}</div>` : '') +
     (L.length || bf.length || bos.length || cik.length ? '' : '<div class="bos"><p>Bu gün paylaşım yok.</p></div>') +
-    (gun < b ? '' : '<button class="dg c g" data-ekle>Bir hesaba ikinci video ekle</button>') + kopuk();
+    (gun < b ? '' : '<button class="dg c g" data-ekle>Bir hesaba ikinci video ekle</button>');
 }
 
 function videoListesi(h, k, dd, q) {
@@ -258,15 +255,40 @@ function ekranVideo() {
   return `<div class="bas"><h1>Videolar</h1><small>${L.length} video</small></div>${suzgec(sz)}<div class="ark"><input class="ara" id="q" type="search" placeholder="Video ara" aria-label="Video ara" value="${esc(sz.q)}">${konuSec(sz)}</div>${sz.h && L.length && !kalanSay(sz.h) ? `<button class="dg a g" data-eh="${sz.h}">Telefonumdan video ekle</button>` : ''}` +
     (L.length ? `<div class="vg">${L.slice(0, sinir).map(v => vkart(v, sz.h)).join('')}</div>${L.length > sinir ? '<button class="dg c g" data-daha>Daha fazla göster</button>' : ''}` : `<div class="bos"><p>${sz.h && sz.d === 's' && !sz.q ? `${esc(H(sz.h).ad)} için depoda bekleyen video yok. Videoyu telefonundan seçip paylaşabilirsin.` : 'Aradığın gibi bir video yok.'}</p>${sz.h ? `<button class="dg a" data-eh="${sz.h}">Paylaşım ekle</button>` : ''}</div>`);
 }
-function ekranHesap() {
-  return `<div class="bas"><h1>Hesaplar</h1><a class="dg c" href="../izlenme.html" target="_blank" rel="noopener">İzlenmeler</a></div><div class="hg">${D.hesaplar.map(h => {
-    const U = D.videolar.filter(v => v.h[h.id]), E = U.map(v => etiket(v, h.id)), kl = kalanSay(h.id), top = U.reduce((a, v) => a + (izle(v, h.id) || 0), 0);
-    const sn = Object.values(D.son[h.id] || {}).flat().map(x => x[0]).concat(plan().filter(r => r.h === h.id).flatMap(r => r.p.filter(p => tamam(r, p)).map(p => gs(r.y[p].t) + 'T' + ss(r.y[p].t)))).sort().pop();
-    return `<section class="hk" style="--r:${h.renk}"><div class="hed">${yz(h.id, 'l')}<div><b>${esc(h.ad)}</b><small>Son paylaşım: ${sn ? `${kisa(sn)} ${sn.slice(11)}` : 'bilinmiyor'}</small></div></div>` +
-      (U.length ? `<div class="say"><div><b>${E.filter(e => e.d === 'p').length}</b><span>paylaşıldı</span></div><div><b>${kl}</b><span>${kl ? 'kaldı' : 'depoda yok'}</span></div><div><b>${top ? top.toLocaleString('tr-TR') : '–'}</b><span>izlenme</span></div></div>` : '<p class="s">Videoları depoda yok. Paylaşırken telefonundan seçersin.</p>') +
-      `<div class="bag">${Object.entries(h.p).map(([p, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${p}</a>`).join('')}<button data-hsaat="${h.id}">Saat: ${saatler(h.id).join(', ')}</button>${U.length ? `<button data-hvid="${h.id}">Videoları</button>` : ''}</div></section>`;
-  }).join('')}</div>`;
+// Ana ekran: 10 hesap hep aynı sırada; her satırda bugünkü durumu tek cümleyle
+function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; en önemlisi başta
+  const b = bugun(), L = [];
+  for (const r of plan()) if (r.h === h) {
+    const g = gs(r.t);
+    if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? 'Şimdi paylaş' : `${ss(r.t)} sen paylaş`, r.b, r, V(r.v)]);
+    else if (bitti(r) && g === b) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
+  }
+  for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
+    const y = yer(v, h), x = Object.values(y.bf).filter(t => t.slice(0, 10) === b).sort()[0];
+    if (x) L.push([2, 'b', `${x.slice(11, 16)} otomatik`, v.b, null, v]); else if (Object.values(y.p).includes(b)) L.push([3, 'p', 'Çıktı', v.b, null, v]);
+  }
+  return L.sort((x, y) => x[0] - y[0]);
 }
+function ekranBugun() {
+  const S = D.hesaplar.map(h => [h, bugunku(h.id)]), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
+  return `<div class="bas"><h1>Bugün<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(bugun(), { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` + uyarilar() +
+    (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:${H(r.h).renk}">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? kalan(r.t) : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button></div></section>` : '') +
+    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], iz = x?.[1] === 'p' && x[5] ? izle(x[5], h.id) : 0; return `<button data-hesap="${h.id}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${x[1]}">${x[1] === 'p' && iz ? `Çıktı, ${iz.toLocaleString('tr-TR')}` : x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
+}
+let hsp = null;   // açık hesap sayfası: {h, d}
+function hesapCiz() {
+  const { h, d: dd } = hsp, x = H(h), b = bugun(), U = D.videolar.filter(v => v.h[h]), kalan_ = videoListesi(h, '', 's', '').filter(v => etiket(v, h).d === 's' && dosyali(v)), cikan = videoListesi(h, '', 'p', '');
+  const L = plan().filter(r => r.h === h && !bitti(r) && r.t > Date.now() - 2 * GUN).map(r => [r.t, V(r.v), r.b, `<time>${ss(r.t)}</time>${rozet(r)}`, `data-ac="${r.id}"`, r.p.join(', ')]);
+  for (const v of U) for (const g of new Set(Object.values(yer(v, h).bf).map(t => t.slice(0, 10)))) if (g >= b) { const B = Object.entries(yer(v, h).bf).filter(([, t]) => t.slice(0, 10) === g).sort((p, q) => p[1].localeCompare(q[1])); L.push([new Date(B[0][1]).getTime(), v, v.b, `<time>${B[0][1].slice(11, 16)}</time><span class="et b">Otomatik</span>`, `data-video="${v.id}"`, B.map(e => e[0]).join(', ')]); }
+  L.sort((p, q) => p[0] - q[0]);
+  const gunAdi = t => { const g = gs(t); return g < b ? 'Geciken' : g === b ? 'Bugün' : g === ileri(b, 1) ? 'Yarın' : tr(g, { day: 'numeric', month: 'long', weekday: 'long' }); };
+  let son = '';
+  const liste = dd === 'l' ? (L.length ? L.map(([t, v, ad, sag, ek, pl]) => { const g = gunAdi(t), bs = g !== son ? `<h3>${son = g, g}</h3>` : ''; return `${bs}<button class="gs" ${ek}>${v?.u ? `<i>${kp(v.id)}</i>` : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(ad)}</b><small>${pl}</small></span><span class="sg">${sag}</span></button>`; }).join('') : '<div class="bos"><p>Planlı video yok.</p></div>')
+    : (V_ => V_.length ? `<div class="vg">${V_.slice(0, sinir).map(v => vkart(v, h, dd === 's' ? `data-pv="${v.id}" data-ph="${h}"` : '')).join('')}</div>${V_.length > sinir ? '<button class="dg c g" data-daha>Daha fazla göster</button>' : ''}` : `<div class="bos"><p>${dd === 's' ? 'Bekleyen video yok. Telefonundan ekleyebilirsin.' : 'Henüz çıkan video yok.'}</p></div>`)(dd === 's' ? kalan_ : cikan);
+  ac(bas(esc(x.ad), '').replace('<div><h2>', `${yz(h, 'l')}<div style="flex:1;min-width:0"><h2>`) + `<button class="dg a g buyuk" data-eh="${h}">Video paylaş</button><div class="pl">${[['l', 'Planlı', L.length], ['s', 'Kalan', kalan_.length], ['p', 'Çıkan', cikan.length]].map(([k, ad, n]) => dugme('hd2', k, dd === k, `${ad} ${n}`)).join('')}</div><div>${liste}</div>` +
+    `<div class="bag" style="border-top:1px solid var(--cizgi);padding-top:14px">${Object.entries(x.p).map(([p, u]) => `<a class="dg c" href="${esc(u)}" target="_blank" rel="noopener">${p}</a>`).join('')}<button class="dg c" data-hsaat="${h}">Saat değiştir</button></div>`, 1);
+}
+
 function ekranAyar() {
   const i = Y && JSON.parse(Y.izinler());
   const sat = (a, b, c) => `<div class="ds"><span><b>${a}</b><br><small>${b}</small></span>${c}</div>`;
@@ -285,7 +307,7 @@ function ciz() {
   if (!D.hesaplar.length) return;
   $$('#nav button').forEach(b => b.dataset.sekme === sekme ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   const f = document.activeElement?.id === 'q' && document.activeElement.selectionStart, k = $$('.sz,.gunler,.hl', $('#ana')).map(x => x.scrollLeft), ay = ciz.s === sekme;
-  $('#ana').innerHTML = { plan: ekranPlan, video: ekranVideo, hesap: ekranHesap, ayar: ekranAyar }[sekme]();
+  $('#ana').innerHTML = { plan: ekranBugun, takvim: ekranPlan, video: ekranVideo, ayar: ekranAyar }[sekme]();
   if (ay) $$('.sz,.gunler,.hl', $('#ana')).forEach((x, i) => { x.scrollLeft = k[i] || 0; });
   if (Number.isInteger(f)) { const q = $('#q'); q?.focus(); q?.setSelectionRange(f, f); }
   ciz.s = sekme;
@@ -348,7 +370,7 @@ function duzenle(r, yeni) {
     const hz_ = $('#f_h', d); if (hz_) hz_.onchange = () => { const x = D.hazir[r.h][hz_.value]; if (!x) return; oku(); Object.assign(r, { b: x.b, m: { '': x.m }, yb: x.yb || x.b }); mp = ''; form(); tost('Metin yerleşti.'); };
     $('[data-degis]', d).onclick = () => { oku(); sec(r.h, v2 => { Object.assign(r, v2 ? { v: v2.id, b: v2.b, u: v2.u, m: vm(v2, r.h), yb: v2.yb, kz: 0, y: {} } : { v: null, b: 'Kendi videom', u: '', m: { '': '' }, kz: 0, y: {} }); mp = ''; form(); }); };
     const kaydet = () => { oku(); if (!Number.isFinite(r.t)) { tost('Gün ve saat seç.'); return false; } yaz(r); return true; };
-    $('[data-kaydet]', d).onclick = () => { if (kaydet()) { gun = gs(r.t); sekme = 'plan'; kapat(); tost(`${esc(r.ha)}: ${kisa(gun)} ${ss(r.t)} için hazır.`); } };
+    $('[data-kaydet]', d).onclick = () => { if (kaydet()) { gune(gs(r.t)); kapat(); tost(`${esc(r.ha)}: ${kisa(gun)} ${ss(r.t)} için hazır.`); } };
     const hemen = $('[data-hemen]', d); if (hemen) hemen.onclick = () => { oku(); r.t = Date.now(); yaz(r); paylasAc(r.id); };
     const pa = $('[data-paylasa]', d); if (pa) pa.onclick = () => { if (kaydet()) paylasAc(r.id); };
     const si = $('[data-sil]', d); if (si) si.onclick = () => { yaz({ ...P.get(r.id), sil: 1 }); if (Y) Y.sil(r.id); kapat(); tost('Plandan silindi.'); };
@@ -570,7 +592,7 @@ async function abone() {
   } catch (e) { console.warn('bildirim', e); }
 }
 // Başka eşitleme sürüyorsa esitle hemen döner; yeni kayıt gelene kadar yeniden denenir. bek silinir: donus() önceki paylaşımın ekranını bunun üstüne açmasın
-window.yerelAc = ad => { if (!hazir) { yerelBek = ad; return; } const id = ad.replace('!', ''), hemen = id !== ad; delete cihaz.bek; sekme = 'plan'; if (id.startsWith('ozet-')) { gun = id.slice(5); kapat(); ciz(); veriYukle(1); return; } const r = P.get(id); if (r) { gun = gs(r.t); ciz(); paylasAc(id, hemen); } else (async () => { for (let i = 0; i < 12 && !P.get(id); i++) { await esitle(); if (!P.get(id)) await new Promise(o => setTimeout(o, 500)); } P.get(id) ? paylasAc(id, hemen) : tost('Bu paylaşım planda yok.'); })(); };
+window.yerelAc = ad => { if (!hazir) { yerelBek = ad; return; } const id = ad.replace('!', ''), hemen = id !== ad; delete cihaz.bek; sekme = 'plan'; if (id.startsWith('ozet-')) { gun = id.slice(5); sekme = 'takvim'; kapat(); ciz(); veriYukle(1); return; } const r = P.get(id); if (r) { gune(gs(r.t)); ciz(); paylasAc(id, hemen); } else (async () => { for (let i = 0; i < 12 && !P.get(id); i++) { await esitle(); if (!P.get(id)) await new Promise(o => setTimeout(o, 500)); } P.get(id) ? paylasAc(id, hemen) : tost('Bu paylaşım planda yok.'); })(); };
 let yerelBek = null, hazir = false;
 
 /* ---------- olaylar ---------- */
@@ -590,7 +612,9 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button,a,summary'); if (!b) return; const s = b.dataset;
   if ('kapat' in s) return kapat();
   if ('kop' in s) return kopyala(s.kop).then(o => tost(o ? `${s.ad} kopyalandı.` : 'Kopyalanamadı.'));
-  if (s.sekme) { sekme = s.sekme; sinir = 60; ciz(); scrollTo(0, 0); }
+  if (s.hesap) { hsp = { h: s.hesap, d: 'l' }; gun = bugun(); sinir = 60; hesapCiz(); if (!plan().some(r => r.h === s.hesap && !bitti(r)) && !$('.gs', d)) { hsp.d = 's'; hesapCiz(); } }
+  else if (s.hd2) { hsp.d = s.hd2; sinir = 60; hesapCiz(); }
+  else if (s.sekme) { sekme = s.sekme; sinir = 60; ciz(); scrollTo(0, 0); }
   else if (s.gun) { gun = s.gun; ciz(); }
   else if (s.ac) { const r = P.get(s.ac); r.t > Date.now() + 30 * DK && !Object.keys(r.y).length && !b.closest('.sira') ? duzenle(r) : paylasAc(s.ac, 'hemen' in s); }
   else if ('hazirla' in s) hazirla();
@@ -601,9 +625,8 @@ document.addEventListener('click', e => {
   else if (s.video) videoAc(s.video);
   else if (s.pv) { const g = gun < bugun() ? bugun() : gun; $('video', d)?.pause(); duzenle(bosPlatform(yeniKayit(s.ph, V(s.pv), uygunSaat(s.ph, g))), 1); }
   else if ('sh' in s || 'sd' in s || 'sk' in s) { const f = d.open ? sc : sz; if ('sh' in s) { f.h = s.sh; f.k = ''; if (f.d === 'n') f.d = 's'; if (!d.open && f.h) f.d = f.d === 's' && !kalanSay(f.h) ? 'p' : f.d; } if ('sd' in s) { f.d = s.sd; if (s.sd === 'n') f.k = ''; } if ('sk' in s) f.k = s.sk; sinir = 60; d.open ? secCiz() : ciz(); }
-  else if ('daha' in s) { sinir += 120; ciz(); }
+  else if ('daha' in s) { sinir += 120; hsp ? hesapCiz() : ciz(); }
   else if (s.hsaat) hesapSaat(s.hsaat);
-  else if (s.hvid) { sekme = 'video'; sz = { h: s.hvid, k: '', d: 's', q: '' }; ciz(); scrollTo(0, 0); }
   else if ('gecis' in s) gecisAc();
   else if (s.izin) s.izin === 'web' ? webBildirim() : Y.izinIste(s.izin);
   else if ('link' in s) kopyala(`${location.origin}${location.pathname}#k=${anahtar}`).then(o => tost(o ? 'Link kopyalandı. Diğer cihazda aç, kimseyle paylaşma.' : 'Kopyalanamadı.'));
@@ -638,7 +661,7 @@ function donus() {
 window.yerelDondu = donus;
 document.addEventListener('visibilitychange', donus);
 addEventListener('online', esitle);
-setInterval(() => { if (!document.hidden) { esitle(); if (sekme === 'plan' && !d.open) ciz(); } }, 30e3);
+setInterval(() => { if (!document.hidden) { esitle(); if ('plan takvim'.includes(sekme) && !d.open) ciz(); } }, 30e3);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { });
   navigator.serviceWorker.addEventListener('message', e => window.yerelAc(e.data));
