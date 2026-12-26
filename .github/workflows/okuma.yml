@@ -1,0 +1,15 @@
+on: {push: {branches: [merkez-okuma]}}
+permissions: {contents: read}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env: {CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}"}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          cd t; (npx --yes wrangler@4 dev --remote --port 8799 > /tmp/w.log 2>&1 &)
+          for i in $(seq 1 60); do curl -s -m 40 localhost:8799/ -o /tmp/o && [ -s /tmp/o ] && break; sleep 2; done; cat /tmp/o; echo; tail -5 /tmp/w.log | cut -c1-300
+      - if: always()
+        run: |
+          curl -s "https://www.instagram.com/reel/DhazoLfMiTQ/embed/captioned/" -A "Mozilla/5.0" -o /tmp/c; wc -c /tmp/c; grep -c "anahtar var" /tmp/c || true; grep -oE 'class="Caption".{0,600}' /tmp/c | head -2
