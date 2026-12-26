@@ -30,6 +30,7 @@ public class Dokun extends AccessibilityService {
     final List<List<String>> bilinen = new ArrayList<>();
     Intent aktar;
     android.view.View serit;
+    final Set<String> onceki = new HashSet<>();   // liste açılmadan önce ekranda olanlar: liste ancak yeni gelen satırlarda aranır
     int adim, deneme, tur, kaydir;
     long basladi, t, geriT;
 
@@ -88,17 +89,23 @@ public class Dokun extends AccessibilityService {
             if (kendi && gecen > 500 && ustte(L, boy)) { h.postDelayed(() -> { if (serit == Serit.acik) Serit.simdi.run(); }, 500); return true; }
             if (kendi && gecen > 1300 || gecen > 4000) { listeyiAc(L, sekme, boy); gec(2); }
         } else if (adim == 2) {   // hesap listesi
-            boolean liste = L.stream().anyMatch(o -> EKLE.matcher(o.m).find()) || bilinen.stream().filter(a -> L.stream().anyMatch(o -> esit(o.m, a))).count() >= 2;
-            Oge o = !liste ? null : L.stream().filter(x -> esit(x.m, hedef)).reduce((a, b) -> b).orElse(null);
+            List<Oge> yeni = new ArrayList<>(L); yeni.removeIf(o -> onceki.contains(imza(o)));
+            boolean liste = yeni.stream().anyMatch(o -> EKLE.matcher(o.m).find() || bilinen.stream().anyMatch(a -> esit(o.m, a)));
+            Oge o = yeni.stream().filter(x -> esit(x.m, hedef)).reduce((a, b) -> b).orElse(null);
             if (o != null && gecen > 500) { bas(o); gec(3); }
-            else if (liste && gecen > 900 && kaydir < 8) { kaydir++; for (int i = L.size() - 1; i >= 0; i--) if (L.get(i).n.isScrollable() && L.get(i).n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) break; gec(2); }
-            else if (gecen > 2500) { deneme++; listeyiAc(L, sekme, boy); gec(2); }
+            else if (liste && gecen > 900 && kaydir < 12 && kaydir(L)) { kaydir++; gec(2); }
+            else if (gecen > 2500) {   // liste gelmedi: başka yoldan. Tanınmayan bir şey açıldıysa üstüne basılmaz, kapatılıp profile dönülür
+                deneme++;
+                if (yeni.stream().filter(x -> !x.m.isEmpty()).count() > 1) { performGlobalAction(GLOBAL_ACTION_BACK); gec(0); } else { listeyiAc(L, sekme, boy); gec(2); }
+            }
         } else if (gecen > 1800) { if (++tur > 2) { olmadi(L); return true; } deneme = kaydir = 0; gec(0); }   // hesap değişti: profili yeniden aç ve adını doğrula
         return false;
     }
 
     /** Uygulamalar listeyi farklı yerden açıyor; sırayla denenir. */
     void listeyiAc(List<Oge> L, Oge sekme, int boy) {
+        onceki.clear(); kaydir = 0;
+        for (Oge o : L) onceki.add(imza(o));
         for (int i = 0; i < 4; i++, deneme++) {
             int k = platform.equals("YouTube") ? new int[]{2, 0, 1, 3}[deneme % 4] : deneme % 4;
             if (k == 0 && sekme != null && uzunBas(sekme)) return;
@@ -106,6 +113,13 @@ public class Dokun extends AccessibilityService {
             if (k == 2) for (Oge o : L) if (DEGIS.matcher(o.m).find()) { bas(o); return; }
             if (k == 3) for (Oge o : L) if (o.r.centerY() < boy * .15 && bilinen.stream().anyMatch(a -> esit(o.m, a))) { bas(o); return; }   // profilin tepesindeki kullanıcı adı
         }
+    }
+
+    static String imza(Oge o) { return o.m + o.r.toShortString(); }
+
+    static boolean kaydir(List<Oge> L) {
+        for (int i = L.size() - 1; i >= 0; i--) if (L.get(i).n.isScrollable() && L.get(i).n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) return true;
+        return false;
     }
 
     boolean ustte(List<Oge> L, int boy) {

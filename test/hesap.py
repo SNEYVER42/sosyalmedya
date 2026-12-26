@@ -44,13 +44,13 @@ js("document.querySelector('[data-gecis]').click()"); time.sleep(1); foto('2-izi
 js("Yerel.izinIste('dokun')"); time.sleep(4); foto('3-android-izin'); print(sh('settings','put','secure','enabled_accessibility_services',P+'/'+P+'.Dokun'),sh('settings','put','secure','accessibility_enabled','1')); time.sleep(3)
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); tamam('izin görüldü',js('JSON.parse(Yerel.izinler()).dokun')); foto('4-izin-var'); tamam('üstte görünme izni istenmiyor',not js('JSON.parse(Yerel.izinler()).ustte'))
 n=[0]
-def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=30,cek=None):
-    n[0]+=1; id=f'h{n[0]}'
+def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=30,cek=None,ytb=0):
+    n[0]+=1; id=f'h{n[0]}'; mod=mod or 'normal'; sh('am','force-stop',paket)
     sh('am','start','-W','-n',paket+'/sahte.Ana','--es','hesap',acik,'--es','mod',"'"+mod+"'"); sh('input','keyevent','HOME'); sh('logcat','-c')
     kayit(id,-1,h=h,ha=ad,p=[plat]); sh('am','start','-n',P+'/.Ana','--es','id',id); time.sleep(3)
     bekle("!!document.querySelector('[data-gonder]')&&document.querySelector('#d').innerText.includes('%s')"%ad,120)
     if cek: foto(cek+'-once')
-    s=time.time(); js("document.querySelector('[data-gonder]').click()"); L=''
+    s=time.time(); js("document.querySelector('[data-gonder]').click()" if not ytb else "Yerel.paylasHesap('%s','%s','m','b','YouTube|%s','%s')"%(id,paket,h,ad)); L=''
     while time.time()-s<bek:
         time.sleep(1); L=sh('logcat','-d','-s','SAHTE:V')
         if cek and time.time()-s>3: foto(cek); cek=None
@@ -61,7 +61,7 @@ tamam('Merak: yalnız gerçek dokunuşla açılan liste','Al hesap=merak' in pay
 tamam('Gizli: liste tepedeki addan açılıyor','Al hesap=gizli' in paylas('gizli','Gizli Dosya','baslik','rnd'))
 tamam('Evin: araya giren pencere kapandı','Al hesap=evin' in paylas('evin','Evin Sesi','acilir','rnd'))
 L=paylas('nur','Nur Yolu','','nur'); tamam('Nur: hesap zaten açıktı, listeye girmeden aktardı','Al hesap=nur' in L and 'liste' not in L)
-L=paylas('rnd','Randomania','','merak',YT,'YouTube',cek='7-youtube'); tamam('YouTube: listeden seçti',L and 'Al hesap=rnd' in L)
+L=paylas('rnd','Randomania','','merak','com.zhiliaoapp.musically',cek='7-youtube',ytb=1); tamam('YouTube: listeden seçti',L and 'Al hesap=rnd' in L)
 L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b-tiktok'); tamam('TikTok: listeden seçti',L and 'Al hesap=nur' in L)
 L=paylas('bunu','Bunu Biliyor musun','bozuk','rnd',bek=34); foto('8-bozuk'); tamam('liste açılmayınca yanlış hesaba aktarmadı','Al hesap' not in L); print(js('Yerel.dokunKayit()'))
 sh('input','tap','934','375'); time.sleep(3); L=sh('logcat','-d','-s','SAHTE:V'); tamam('elle Aktar çalışıyor','Al hesap=' in L); foto('9-elle')

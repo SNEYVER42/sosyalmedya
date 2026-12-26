@@ -33,7 +33,7 @@ public class Ana extends Activity {
       View b = new View(this); b.setContentDescription(m); alt.addView(b, new LinearLayout.LayoutParams(0, -1, 1));
       if (m.equals("Siz") || m.equals("Profil")) {
         b.setOnClickListener(v -> kok.postDelayed(() -> ciz(true), 600));
-        if (mod.isEmpty() || mod.equals("acilir")) b.setOnLongClickListener(v -> { liste(); return true; });
+        if (mod.equals("normal") || mod.equals("acilir")) b.setOnLongClickListener(v -> { liste(); return true; });
         if (mod.equals("jest")) { GestureDetector g = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() { @Override public void onLongPress(MotionEvent e) { liste(); } }); b.setOnTouchListener((v, e) -> { g.onTouchEvent(e); return false; }); }
       } else b.setOnClickListener(v -> { });
     }
@@ -42,7 +42,7 @@ public class Ana extends Activity {
   }
   void liste() {
     FrameLayout o = new FrameLayout(this); o.setBackgroundColor(0x88000000); ScrollView s = new ScrollView(this); s.setBackgroundColor(-1); o.addView(s, new FrameLayout.LayoutParams(-1, 900, 80)); LinearLayout l = new LinearLayout(this); l.setOrientation(1); s.addView(l);
-    for (String[] x : H) { LinearLayout r = new LinearLayout(this); r.setOrientation(1); y(r, yt() ? x[2] : x[1], 40); if (yt()) y(r, "@" + x[1], 0); r.setOnClickListener(v -> { getSharedPreferences("s", 0).edit().putString("h", x[0]).commit(); Log.i("SAHTE", "hesap degisti " + x[0]); kok.postDelayed(() -> ciz(false), 1500); }); l.addView(r); }
+    for (String[] x : H) { LinearLayout r = new LinearLayout(this); r.setOrientation(1); y(r, yt() ? x[2] : x[1], 40); if (yt()) y(r, "@" + x[1], 0); r.setOnClickListener(v -> { getSharedPreferences("s", 0).edit().putString("h", x[0]).commit(); Log.i("SAHTE", "hesap degisti " + x[0]); kok.postDelayed(() -> ciz(false), 1500); }); l.addView(r); if (!yt() && x[0].equals("bunu")) y(l, "Önerilen", 40); }
     y(l, "Hesap ekle", 40); kok.addView(o); Log.i("SAHTE", "liste acildi");
   }
 }
