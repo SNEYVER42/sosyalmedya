@@ -1,0 +1,36 @@
++ A=https://sneyver42.github.io/sosyalmedya/merkez/paylasim-merkezi.apk
++ curl -sIL https://sneyver42.github.io/sosyalmedya/merkez/paylasim-merkezi.apk
++ grep -i 'HTTP\|content-type\|length'
+HTTP/2 200 
+content-type: application/vnd.android.package-archive
+content-length: 45704
++ curl -sL -o /tmp/canli.apk https://sneyver42.github.io/sosyalmedya/merkez/paylasim-merkezi.apk
++ sha256sum /tmp/canli.apk
+8f346ef15ee042de504b5a00a1b4690042a2e537ce693365f4bcbac4bdde5677  /tmp/canli.apk
++ adb logcat -c
++ adb uninstall tr.sneyver.paylasim
+Success
++ adb install -r test/eski.apk
+Performing Streamed Install
+Success
++ adb install -r /tmp/canli.apk
+Performing Streamed Install
+Success
++ adb shell dumpsys package tr.sneyver.paylasim
++ grep versionCode
+    versionCode=4 minSdk=29 targetSdk=35
++ adb shell am start -W -n tr.sneyver.paylasim/.Ana
+Starting: Intent { cmp=tr.sneyver.paylasim/.Ana }
+Status: ok
+LaunchState: COLD
+Activity: tr.sneyver.paylasim/.Ana
+TotalTime: 1401
+WaitTime: 1404
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ adb shell pidof tr.sneyver.paylasim
+6157
++ adb logcat -d
++ grep -E 'FATAL|AndroidRuntime: '
++ head

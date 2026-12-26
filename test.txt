@@ -1,0 +1,111 @@
+tent { act=android.intent.action.VIEW dat=paylasimmerkezi://bagla/... pkg=tr.sneyver.paylasim }
+Status: ok
+LaunchState: COLD
+Activity: tr.sneyver.paylasim/.Ana
+TotalTime: 4330
+WaitTime: 4336
+Complete
+
+foto 0-agsiz
+TAMAM ağ yokken açıldı, ağ gelince kendiliğinden bağlandı ve eşitlendi
+foto 1-acilis
+izinler {"bildirim":true,"alarm":true,"pil":false,"gecis":false,"ustte":false} sürüm 5 webview Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36
+TAMAM anahtar adreste kalmadı
+foto 2-plan
+alarm:merak alarm:bunu alarm:gizli alarm:rnd alarm:anim alarm:esnaf alarm:nur alarm:kukla alarm:tutar alarm:evin alarm:alarm1 sistemde:2
+TAMAM alarm kuruldu
+süreç '3832\n'
+TAMAM uygulama kapalıyken bildirim geldi (60 sn)
+foto 3-bildirim
+TAMAM bildirime dokununca paylaşım ekranı açıldı
+foto 4-paylas
+TAMAM video telefona indi
+durum {"d":"hazir","y":0}
+--------- beginning of main
+12-26 15:19:21.642  4769  4769 I SAHTE   : Al hesap=yok uri=content://media/external/video/media/1000000018 boyut=9912235 tur=video/mp4 metin=Deneme metni|ikinci satır baslik=Moai Gövdeleri
+
+TAMAM Reels ekranına gitti, dosya tam okundu
+foto 5-sahte
+foto 6-donus
+dönüş Gizli Dosya
+Bugün 15:19
+Moai Gövdeleri
+Paylaş’a basınca metin kopyalanır, açıklama kutusuna yapıştırırsın.
+Instagram’da aranıyor
+Yayınladıysan birazdan kendiliğinden işaretlenir.
+Evet, yayınladım
+Hayır, yayınlamadım
+Yeniden kontrol et
+Metni kopyala
+Kapağı kayd
+TAMAM geri dönünce paylaşıldı saymadı
+okunan sayfa uzunlukları [161454, 161143]
+Instagram 0 []
+HATA  Instagram sayfası telefonda okundu
+TikTok 291108 [[1798224291,"x/video/7723314521506483457","Yusuf soğuk demlemeyi çözdü: beklettikçe pahalanıyor ☕🧊 Siz soğuk kahveye 180 lira verir misiniz? 👇 Bu video yapay zekâ araçlarıyla üretilmiştir. #esnafsokağı #animasyon #komedi #mahalle #esnaf #yapayzeka #reels"],[1798135089,"x/video/7722931404551605525","Kargolar bakkala bırakılır, kira da bakkala ödenir 📦 Sizin kargoları kim teslim alıyor? 👇 Bu video yapay zekâ araçlarıyla üretilmiştir. #esnafsokağı #animasyon #komedi #mahalle #esnaf #yapayzeka #reels"]]
+TAMAM TikTok sayfası telefonda okundu
+YouTube 19021 [[1798217979,"https://www.youtube.com/shorts/pLnqVcmLoW4","826 milyar lira kaç tır eder? 🚛 #shorts"],[1798135296,"https://www.youtube.com/shorts/5KF7fqDIwjc","Şemsiyesi yok, leğeni var ☔ Sonunda ne icat etti? #shorts"]]
+TAMAM YouTube sayfası telefonda okundu
+kapak True
+TAMAM kapak galeride
+Row: 0 _display_name=deneme-kapak.jpg, width=1080, height=1920
+
+TAMAM evet deyince işaretlendi, alarm kalktı
+video silindi mi {"d":"yok","y":0}
+foto 7-tamam
+Running job [FORCED]
+
+alarm:merak alarm:bunu alarm:gizli alarm:rnd alarm:anim alarm:esnaf alarm:nur alarm:kukla alarm:tutar alarm:evin alarm:pcden sistemde:2
+TAMAM uygulama kapalıyken PC planı alındı
+foto 8-ertele
+TAMAM 30 dk ertele sunucuya işlendi
+[{'id': 'erte', 't': 1798300326356, 'b': 'Moai Gövdeleri', 'ha': 'Gizli Dosya', 'u': 'https://raw.githubusercontent.com/SNEYVER42/randomania-videos/main/final/s23_moai_govdeleri.mp4', 'v': 'r-s23_moai_govdeleri'}]
+ 
+izin {"bildirim":true,"alarm":true,"pil":false,"gecis":true,"ustte":true}
+{'hazir': ['Instagram|rnd', 'Instagram|gizli'], 'bilinmeyen': [{'k': '0|com.instagram.android|1|nur|10209', 'p': 'Instagram', 'm': 'Zeynep\nseni takip etmeye basladi'}], 'son': ['Instagram: soruluyor\nüst: \nyazı: Zeynep\nseni takip etmeye basladi\nkanal: ku3 grup: u3', 'Instagram: özet, atlandı\nüst: \nyazı: \nkanal: ku2 grup: u2', 'Instagram: gizli\nüst: \nyazı: (gizli.dosya.tv) veli\nyorum yapti\nkanal: ku2 grup: u2', 'Instagram: rnd\nüst: randomaniatr\nyazı: ali\nvideonu begendi\nkanal: ku1 grup: u1']}
+TAMAM bildirimden iki hesap tanındı, biri soruldu
+foto 9-gecis
+{"hazir":["Instagram|rnd","Instagram|gizli","Instagram|nur"],"bilinmeyen":[],"son":["Instagram: soruluyor\nüst: \nyazı: Zeynep\nseni takip etmeye basladi\nkanal: ku3 grup: u3","Instagram: özet, atlandı\nüst: \nyazı: \nkanal: ku2 grup: u2","Instagram: gizli\nüst: \nyazı: (gizli.dosya.tv) veli\nyorum yapti\nkanal: ku2 grup: u2","Instagram: rnd\nüst: randomaniatr\nyazı: ali\nvideonu begendi\nkanal: ku1 grup: u1"]}
+TAMAM seçilen hesap hazır oldu
+{'hazir': ['Instagram|gizli', 'Instagram|nur', 'Instagram|rnd'], 'bilinmeyen': [], 'son': []}
+TAMAM bildirimler silinip uygulama kapandıktan sonra geçişler duruyor
+foto 10-paylas-oto
+foto 11-serit
+TAMAM tek dokunuşla Gizli Dosya hesabına geçti
+--------- beginning of main
+12-26 15:22:46.378  4769  4769 I SAHTE   : hesap degisti gizli
+12-26 15:22:52.360  4769  4769 I SAHTE   : Al hesap=gizli uri=content://media/external/video/media/1000000025 boyut=9912235 tur=video/mp4 metin=Deneme metni|ikinci satır baslik=Moai Gövdeleri
+
+TAMAM geçişten sonra video doğru hesaba aktarıldı
+foto 12-aktarildi
+foto 13-durdur
+TAMAM Durdur aktarmayı durdurdu
+foto 14-elle
+TAMAM Profili aç yok, tek düğme
+foto 15-elle-serit
+TAMAM Instagram açıldı, şerit kendiliğinden aktarmadan bekliyor
+bulunamadı Aktar ['Sahte Instagram&#10;&#10;Açık hesap:&#10;evin', 'Ana']
+foto 16-elle-aktar
+--------- beginning of main
+12-26 15:23:33.980  4769  4769 I SAHTE   : hesap degisti evin
+12-26 15:23:38.221  4769  4769 I SAHTE   : Al hesap=evin uri=content://media/external/video/media/1000000026 boyut=9912235 tur=video/mp4 metin=Deneme metni|ikinci satır baslik=Moai Gövdeleri
+
+TAMAM Aktar ile video seçilen hesaba gitti
+{'hazir': ['Instagram|gizli', 'Instagram|nur', 'Instagram|rnd', 'Instagram|merak', 'Instagram|bunu'], 'bilinmeyen': [{'k': '0|com.instagram.android|1|x1|10209', 'p': 'Instagram', 'm': 'paylaşım: evin.sesi\nFdnb'}], 'son': ['Instagram: soruluyor\nüst: \nyazı: paylaşım: evin.sesi\nFdnb\nkanal: kDIRECT grup: DIRECT', 'Instagram: listede olmayan hesap, atlandı\nüst: \nyazı: hediyecim.meg: Hasret Buran\nKapıda ödeme var mı\nkanal: kDIRECT grup: DIRECT', 'Instagram: özet, atlandı\nüst: \nyazı: \nkanal: kDIRECT grup: DIRECT', 'Instagram: bunu\nüst: \nyazı: bunu.biliyor.musun.tr: randomaniatr\nselam\nkanal: kDIRECT grup: DIRECT', 'Instagram: merak\nüst: \nyazı: (merak.kosesi.tr) paylaşım: randomaniatr\nH\nkanal: kDIRECT grup: DIRECT']}
+TAMAM alan hesaplar başlıktan tanındı
+TAMAM listede olmayan hesap karışmadı, sorulmadı
+TAMAM alanı yazmayan bildirim soruldu
+foto 17-soru
+TAMAM Aç, gör bildirimin hesabını açtı
+TAMAM Gizli Dosya kendi hesabına geçti
+TAMAM Merak Köşesi kendi hesabına geçti
+TAMAM Bunu Biliyor musun kendi hesabına geçti
+TAMAM Randomania hâlâ kendi hesabına geçiyor
+--------- beginning of system
+12-26 15:24:47.833   562  1006 W ActivityTaskManager: startActivity called from non-Activity context; forcing Intent.FLAG_ACTIVITY_NEW_TASK for: Intent { dat=ig://rnd/... cmp=com.instagram.android/sahte.Ana (has extras) }
+
+alarm:merak alarm:bunu alarm:gizli alarm:rnd alarm:anim alarm:esnaf alarm:nur alarm:kukla alarm:tutar alarm:evin alarm:pcden alarm:erte alarm:gec1 alarm:elle1 alarm:gergizli alarm:germerak alarm:gerbunu alarm:grup1 sistemde:16 -> alarm:merak alarm:bunu alarm:gizli alarm:rnd alarm:anim alarm:esnaf alarm:nur alarm:kukla alarm:tutar alarm:evin alarm:pcden alarm:erte alarm:gec1 alarm:elle1 alarm:gergizli alarm:germerak alarm:gerbunu alarm:grup1 sistemde:16
+TAMAM yeniden başlatınca alarmlar geri kuruldu
+TAMAM çökme yok
+
+SONUC hata sayısı 1 ['Instagram sayfası telefonda okundu']

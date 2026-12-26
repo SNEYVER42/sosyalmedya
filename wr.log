@@ -1,0 +1,66 @@
+
+ ⛅️ wrangler 4.177.0
+────────────────────
+Your Worker has access to the following bindings:
+Binding                                                            Resource                  Mode
+env.PLAN (Plan)                                                    Durable Object            local
+env.SITE ("http://10.0.2.2:8123")                                  Environment Variable      local
+env.ANAHTAR_OZET ("f3149b0e65c41a93e83bf580b0ca0837d00c4...")      Environment Variable      local
+
+⎔ Starting local server...
+[wrangler:info] Ready on http://0.0.0.0:8787
+[wrangler:info] - http://127.0.0.1:8787
+[wrangler:info] - http://10.1.0.121:8787
+[wrangler:info] GET / 401 Unauthorized (15ms)
+[wrangler:info] OPTIONS /esitle 200 OK (20ms)
+[wrangler:info] GET /alarm 200 OK (24ms)
+[wrangler:info] POST /esitle 200 OK (24ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (9ms)
+[wrangler:info] OPTIONS /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (15ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (24ms)
+[wrangler:info] POST /esitle 200 OK (22ms)
+[wrangler:info] POST /esitle 200 OK (7ms)
+[wrangler:info] GET /alarm 200 OK (7ms)
+[wrangler:info] POST /esitle 200 OK (7ms)
+[wrangler:info] GET /alarm 200 OK (8ms)
+[wrangler:info] POST /ertele 200 OK (23ms)
+[wrangler:info] GET /alarm 200 OK (6ms)
+[wrangler:info] OPTIONS /esitle 200 OK (8ms)
+[wrangler:info] POST /esitle 200 OK (8ms)
+[wrangler:info] POST /esitle 200 OK (14ms)
+[wrangler:info] POST /esitle 200 OK (18ms)
+[wrangler:info] POST /esitle 200 OK (11ms)
+[wrangler:info] OPTIONS /esitle 200 OK (20ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (24ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (20ms)
+[wrangler:info] POST /esitle 200 OK (13ms)
+[wrangler:info] POST /esitle 200 OK (19ms)
+[wrangler:info] POST /esitle 200 OK (10ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (25ms)
+[wrangler:info] POST /esitle 200 OK (7ms)
+[wrangler:info] POST /esitle 200 OK (6ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (11ms)
+[wrangler:info] POST /esitle 200 OK (7ms)
+[wrangler:info] POST /esitle 200 OK (11ms)
+[wrangler:info] POST /esitle 200 OK (19ms)
+[wrangler:info] POST /esitle 200 OK (19ms)
+[wrangler:info] POST /esitle 200 OK (8ms)
+[wrangler:info] POST /esitle 200 OK (17ms)
+[wrangler:info] POST /esitle 200 OK (16ms)
+[wrangler:info] POST /esitle 200 OK (15ms)
+[wrangler:info] POST /esitle 200 OK (10ms)
+[wrangler:info] POST /esitle 200 OK (8ms)
+[wrangler:info] POST /esitle 200 OK (22ms)
+[wrangler:info] POST /esitle 200 OK (22ms)
+[wrangler:info] GET /alarm 200 OK (9ms)
