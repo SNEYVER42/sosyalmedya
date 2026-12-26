@@ -1,0 +1,8 @@
+on: {push: {branches: [merkez-deneme]}}
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: merkez-deneme}
+      - run: python3 dene.py
