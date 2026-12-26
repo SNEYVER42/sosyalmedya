@@ -32,7 +32,8 @@ class Serit {
         for (int i = 0; i < SANIYE; i++) { int k = SANIYE - i; h.postDelayed(() -> git.setText("Şimdi (" + k + ")"), i * 1000L); }
         h.postDelayed(son, SANIYE * 1000L);
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
-        p.gravity = Gravity.BOTTOM; p.y = (int) (90 * d); p.horizontalMargin = .03f; p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
+        p.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL; p.y = (int) (130 * d);   // sistemin pano önizlemesinin üstünde
+        p.width = (int) (c.getResources().getDisplayMetrics().widthPixels * .94f);
         c.getSystemService(WindowManager.class).addView(l, p);
     }
 

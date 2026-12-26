@@ -182,6 +182,7 @@ public class Ana extends Activity {
             for (String p : paket.equals("com.zhiliaoapp.musically") ? new String[]{paket, "com.ss.android.ugc.trill"} : new String[]{paket}) {
                 Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").setPackage(p).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, metin).putExtra(Intent.EXTRA_SUBJECT, baslik).putExtra(Intent.EXTRA_TITLE, baslik)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                i.setIdentifier(Long.toString(System.currentTimeMillis()));   // aynı uygulamaya ikinci paylaşım "aynı istek" sayılıp yalnız öne getirilmesin
                 i.setClipData(ClipData.newUri(getContentResolver(), "video", u));
                 java.util.List<ResolveInfo> l = pm.queryIntentActivities(i, 0);
                 if (l.isEmpty()) continue;
