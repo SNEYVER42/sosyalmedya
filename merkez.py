@@ -184,7 +184,7 @@ def topla(simdi, izl, boyut):
                 l = {s: u for s, u in (("YouTube", x.get("y") and "https://youtu.be/" + x["y"]), ("TikTok", x.get("tt") and ADRES[k["ad"]]["TikTok"].rstrip("/") + "/video/" + x["tt"]), ("Instagram", x.get("ig") and f"https://www.instagram.com/reel/{x['ig']}/")) if u and s in x["p"]}
                 i = "y-" + (x.get("y") or x.get("tt") or x.get("ig") or "")
                 if len(i) > 2:
-                    V["", i] = {"id": i, "b": x["b"], "k": "Yayındakiler", "l": l, "iz": {h: iz}, "kp": x.get("kapak") or x.get("y") and f"https://i.ytimg.com/vi/{x['y']}/hqdefault.jpg", "h": {h: {"p": {s: x["t"][:10] for s in x["p"]}}}, "m": {}}
+                    V["", i] = {"id": i, "b": x["b"], "k": "Yayındakiler", "l": l, "iz": {h: iz}, "ip": {h: x.get("no", {})}, "kp": x.get("kapak") or x.get("y") and f"https://i.ytimg.com/vi/{x['y']}/hqdefault.jpg", "h": {h: {"p": {s: x["t"][:10] for s in x["p"]}}}, "m": {}}
             if v:
                 v.setdefault("iz", {})[h] = iz
                 if x.get("no"):

@@ -141,6 +141,8 @@ public class Ana extends Activity {
             synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).put("son", new JSONArray(new java.util.ArrayList<>(Gecis.son))).toString(); }
         }
         /** Son başarısız hesap seçiminde ekranda ne vardı */
+        /** Instagram profilinde okunan izlenmeler: {"Instagram|rnd":{t,s:["1.234",…]}} */
+        @JavascriptInterface public String olcumler() { return Alarm.kutu(c).getString("olcum", "{}"); }
         @JavascriptInterface public void etiketler(String e) { etiket = e; }
         @JavascriptInterface public String dokunKayit() { return Alarm.kutu(c).getString("dokunKayit", ""); }
         @JavascriptInterface public void hesaplar(String j) { Alarm.kutu(c).edit().putString("hesaplar", j).apply(); }
