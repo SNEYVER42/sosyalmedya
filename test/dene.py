@@ -64,7 +64,7 @@ bekle("!!document.querySelector('[data-gonder]')",120); time.sleep(1); foto('4-p
 print('durum',js("Yerel.indirme('alarm1')"))
 js("window.__g=[];const o=sayfaGeldi;window.sayfaGeldi=(k,m)=>{__g.push(m.length);o(k,m)};0")
 js("document.querySelector('[data-gonder]').click()"); time.sleep(6)
-L=sh('logcat','-d','-s','SAHTE:V'); print(L[-900:]); tamam('Reels ekranına gitti, dosya tam okundu','Al uri=' in L and 'boyut=9912235' in L and 'metin=Deneme metni|ikinci satır' in L); foto('5-sahte')
+L=sh('logcat','-d','-s','SAHTE:V'); print(L[-900:]); tamam('Reels ekranına gitti, dosya tam okundu','Al hesap=' in L and 'boyut=9912235' in L and 'metin=Deneme metni|ikinci satır' in L); foto('5-sahte')
 sh('am','start','-n',P+'/.Ana'); time.sleep(12); foto('6-donus'); print('dönüş',js("document.querySelector('#d').innerText.slice(0,260)")); tamam('geri dönünce paylaşıldı saymadı',js("!!document.querySelector('[data-evet]')")); print('okunan sayfa uzunlukları',js('__g'))
 # gerçek platform sayfaları
 for u in ('https://www.instagram.com/merak.kosesi.tr/embed/','https://www.tiktok.com/embed/@esnafsokagi.ai','https://www.youtube.com/feeds/videos.xml?channel_id=UCEKdfXg502jHrDv2-zLQJlg'):
