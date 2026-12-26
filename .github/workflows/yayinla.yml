@@ -87,7 +87,7 @@ jobs:
             timeout 900 python3 merkez_kapak.py merkez-veri.json mk && cd mk && git config user.name sosyalmedya-bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Yeni kapaklar" && git push -q origin merkez-kapak; cd "$GITHUB_WORKSPACE"
           fi
           mkdir -p site/merkez/kapak && cp mk/*.jpg mk/liste.json site/merkez/kapak/; ls site/merkez/kapak | wc -l
-      - run: cp merkez-veri.json site/merkez/veri.json
+      - run: cp merkez-veri.json site/merkez/veri.json && sed -i -E "s/(stil\.css|uygulama\.js)\"/\1?v=${GITHUB_SHA::8}\"/" site/merkez/index.html   # tarayıcıdaki eski kopya yeni sayfayla karışmasın
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"

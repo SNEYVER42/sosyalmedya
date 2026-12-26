@@ -1,4 +1,4 @@
-const AD = 'merkez-v2';
+const AD = 'merkez-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== AD && x !== 'ayar').map(x => caches.delete(x)))).then(() => clients.claim())));
 // Kapaklar önce hafızadan, gerisi önce internetten; internet yoksa son hali açılır
@@ -7,9 +7,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.apk')) return;
   const kapak = /\/(kapak|profil)\/.*\.jpg$/.test(u.pathname);
   e.respondWith((async () => {
-    const c = await caches.open(AD), eski = await c.match(e.request, { ignoreSearch: true });
+    const c = await caches.open(AD), yer = u.origin + u.pathname, eski = await c.match(yer);
     if (kapak && eski) return eski;
-    try { const r = await fetch(e.request); if (r.ok) c.put(e.request, r.clone()); return r; } catch (h) { if (eski) return eski; throw h; }
+    // no-cache: GitHub Pages 10 dakika eski dosya verebiliyor; eski kodla yeni sayfa karışmasın
+    try { const r = await fetch(u.href, { cache: kapak ? 'default' : 'no-cache' }); if (r.ok) c.put(yer, r.clone()); return r; } catch (h) { if (eski) return eski; throw h; }
   })());
 });
 self.addEventListener('push', e => e.waitUntil((async () => {
