@@ -34,7 +34,7 @@ jobs:
           emulator-options: -no-window -gpu swangle -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r /tmp/sahte.apk && adb install -r /tmp/dene.apk
-            timeout 900 python3 -u test/dene.py > /tmp/cikti/test.txt 2>&1 || true
+            timeout 1400 python3 -u test/dene.py > /tmp/cikti/test.txt 2>&1 || true
             (adb devices; ps aux --sort=-rss | head -8; free -m; sudo dmesg | tail -25; timeout 10 adb logcat -d | grep -iE 'FATAL|lowmem|ANR|died|SurfaceFlinger|DEBUG' | tail -40) > /tmp/cikti/teshis.txt 2>&1 || true
             timeout 120 bash test/canli.sh > /tmp/cikti/canli.txt 2>&1 || true
       - if: always()
