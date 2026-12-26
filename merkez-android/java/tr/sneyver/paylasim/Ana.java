@@ -18,7 +18,9 @@ import org.json.*;
 /** Paneli açar ve telefonun işlerini ona açar: indirme, uygulamaya gönderme, alarm. Ekranların hepsi sitededir, uygulama güncellenmeden yenilenir. */
 public class Ana extends Activity {
     WebView w, gizli;
-    String kok, acilacak = "";
+    String kok, son, acilacak = "";
+    boolean hatali;
+    final Runnable tekrar = () -> w.loadUrl(son);   // telefon uykudan yeni kalktıysa internet birkaç saniye geç gelir: açılış adresi (bağlantı anahtarı dahil) kendiliğinden yeniden denenir
     ValueCallback<Uri[]> secim;
     volatile Uri secilen;
 
@@ -45,8 +47,13 @@ public class Ana extends Activity {
                 return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='font:18px sans-serif;padding:20vh 24px;text-align:center'><p>Bağlantı yok. İnternete bağlanınca yeniden dene.</p><p><a style='display:inline-block;background:#2348d8;color:#fff;padding:14px 24px;border-radius:14px;text-decoration:none' href='" + kok + "'>Yeniden dene</a></p>", "text/html", "utf-8", null);
+                if (!r.isForMainFrame()) return;
+                hatali = true;
+                v.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='font:18px sans-serif;padding:20vh 24px;text-align:center;color:#888'><p>İnternet bekleniyor.<br>Bağlanınca kendiliğinden açılacak.</p>", "text/html", "utf-8", null);
+                v.removeCallbacks(tekrar);
+                v.postDelayed(tekrar, 3000);
             }
+            @Override public void onPageFinished(WebView v, String u) { if (hatali && u.startsWith(kok)) { hatali = false; v.clearHistory(); } }
         });
         w.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
@@ -64,17 +71,19 @@ public class Ana extends Activity {
     void gelen(Intent i, boolean ilk) {
         Uri u = i.getData();
         String id = i.getStringExtra("id"), k = u != null && "paylasimmerkezi".equals(u.getScheme()) ? u.getQueryParameter("k") : null;
-        if (k != null && k.matches("[\\w-]{20,80}")) { w.loadUrl(kok + "?b=" + System.currentTimeMillis() + "#k=" + k); return; }
+        if (k != null && k.matches("[\\w-]{20,80}")) { ac(kok + "?b=" + System.currentTimeMillis() + "#k=" + k); return; }
         if (id != null && id.matches("[\\w-]{1,60}")) {
             if (ilk) acilacak = id; else w.evaluateJavascript("window.yerelAc&&yerelAc('" + id + "')", null);
             i.removeExtra("id");
         }
-        if (ilk) w.loadUrl(kok);
+        if (ilk) ac(kok);
     }
 
+    void ac(String adres) { son = adres; w.loadUrl(adres); }
+
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); gelen(i, false); }
-    @Override protected void onResume() { super.onResume(); w.onResume(); w.evaluateJavascript("window.yerelDondu&&yerelDondu()", null); }
-    @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+    @Override protected void onResume() { super.onResume(); w.onResume(); if (hatali) w.postDelayed(tekrar, 500); w.evaluateJavascript("window.yerelDondu&&yerelDondu()", null); }
+    @Override protected void onPause() { super.onPause(); w.removeCallbacks(tekrar); CookieManager.getInstance().flush(); }
     @Override public void onBackPressed() { if (w.canGoBack()) w.goBack(); else moveTaskToBack(true); }
     @Override public void onRequestPermissionsResult(int n, String[] p, int[] s) { w.evaluateJavascript("window.yerelDondu&&yerelDondu()", null); }
 

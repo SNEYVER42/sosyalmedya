@@ -7,7 +7,7 @@ def api(y,g=None):
     r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
 def foto(ad): open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
 def js(k,bek=True,t=40):
-    for _ in range(90):
+    for _ in range(120):
         pid=sh('pidof',P).strip()
         if pid:
             subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True)
@@ -38,8 +38,10 @@ def bildirim(): return sh('dumpsys','notification','--noredact')
 def tamam(m,x=True): print(('TAMAM ' if x else 'HATA  ')+m,flush=True); hata.append(m) if not x else None
 hata=[]
 sh('pm','grant',P,'android.permission.POST_NOTIFICATIONS'); sh('logcat','-c')
+sh('svc','wifi','disable'); sh('svc','data','disable'); time.sleep(3)
 print(sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi://bagla?k={K}'",P)[-200:])
-bekle("document.querySelector('#ana h1')&&document.querySelector('#ana').innerText.includes('Eşitlendi')",90); tamam('bağlantı linki, panel açıldı, eşitlendi'); time.sleep(2); foto('1-acilis')
+time.sleep(8); foto('0-agsiz'); sh('svc','wifi','enable'); sh('svc','data','enable')
+bekle("document.querySelector('#ana h1')&&document.querySelector('#ana').innerText.includes('Eşitlendi')",90); tamam('ağ yokken açıldı, ağ gelince kendiliğinden bağlandı ve eşitlendi'); time.sleep(2); foto('1-acilis')
 print('izinler',js('Yerel.izinler()'),'sürüm',js('Yerel.surum()'),'webview',js('navigator.userAgent'))
 tamam('anahtar adreste kalmadı',K not in js('location.href'))
 # saatli kayıt sunucudan gelir, alarm kurulur, uygulama öldürülür, bildirim yine gelir
