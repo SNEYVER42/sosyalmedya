@@ -1,4 +1,4 @@
-import { ADRES, OKU, bildirim } from './oku.mjs';
+import { ADRES, OKU, bildirim, OLC } from './oku.mjs';
 
 const API = localStorage.api || 'https://paylasim-merkezi.sneyver42.workers.dev';
 const Y = window.Yerel || null;   // Android uygulamasının köprüsü; tarayıcıda yok
@@ -232,7 +232,10 @@ function videoListesi(h, k, dd, q) {
   const gunu = v => Object.entries(v.h).filter(([x]) => !h || x === h).flatMap(([x]) => Object.values(yer(v, x).p)).sort().pop() || '', sr = { s: 0, l: 1, b: 2 };
   return dd === 'p' ? L.map(v => [gunu(v), v]).sort((a, b) => b[0].localeCompare(a[0])).map(x => x[1]) : h && dd === 's' ? L.map(v => [v.once > bugun() ? 3 : sr[etiket(v, h).d], v]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L;
 }
-const izle = (v, h) => v.iz ? (h ? v.iz[h] : Object.values(v.iz).reduce((a, b) => a + b, 0)) : 0;
+// Saatlik listedeki izlenme + telefonun o hesaba girince okuduğu daha yeni sayının farkı (izlenme azalmaz)
+const canli = (v, h) => Object.entries(v.ip?.[h] || {}).reduce((n, [p, [id, eski]]) => n + Math.max(0, (ayar().ol?.[`${h}|${p}`]?.iz?.[id] || 0) - eski), 0);
+const izle = (v, h) => h ? (v.iz?.[h] || 0) + canli(v, h) : D.hesaplar.reduce((n, x) => n + (v.iz?.[x.id] || 0) + canli(v, x.id), 0);
+const takipci = h => Object.keys(H(h).p).map(p => [p, (o => o?.tk !== undefined && o.t > new Date(H(h).tk?.[p]?.[1] || 0) ? o.tk : H(h).tk?.[p]?.[0])(ayar().ol?.[`${h}|${p}`])]).filter(x => x[1] !== undefined);
 const vkart = (v, h, ek = '') => {
   const e = h ? etiket(v, h) : (n => ({ d: n ? 'p' : 's', y: n ? `${n} hesapta çıktı` : 'Hiç çıkmadı' }))(baska(v, '').length);
   return `<button class="vk" ${ek || `data-video="${v.id}"`}>${kp(v.id, 0, '', `<span class="et ${e.d}">${e.y}</span>`)}<b>${esc(v.b)}</b><small>${izle(v, h) ? `${izle(v, h).toLocaleString('tr-TR')} izlenme` : [v.no, KP[v.id] && Math.round(KP[v.id][0]) + ' sn'].filter(Boolean).join(', ')}</small></button>`;
@@ -280,7 +283,7 @@ function hesapCiz() {
   let son = '';
   const liste = dd === 'l' ? (L.length ? L.map(([t, v, ad, sag, ek, pl]) => { const g = gunAdi(t), bs = g !== son ? `<h3>${son = g, g}</h3>` : ''; return `${bs}<button class="gs" ${ek}>${v?.u ? `<i>${kp(v.id)}</i>` : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(ad)}</b><small>${pl}</small></span><span class="sg">${sag}</span></button>`; }).join('') : '<div class="bos"><p>Planlı video yok.</p></div>')
     : (V_ => V_.length ? `<div class="vg">${V_.slice(0, sinir).map(v => vkart(v, h, dd === 's' ? `data-pv="${v.id}" data-ph="${h}"` : '')).join('')}</div>${V_.length > sinir ? '<button class="dg c g" data-daha>Daha fazla göster</button>' : ''}` : `<div class="bos"><p>${dd === 's' ? 'Bekleyen video yok. Telefonundan ekleyebilirsin.' : 'Henüz çıkan video yok.'}</p></div>`)(dd === 's' ? kalan_ : cikan);
-  ac(bas(esc(x.ad), '').replace('<div><h2>', `${yz(h, 'l')}<div style="flex:1;min-width:0"><h2>`) + `<button class="dg a g buyuk" data-eh="${h}">Video paylaş</button><div class="pl">${[['l', 'Planlı', L.length], ['s', 'Kalan', kalan_.length], ['p', 'Çıkan', cikan.length]].map(([k, ad, n]) => dugme('hd2', k, dd === k, `${ad} ${n}`)).join('')}</div><div>${liste}</div>` +
+  ac(bas(esc(x.ad), (T => T.length ? `<small>Takipçi: ${T.map(([p, n]) => `${p} ${n.toLocaleString('tr-TR')}`).join(', ')}</small>` : '')(takipci(h))).replace('<div><h2>', `${yz(h, 'l')}<div style="flex:1;min-width:0"><h2>`) + `<button class="dg a g buyuk" data-eh="${h}">Video paylaş</button><div class="pl">${[['l', 'Planlı', L.length], ['s', 'Kalan', kalan_.length], ['p', 'Çıkan', cikan.length]].map(([k, ad, n]) => dugme('hd2', k, dd === k, `${ad} ${n}`)).join('')}</div><div>${liste}</div>` +
     `<div class="bag" style="border-top:1px solid var(--cizgi);padding-top:14px">${Object.entries(x.p).map(([p, u]) => `<a class="dg c" href="${esc(u)}" target="_blank" rel="noopener">${p}</a>`).join('')}<button class="dg c" data-hsaat="${h}">Saat değiştir</button></div>`, 1);
 }
 
@@ -516,10 +519,20 @@ const kullanilan = () => new Set(plan().flatMap(r => Object.values(r.y).map(y =>
 const bekleyenSayfa = new Map();
 window.sayfaGeldi = (k, m) => { bekleyenSayfa.get(k)?.(m); bekleyenSayfa.delete(k); };   // Android uygulaması çağırır
 const sayfaOku = adres => new Promise(a => { const k = 's' + Math.random().toString(36).slice(2); bekleyenSayfa.set(k, a); setTimeout(() => window.sayfaGeldi(k, ''), 25e3); Y.sayfa(k, adres); });
+function olc(h, p, m) {
+  const o = OLC[p](m), k = `${h}|${p}`, e = ayar().ol?.[k];
+  if (o.tk === undefined && !Object.keys(o.iz).length) return;   // sayfa okunamadı
+  yaz({ ...ayar(), ol: { ...ayar().ol, [k]: { ...e, ...JSON.parse(JSON.stringify(o)), iz: Object.fromEntries(Object.entries({ ...e?.iz, ...o.iz }).sort((a, b) => o.iz[b[0]] === undefined ? -1 : 1).slice(0, 15)), t: Date.now() } } });
+}
+async function hesapOku(h) {   // hesaba girince son sayılar okunur
+  if (!Y) return;
+  for (const [p, a] of Object.entries(H(h).p)) if (Date.now() - (ayar().ol?.[`${h}|${p}`]?.t || 0) > 10 * DK) olc(h, p, await sayfaOku(ADRES[p](a.replace(/\/(shorts\/?)?$/, ''), H(h).yt)));
+  if (hsp?.h === h && d.open) { const y = d.scrollTop; hesapCiz(); d.scrollTop = y; }
+}
 async function sonlar(h, p) {
   const u = H(h).p[p].replace(/\/(shorts\/?)?$/, ''), yt = H(h).yt || '';
   if (Y) {
-    const L = OKU[p](await sayfaOku(ADRES[p](u, yt)), u); if (L.length) return L;
+    const m = await sayfaOku(ADRES[p](u, yt)), L = OKU[p](m, u); olc(h, p, m); if (L.length) return L;
   }
   if (anahtar) try { const y = await api(`/son?s=${p}&u=${encodeURIComponent(u)}&yt=${yt}`); if (y.L.length) return y.L; } catch { }
   await veriYukle();
@@ -608,7 +621,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button,a,summary'); if (!b) return; const s = b.dataset;
   if ('kapat' in s) return kapat();
   if ('kop' in s) return kopyala(s.kop).then(o => tost(o ? `${s.ad} kopyalandı.` : 'Kopyalanamadı.'));
-  if (s.hesap) { hsp = { h: s.hesap, d: 'l' }; gun = bugun(); sinir = 60; hesapCiz(); if (!plan().some(r => r.h === s.hesap && !bitti(r)) && !$('.gs', d)) { hsp.d = 's'; hesapCiz(); } }
+  if (s.hesap) { hesapOku(s.hesap); hsp = { h: s.hesap, d: 'l' }; gun = bugun(); sinir = 60; hesapCiz(); if (!plan().some(r => r.h === s.hesap && !bitti(r)) && !$('.gs', d)) { hsp.d = 's'; hesapCiz(); } }
   else if (s.hd2) { hsp.d = s.hd2; sinir = 60; hesapCiz(); }
   else if (s.sekme) { sekme = s.sekme; sinir = 60; ciz(); scrollTo(0, 0); }
   else if (s.gun) { gun = s.gun; ciz(); }

@@ -68,5 +68,8 @@ L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b
 L=paylas('bunu','Bunu Biliyor musun','bozuk','rnd',bek=34); foto('8-bozuk'); tamam('liste açılmayınca yanlış hesaba aktarmadı','Al hesap' not in L); print(js('Yerel.dokunKayit()'))
 sh('input','tap','934','375'); time.sleep(3); L=sh('logcat','-d','-s','SAHTE:V'); tamam('elle Aktar çalışıyor','Al hesap=' in L); foto('9-elle')
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); foto('10-donus')
+for u in ('https://www.instagram.com/merak.kosesi.tr/embed/','https://www.tiktok.com/embed/@nuryolutr','https://www.youtube.com/feeds/videos.xml?channel_id=UCEKdfXg502jHrDv2-zLQJlg'):
+    pl='Instagram' if 'insta' in u else 'TikTok' if 'tiktok' in u else 'YouTube'
+    print('SAYILAR',pl,js("(async()=>{const {OLC}=await import('./oku.mjs');const m=await new Promise(a=>{const e=window.sayfaGeldi;window.sayfaGeldi=(k,m)=>k==='dd'?(window.sayfaGeldi=e,a(m)):e(k,m);Yerel.sayfa('dd','%s');setTimeout(()=>a(''),30000)});const i=m.search(/playCount|follower/i);return m.length+' '+JSON.stringify(OLC['%s'](m))+' ||| '+m.slice(Math.max(0,i-80),i+160)})()"%(u,pl),t=60))
 C=sh('logcat','-d','-b','crash'); tamam('çökme yok',P not in C); print(C[-1500:] if P in C else '')
 print('SONUC hata sayısı',len(hata),hata)

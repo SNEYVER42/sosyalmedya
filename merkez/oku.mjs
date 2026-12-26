@@ -16,6 +16,13 @@ export const OKU = {
   },
   YouTube: m => [...m.matchAll(/<yt:videoId>([^<]+)<\/yt:videoId>[\s\S]*?<title>([^<]*)<\/title>[\s\S]*?<published>([^<]+)/g)].map(x => [Date.parse(x[3]) / 1000, `https://www.youtube.com/shorts/${x[1]}`, x[2]]),
 };
+const say = (m, r) => (x => x ? +x[1] : undefined)(m.match(r));
+// Aynı sayfalardaki sayılar: takipçi, beğeni ve gönderi numarasına göre izlenme. Instagram sayfası izlenme vermez.
+export const OLC = {
+  Instagram: m => ({ tk: say(m, /followers_count\\*":\s*(\d+)/), iz: {} }),
+  TikTok: m => ({ tk: say(m, /"followerCount":(\d+)/), bg: say(m, /"heart(?:Count)?":(\d+)/), iz: Object.fromEntries(m.slice(Math.max(0, m.indexOf('"videoList":['))).split(/"id":"(?=\d{17,}")/).slice(1).map(x => [x.slice(0, x.indexOf('"')), say(x, /"playCount":(\d+)/)]).filter(x => x[1] !== undefined)) }),
+  YouTube: m => ({ iz: Object.fromEntries(m.split('<yt:videoId>').slice(1).map(x => [x.slice(0, x.indexOf('<')), say(x, /<media:statistics views="(\d+)"/)]).filter(x => x[1] !== undefined)) }),
+};
 // Yayındaki metin plandaki metnin aynısı mı? Boşluk, noktalama ve emoji farkı sayılmaz; kısa metin birebir, uzun metin ilk 40 harfiyle karşılaştırılır (Python eşi: merkez_kontrol.py ayni).
 const oz = s => String(s ?? '').replace(/#shorts/gi, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 40);
 export const ayni = (a, b) => { a = oz(a); b = oz(b); return a.length > 5 && a === b; };
