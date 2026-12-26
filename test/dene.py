@@ -85,7 +85,7 @@ for x in ('rnd|u1|ali|videonu begendi|randomaniatr','gizli|u2|(gizli.dosya.tv) v
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); g=json.loads(js('Yerel.gecisler()')); print(g); tamam('bildirimden iki hesap tanındı, biri soruldu',set(g['hazir'])=={'Instagram|rnd','Instagram|gizli'} and len(g['bilinmeyen'])==1)
 js("document.querySelector('#d').open&&document.querySelector('[data-kapat]').click();1"); time.sleep(1); js("document.querySelector('[data-sekme=ayar]').click()"); time.sleep(1); js("document.querySelector('[data-gecis]').click()"); time.sleep(1); foto('9-gecis')
 js("(()=>{const e=document.querySelector('[data-ata]');e.value='nur';e.dispatchEvent(new Event('change',{bubbles:true}))})()"); time.sleep(1); print(js('Yerel.gecisler()'))
-ig(bildir='nur|u3|Can|begendi'); time.sleep(2); sh('am','start','-n',P+'/.Ana'); time.sleep(1); g=json.loads(js('Yerel.gecisler()')); tamam('öğretilen hesap sonra kendiliğinden tanındı',not g['bilinmeyen'] and 'Instagram|nur' in g['hazir'])
+ig(bildir='nur|u3|Can|begendi'); time.sleep(2); sh('am','start','-n',P+'/.Ana'); time.sleep(1); g=json.loads(js('Yerel.gecisler()')); tamam('seçilen hesap hazır oldu','Instagram|nur' in g['hazir'])
 sh('am','start','-n',IG+'/sahte.Ana','--es','temizle','1','--es','hesap','rnd'); time.sleep(2); sh('input','keyevent','HOME'); time.sleep(2); oldur(); time.sleep(3)
 kayit('gec1',-1); sh('am','start','-n',P+'/.Ana','--es','id','gec1'); time.sleep(4); g=json.loads(js('Yerel.gecisler()')); print(g); tamam('bildirimler silinip uygulama kapandıktan sonra geçişler duruyor',len(g['hazir'])==3)
 bekle("document.querySelector('[data-gonder]')?.innerText.includes('Instagram’da paylaş')&&!document.querySelector('[data-gonder]').innerText.includes('doğru')",120); foto('10-paylas-oto')
@@ -99,11 +99,15 @@ sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.s
 ig(hesap='evin'); time.sleep(2); e=dokun('Aktar')
 if not e: sh('input','tap','934','375')
 time.sleep(4); foto('16-elle-aktar'); L=sh('logcat','-d','-s','SAHTE:V'); print(L[-600:]); tamam('Aktar ile video seçilen hesaba gitti','Al hesap=evin' in L and 'boyut=9912235' in L)
-# mesajı atan bizim başka hesabımız: alan hesap sayılmamalı
-ig(bildir='merak|u9|Paylaşım|randomaniatr: selam'); time.sleep(2); sh('am','start','-n',P+'/.Ana'); time.sleep(2); g=json.loads(js('Yerel.gecisler()')); print(g['son'][:2]); tamam('gönderen hesap alan sanılmadı, soruldu',len(g['bilinmeyen'])==1 and 'randomaniatr' in g['bilinmeyen'][0]['m'])
-tamam('ana ekranda uyarı var',js("document.querySelector('#ana').innerText.includes('anlaşılmayan bildirim')")); foto('17-soru')
-sh('logcat','-c'); js("Yerel.gecisDene(%s)"%json.dumps(g['bilinmeyen'][0]['k'])); time.sleep(3); tamam('Aç, gör doğru hesabı açtı','hesap degisti merak' in sh('logcat','-d','-s','SAHTE:V'))
-sh('am','start','-n',P+'/.Ana'); time.sleep(2); js("Yerel.gecisAta(%s,'merak')"%json.dumps(g['bilinmeyen'][0]['k'])); ig(bildir='merak|u9|Paylaşım|evin.sesi: selam'); time.sleep(2); sh('am','start','-n',P+'/.Ana'); time.sleep(2); g=json.loads(js('Yerel.gecisler()')); print(g['hazir']); tamam('sonraki grup mesajı kendiliğinden Merak sayıldı',not g['bilinmeyen'] and 'Instagram|merak' in g['hazir'] and 'Instagram|evin' not in g['hazir'])
+# gerçek Instagram başlıkları (kullanıcının telefonundan); kanal grubu hepsinde DIRECT
+ig(temizle='1'); 
+for x in ('merak|DIRECT|(merak.kosesi.tr) paylaşım: randomaniatr|H','bunu|DIRECT|bunu.biliyor.musun.tr: randomaniatr|selam','meg|DIRECT|hediyecim.meg: Hasret Buran|Kapıda ödeme var mı','x1|DIRECT|paylaşım: evin.sesi|Fdnb'): ig(bildir=x); time.sleep(1.5)
+sh('am','start','-n',P+'/.Ana'); time.sleep(2); g=json.loads(js('Yerel.gecisler()')); print(g); S=[b for b in g['bilinmeyen'] if 'evin.sesi' in b['m']]
+tamam('alan hesaplar başlıktan tanındı',{'Instagram|merak','Instagram|bunu'}<=set(g['hazir']) and 'Instagram|evin' not in g['hazir'])
+tamam('listede olmayan hesap karışmadı, sorulmadı',not any('hediyecim' in b['m'] for b in g['bilinmeyen']) and any('atlandı' in x and 'hediyecim' in x for x in g['son'])); tamam('alanı yazmayan bildirim soruldu',len(S)==1); foto('17-soru')
+sh('logcat','-c'); js("Yerel.gecisDene(%s)"%json.dumps(S[0]['k'])); time.sleep(3); tamam('Aç, gör bildirimin hesabını açtı','hesap degisti x1' in sh('logcat','-d','-s','SAHTE:V'))
+for h,ad in (('gizli','Gizli Dosya'),('merak','Merak Köşesi'),('bunu','Bunu Biliyor musun')):
+    kayit('ger'+h,-1,h=h,ha=ad); sh('am','start','-n',P+'/.Ana','--es','id','ger'+h); time.sleep(3); bekle("document.querySelector('#d').innerText.includes('%s')&&!!document.querySelector('[data-gonder]')"%ad,120); sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(10); L=sh('logcat','-d','-s','SAHTE:V'); tamam(ad+' kendi hesabına geçti','Al hesap='+h in L)
 kayit('grup1',-1,h='rnd',ha='Randomania'); sh('am','start','-n',P+'/.Ana','--es','id','grup1'); time.sleep(3); bekle("document.querySelector('#d').innerText.includes('Randomania')&&!!document.querySelector('[data-gonder]')",120); sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(10); L=sh('logcat','-d','-s','SAHTE:V'); tamam('Randomania hâlâ kendi hesabına geçiyor','Al hesap=rnd' in L)
 print(sh('logcat','-d','-s','ActivityTaskManager:W')[-500:])
 subprocess.run(['adb','root'],capture_output=True); time.sleep(4); sh('am','force-stop',P); time.sleep(1); o=alarm(); sh('am','broadcast','-a','android.intent.action.BOOT_COMPLETED','-n',P+'/.Alarm','--include-stopped-packages'); time.sleep(4); print(o,'->',alarm()); tamam('yeniden başlatınca alarmlar geri kuruldu','sistemde:0' not in alarm())

@@ -18,16 +18,18 @@ public class Gecis extends NotificationListenerService {
     static final int NO = 7;
     /** "Instagram|rnd" -> aç komutu */
     static final Map<String, PendingIntent> hazir = Collections.synchronizedMap(new LinkedHashMap<>());
-    /** Hangi hesabın olduğu yazıdan anlaşılamayanlar: anahtar -> {platform, grup, yazı, aç komutu} */
+    /** Hangi hesabın olduğu yazıdan anlaşılamayanlar: anahtar -> {platform, boş, yazı, aç komutu} */
     static final Map<String, Object[]> bilinmeyen = Collections.synchronizedMap(new LinkedHashMap<>());
+    /** Kullanıcının hesabını seçtiği bildirimler: anahtar -> hesap */
+    static final Map<String, String> atanan = Collections.synchronizedMap(new HashMap<>());
     static final ArrayDeque<String> son = new ArrayDeque<>();
     static volatile boolean bagli;
 
     static boolean izin(Context c) { return c.getSystemService(NotificationManager.class).isNotificationListenerAccessGranted(new ComponentName(c, Gecis.class)); }
 
     @Override public void onListenerConnected() {
-        if (Alarm.kutu(this).getInt("gecisSurum", 0) < 4) {   // eski sürüm, mesajı atan hesabı alan sanabiliyordu: öğrendikleri güvenilmez, baştan toplanır
-            Alarm.kutu(this).edit().remove("gruplar").putInt("gecisSurum", 4).commit();
+        if (Alarm.kutu(this).getInt("gecisSurum", 0) < 5) {   // eski sürümler başka hesabın bildirimini karıştırabiliyordu: baştan toplanır
+            Alarm.kutu(this).edit().remove("gruplar").putInt("gecisSurum", 5).commit();
             getSystemService(NotificationManager.class).cancel(NO);
         } else geriAl(this);
         bagli = true;
@@ -47,19 +49,17 @@ public class Gecis extends NotificationListenerService {
         String ust = metin(n, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_SUMMARY_TEXT), yazi = metin(n, Notification.EXTRA_TITLE, Notification.EXTRA_CONVERSATION_TITLE, Notification.EXTRA_TITLE_BIG, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT);
         if (n.contentIntent == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) { yaz(p, k, grup, ust, yazi, "özet, atlandı"); return false; }
         String h = bul(hesaplar(this), p, ust, yazi);
-        JSONObject g = gruplar(this);
-        String gk = p + "|" + grup, ogrenilen = grup.isEmpty() ? "" : g.optString(gk);
-        if (h == null && !ogrenilen.isEmpty() && !ogrenilen.equals("!")) h = ogrenilen;
-        else if (h != null && !grup.isEmpty() && !ogrenilen.equals(h) && !ogrenilen.equals("!")) ogren(this, gk, ogrenilen.isEmpty() ? h : "!");   // aynı grup iki hesapta görüldüyse güvenilmez
-        yaz(p, k, grup, ust, yazi, h == null ? "soruluyor" : h);
+        if (h == null) h = atanan.get(s.getKey());
+        yaz(p, k, grup, ust, yazi, h == null ? "soruluyor" : h.isEmpty() ? "listede olmayan hesap, atlandı" : h);
+        if (h != null && h.isEmpty()) return false;
         if (h == null) {
-            String b = p + "|" + (grup.isEmpty() || ogrenilen.equals("!") ? s.getKey() : grup), t = ust.isEmpty() ? yazi : ust + "\n" + yazi;
+            String b = s.getKey(), t = ust.isEmpty() ? yazi : ust + "\n" + yazi;
             bilinmeyen.remove(b);
-            bilinmeyen.put(b, new Object[]{p, grup, t.length() > 160 ? t.substring(0, 160) : t, n.contentIntent});
+            bilinmeyen.put(b, new Object[]{p, null, t.length() > 160 ? t.substring(0, 160) : t, n.contentIntent});
             synchronized (bilinmeyen) { Iterator<String> i = bilinmeyen.keySet().iterator(); while (bilinmeyen.size() > 12) { i.next(); i.remove(); } }
             return false;
         }
-        bilinmeyen.remove(gk);
+        bilinmeyen.remove(s.getKey());
         hazir.put(p + "|" + h, n.contentIntent);
         return true;
     }
@@ -76,12 +76,13 @@ public class Gecis extends NotificationListenerService {
     }
 
     /**
-     * Bildirimi ALAN hesap. Yalnız bildirimin üst satırına ve baştaki "(hesap)" ya da "[hesap]" yazısına güvenilir:
-     * başlıkta ve metinde geçen ad, mesajı atan ya da beğenen başka bir hesabımız olabilir.
+     * Bildirimi ALAN hesap; "" = bizim listede olmayan bir hesap; null = anlaşılmadı.
+     * Instagram'ın gerçek başlıkları (26 Ara 2026): "(alan) grup: gönderen" ve "alan: gönderen". Yalnız bu iki yere ve üst satıra güvenilir:
+     * yazının geri kalanındaki ad, mesajı atan ya da beğenen başka bir hesabımız olabilir. Kanal grubu (DIRECT) bütün hesaplarda aynı, hesabı göstermez.
      */
     static String bul(JSONArray hesaplar, String platform, String ust, String yazi) {
-        Matcher b = Pattern.compile("^[(\\[]([^)\\]]{3,40})[)\\]]").matcher(yazi.trim());
-        String m = (ust.isEmpty() && b.find() ? b.group(1) : ust).toLowerCase(Locale.ROOT);
+        Matcher b = Pattern.compile("^(?:[(\\[]([^)\\]]{3,40})[)\\]]|([\\w.]{3,40}):)").matcher(yazi.trim());
+        String bas = ust.isEmpty() && b.find() ? (b.group(1) != null ? b.group(1) : b.group(2)) : null, m = (bas != null ? bas : ust).toLowerCase(Locale.ROOT);
         for (String alan : new String[]{"k", "ad"}) {
             String en = null; int yer = Integer.MAX_VALUE;
             for (int i = 0; i < hesaplar.length(); i++) {
@@ -94,12 +95,10 @@ public class Gecis extends NotificationListenerService {
             }
             if (en != null) return en;
         }
-        return null;
+        return bas != null && bas.matches("[\\w.]+") ? "" : null;
     }
 
     static JSONArray hesaplar(Context c) { try { return new JSONArray(Alarm.kutu(c).getString("hesaplar", "[]")); } catch (JSONException e) { return new JSONArray(); } }
-    static JSONObject gruplar(Context c) { try { return new JSONObject(Alarm.kutu(c).getString("gruplar", "{}")); } catch (JSONException e) { return new JSONObject(); } }
-    static void ogren(Context c, String grup, String h) { try { Alarm.kutu(c).edit().putString("gruplar", gruplar(c).put(grup, h).toString()).apply(); } catch (JSONException e) { } }
 
     /** Hangi hesap olduğunu görmek için bildirimi açar. */
     static void dene(Context c, String k) {
@@ -111,7 +110,7 @@ public class Gecis extends NotificationListenerService {
     static void ata(Context c, String k, String h) {
         Object[] b = bilinmeyen.remove(k);
         if (b == null) return;
-        if (!((String) b[1]).isEmpty() && gruplar(c).optString(b[0] + "|" + b[1]).isEmpty()) ogren(c, b[0] + "|" + b[1], h);
+        atanan.put(k, h);
         hazir.put(b[0] + "|" + h, (PendingIntent) b[3]);
         goster(c);
     }
