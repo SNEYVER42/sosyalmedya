@@ -7,7 +7,7 @@ def api(y,g=None):
     r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
 def foto(ad): open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
 def js(k,bek=True,t=40):
-    for _ in range(20):
+    for _ in range(90):
         pid=sh('pidof',P).strip()
         if pid:
             subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True)
@@ -15,7 +15,7 @@ def js(k,bek=True,t=40):
             except Exception: L=[]
             if L: break
         time.sleep(1)
-    else: raise SystemExit('webview yok')
+    else: foto('webviewyok'); print(pid,sh('cat','/proc/net/unix')[-600:]); raise SystemExit('webview yok')
     w=websocket.create_connection(L[0]['webSocketDebuggerUrl'],suppress_origin=True,timeout=t)
     w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':k,'awaitPromise':True,'returnByValue':True}}))
     while True:

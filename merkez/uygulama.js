@@ -19,7 +19,7 @@ const ara = s => String(s).toLocaleLowerCase('tr');
 
 /* ---------- durum ---------- */
 let D = { hesaplar: [], videolar: [], son: {} }, KP = {}, VM = new Map(), HM = new Map();
-let P = new Map(), sira = 0, bek = new Set(), anahtar = '', cihaz = { son: {} }, esit = 'yok';
+let P = new Map(), sira = 0, bek = new Set(), anahtar = '', cihaz = { son: {} }, esit = 'bekle';
 try {
   const k = JSON.parse(localStorage.merkez2 || '{}');
   P = new Map((k.p || []).map(r => [r.id, r])); sira = k.s || 0; bek = new Set(k.b || []); anahtar = k.k || ''; cihaz = k.c || cihaz;
@@ -154,7 +154,7 @@ function ekranPlan() {
   const sr = gun === b && (gecikmis[0] || L.find(r => !bitti(r)));
   const bf = D.videolar.flatMap(v => D.hesaplar.flatMap(h => Object.entries(yer(v, h.id).bf).filter(([, t]) => t.slice(0, 10) === gun).map(([p, t]) => ({ v, h: h.id, p, t })))).sort((a, c) => a.t.localeCompare(c.t));
   return uyarilar() +
-    `<div class="bas"><h1>${gun === b ? 'Bugün' : tr(gun, { weekday: 'long' })}<br><small style="font-weight:500;letter-spacing:0">${tr(gun, { day: 'numeric', month: 'long', year: 'numeric' })}</small></h1><span class="et ${esit === 'tamam' ? 'p' : 'n'}">${esit === 'tamam' ? 'Eşitlendi' : anahtar ? 'Çevrimdışı' : 'Yalnız bu cihaz'}</span></div>` +
+    `<div class="bas"><h1>${gun === b ? 'Bugün' : tr(gun, { weekday: 'long' })}<br><small style="font-weight:500;letter-spacing:0">${tr(gun, { day: 'numeric', month: 'long', year: 'numeric' })}</small></h1><span class="et ${esit === 'tamam' ? 'p' : 'n'}">${esit === 'tamam' ? 'Eşitlendi' : !anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span></div>` +
     `<div class="gunler">${G.map(g => `<button data-gun="${g}" aria-pressed="${g === gun}" aria-label="${tr(g, { weekday: 'long', day: 'numeric', month: 'long' })}">${g === b ? 'Bugün' : tr(g, { weekday: 'short' })}<b>${+g.slice(8)}</b><i>${T.filter(r => gs(r.t) === g).slice(0, 5).map(r => `<s class="${bitti(r) ? 'p' : ''}"></s>`).join('')}</i></button>`).join('')}</div>` +
     (sr ? `<section class="sira ${sr.t <= Date.now() ? 'gec' : ''}">${kp(sr.v, sr.kz)}<div><span class="kalan">${kalan(sr.t)}${gecikmis.length > 1 ? `, bekleyen ${gecikmis.length}` : ''}</span><time>${ss(sr.t)}</time><h2>${esc(sr.b)}</h2><span class="hs">${yz(sr.h, 'm')}<span>${esc(sr.ha)}</span></span><button class="dg g" data-ac="${sr.id}">Paylaş</button></div></section>` : '') +
     `<div class="iki"><button class="dg a" data-hazirla>Günü hazırla</button><button class="dg c" data-ekle>Tek video ekle</button></div>` +
@@ -205,6 +205,7 @@ function ekranAyar() {
     (anahtar ? sat('Başka cihaz bağla', 'Linki kopyala, diğer cihazda aç. Kimseyle paylaşma.', '<button class="dg b" data-link>Linki kopyala</button>') : '') +
     (Y ? sat('Bildirim', 'Saati gelince telefon çalar.', i.bildirim && i.alarm ? '<span class="et p">Açık</span>' : '<button class="dg b" data-izin="bildirim">Aç</button>') : anahtar ? sat('Bildirim', 'Sayfa kapalıyken de gelir.', window.Notification?.permission === 'granted' ? '<span class="et p">Açık</span>' : '<button class="dg b" data-izin="web">Aç</button>') : '') +
     (Y || anahtar ? sat('Bildirimi dene', Y ? '10 saniye sonra gelir. Uygulamayı kapatıp bekle.' : 'Bağlı tarayıcılara hemen gider.', '<button class="dg b" data-dene>Dene</button>') : '') +
+    sat('Yayın kontrolü', tani.m || 'Paylaştığın video gerçekten çıktı mı diye bakılan sayfalar okunuyor mu?', '<button class="dg b" data-tani>Dene</button>') +
     sat('Video listesi', `Son yenileme ${D.z ? kisa(D.z) + ' ' + D.z.slice(11, 16) : 'yok'}. GitHub her saat yeniler.`, '<button class="dg b" data-yenile>Yenile</button>') +
     sat('Sürüm', Y ? `Uygulama ${Y.surum()}` : 'Tarayıcı', '') + '</div>';
 }
@@ -414,16 +415,27 @@ function isaretle(id, p, y) {
 const kullanilan = () => new Set(plan().flatMap(r => Object.values(r.y).map(y => y.u).filter(Boolean)));
 const bekleyenSayfa = new Map();
 window.sayfaGeldi = (k, m) => { bekleyenSayfa.get(k)?.(m); bekleyenSayfa.delete(k); };   // Android uygulaması çağırır
+const sayfaOku = adres => new Promise(a => { const k = 's' + Math.random().toString(36).slice(2); bekleyenSayfa.set(k, a); setTimeout(() => window.sayfaGeldi(k, ''), 25e3); Y.sayfa(k, adres); });
 async function sonlar(h, p) {
   const u = H(h).p[p].replace(/\/(shorts\/?)?$/, ''), yt = H(h).yt || '';
   if (Y) {
-    const k = 's' + Math.random().toString(36).slice(2);
-    const m = await new Promise(a => { bekleyenSayfa.set(k, a); setTimeout(() => window.sayfaGeldi(k, ''), 25e3); Y.sayfa(k, ADRES[p](u, yt)); });
-    const L = OKU[p](m, u); if (L.length) return L;
+    const L = OKU[p](await sayfaOku(ADRES[p](u, yt)), u); if (L.length) return L;
   }
   if (anahtar) try { const y = await api(`/son?s=${p}&u=${encodeURIComponent(u)}&yt=${yt}`); if (y.L.length) return y.L; } catch { }
   await veriYukle();
   return (D.son[h]?.[p] || []).map(([t, a, m]) => [new Date(t).getTime() / 1000 + 59, a, m]);
+}
+async function tani() {
+  tani.m = 'Bakılıyor…'; ciz();
+  const L = [];
+  for (const [p, h] of [['Instagram', 'merak'], ['TikTok', 'esnaf'], ['YouTube', 'rnd']]) {
+    const u = H(h).p[p].replace(/\/(shorts\/?)?$/, ''), y = {};
+    if (Y) y.telefon = OKU[p](await sayfaOku(ADRES[p](u, H(h).yt)), u).length;
+    if (anahtar) y.sunucu = await api(`/son?s=${p}&u=${encodeURIComponent(u)}&yt=${H(h).yt || ''}`).then(x => x.L.length, () => 0);
+    y.saatlik = (D.son[h]?.[p] || []).length;
+    L.push(`${p}: ${Object.entries(y).map(([a, n]) => `${a} ${n ? '✓' : 'yok'}`).join(', ')}`);
+    tani.m = L.join('. ') + '.'; ciz();
+  }
 }
 async function kontrol(r, p) {
   const s = paylasEkrani, no = s && ++s.n, benim = () => paylasEkrani === s && s.n === no && s.p === p;
@@ -509,6 +521,7 @@ document.addEventListener('click', e => {
   else if (s.izin) s.izin === 'web' ? webBildirim() : Y.izinIste(s.izin);
   else if ('link' in s) kopyala(`${location.origin}${location.pathname}#k=${anahtar}`).then(o => tost(o ? 'Link kopyalandı. Diğer cihazda aç, kimseyle paylaşma.' : 'Kopyalanamadı.'));
   else if ('dene' in s) Y ? (Y.dene(), tost('10 saniye sonra gelecek.')) : api('/dene', {}).then(y => tost(y.gonderilen ? 'Gönderildi.' : 'Bağlı tarayıcı yok, önce bildirimi aç.'), () => tost('Sunucuya ulaşılamadı.'));
+  else if ('tani' in s) tani();
   else if ('yenile' in s) veriYukle(1).then(o => tost(o ? 'Liste güncel.' : 'Liste alınamadı.'));
 });
 document.addEventListener('input', e => {
