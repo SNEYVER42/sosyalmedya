@@ -166,7 +166,7 @@ function videoListesi(h, k, dd, q) {
   q = ara(q.trim());
   return D.videolar.filter(v => {
     if (k && v.k !== k || q && !ara(v.b + ' ' + (v.no || '') + ' ' + v.k).includes(q)) return false;
-    if (!h) return !dd || dd === 'n' || D.hesaplar.some(x => v.h[x.id] && (dd === 's' ? etiket(v, x.id).d === 's' : dd === 'l' ? 'lb'.includes(etiket(v, x.id).d) : etiket(v, x.id).d === 'p'));
+    if (!h) return !dd || dd === 'n' || D.hesaplar.some(x => v.h[x.id] && (dd === 's' ? D.hesaplar.every(y => !v.h[y.id] || etiket(v, y.id).d === 's') && !baska(v, '').length : dd === 'l' ? 'lb'.includes(etiket(v, x.id).d) : etiket(v, x.id).d === 'p'));
     const e = etiket(v, h).d;
     return dd === 'n' ? e === 'n' : dd ? (dd === 'l' ? 'lb'.includes(e) : e === dd) : e !== 'n';
   });
@@ -224,7 +224,7 @@ function ciz() {
 function videoAc(id) {
   const v = V(id);
   ac(bas(esc(v.b), `<small>${[v.k, v.no, v.mb && v.mb + ' MB'].filter(Boolean).join(', ')}</small>`) +
-    `<div class="ov"><video controls playsinline preload="none" src="${esc(v.u)}"></video></div>` +
+    `<div class="ov"><video controls playsinline preload="metadata" src="${esc(v.u)}"></video></div>` +
     `<div class="ku" style="padding:0">${D.hesaplar.filter(h => Object.keys(h.p).length).map(h => { const e = etiket(v, h.id), y = yer(v, h.id); const g = Object.keys(h.p).length > 1 && Object.keys(y.p).length ? Object.keys(h.p).map(p => p in y.p ? `${p} ${kisa(y.p[p])}` : `${p} yok`).join(', ') : ''; return e.d === 'n' ? '' : `<div class="ds">${yz(h.id)}<span><b>${esc(h.ad)}</b><br><span class="et ${e.d}">${e.y}</span>${g ? `<br><small>${g}</small>` : ''}</span><button class="dg b" data-pv="${v.id}" data-ph="${h.id}">Planla</button></div>`; }).join('')}</div>` +
     `<details><summary>Başka bir hesapta paylaş</summary>${D.hesaplar.filter(h => etiket(v, h.id).d === 'n').map(h => `<div class="ds">${yz(h.id)}<b>${esc(h.ad)}</b><button class="dg b" data-pv="${v.id}" data-ph="${h.id}">Planla</button></div>`).join('')}</details>` +
     `<div><span class="lb">Metin</span><div class="met">${esc(v.m[''])}</div></div>`, 1);
