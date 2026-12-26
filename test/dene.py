@@ -97,7 +97,7 @@ kayit('elle1',-1,h='evin',ha='Evin Sesi'); sh('am','start','-n',P+'/.Ana','--es'
 tamam('Profili aç yok, tek düğme',js("!document.querySelector('#d').innerText.includes('Profili')&&document.querySelector('[data-gonder]').innerText.trim()==='Instagram’da paylaş'"))
 sh('logcat','-c'); js("document.querySelector('[data-gonder]').click()"); time.sleep(9); foto('15-elle-serit'); L=sh('logcat','-d','-s','SAHTE:V'); on=IG in sh('dumpsys','activity','activities').split('topResumedActivity')[1][:200]; tamam('Instagram açıldı, şerit kendiliğinden aktarmadan bekliyor',on and 'Al hesap' not in L)
 ig(hesap='evin'); time.sleep(2); e=dokun('Aktar')
-if not e: sh('input','tap','930','290')
+if not e: sh('input','tap','934','375')
 time.sleep(4); foto('16-elle-aktar'); L=sh('logcat','-d','-s','SAHTE:V'); print(L[-600:]); tamam('Aktar ile video seçilen hesaba gitti','Al hesap=evin' in L and 'boyut=9912235' in L)
 print(sh('logcat','-d','-s','ActivityTaskManager:W')[-500:])
 subprocess.run(['adb','root'],capture_output=True); time.sleep(4); sh('am','force-stop',P); time.sleep(1); o=alarm(); sh('am','broadcast','-a','android.intent.action.BOOT_COMPLETED','-n',P+'/.Alarm','--include-stopped-packages'); time.sleep(4); print(o,'->',alarm()); tamam('yeniden başlatınca alarmlar geri kuruldu','sistemde:0' not in alarm())
