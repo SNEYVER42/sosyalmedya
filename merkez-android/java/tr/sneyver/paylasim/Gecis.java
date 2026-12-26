@@ -20,8 +20,8 @@ public class Gecis extends NotificationListenerService {
     static final Map<String, PendingIntent> hazir = Collections.synchronizedMap(new LinkedHashMap<>());
     /** Hangi hesabın olduğu yazıdan anlaşılamayanlar: anahtar -> {platform, boş, yazı, aç komutu} */
     static final Map<String, Object[]> bilinmeyen = Collections.synchronizedMap(new LinkedHashMap<>());
-    /** Kullanıcının hesabını seçtiği bildirimler: anahtar -> hesap */
-    static final Map<String, String> atanan = Collections.synchronizedMap(new HashMap<>());
+    /** Kullanıcının hesabını seçtiği bildirimler: aç komutu -> hesap */
+    static final Map<PendingIntent, String> atanan = Collections.synchronizedMap(new HashMap<>());
     static final ArrayDeque<String> son = new ArrayDeque<>();
     static volatile boolean bagli;
 
@@ -49,7 +49,7 @@ public class Gecis extends NotificationListenerService {
         String ust = metin(n, Notification.EXTRA_SUB_TEXT, Notification.EXTRA_SUMMARY_TEXT), yazi = metin(n, Notification.EXTRA_TITLE, Notification.EXTRA_CONVERSATION_TITLE, Notification.EXTRA_TITLE_BIG, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT);
         if (n.contentIntent == null || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0) { yaz(p, k, grup, ust, yazi, "özet, atlandı"); return false; }
         String h = bul(hesaplar(this), p, ust, yazi);
-        if (h == null) h = atanan.get(s.getKey());
+        if (h == null) h = atanan.get(n.contentIntent);
         yaz(p, k, grup, ust, yazi, h == null ? "soruluyor" : h.isEmpty() ? "listede olmayan hesap, atlandı" : h);
         if (h != null && h.isEmpty()) return false;
         if (h == null) {
@@ -82,7 +82,7 @@ public class Gecis extends NotificationListenerService {
      */
     static String bul(JSONArray hesaplar, String platform, String ust, String yazi) {
         Matcher b = Pattern.compile("^(?:[(\\[]([^)\\]]{3,40})[)\\]]|([\\w.]{3,40}):)").matcher(yazi.trim());
-        String bas = ust.isEmpty() && b.find() ? (b.group(1) != null ? b.group(1) : b.group(2)) : null, m = (bas != null ? bas : ust).toLowerCase(Locale.ROOT);
+        String bas = b.find() ? (b.group(1) != null ? b.group(1) : b.group(2)) : null, m = (ust + "\n" + (bas == null ? "" : bas)).toLowerCase(Locale.ROOT);
         for (String alan : new String[]{"k", "ad"}) {
             String en = null; int yer = Integer.MAX_VALUE;
             for (int i = 0; i < hesaplar.length(); i++) {
@@ -110,7 +110,7 @@ public class Gecis extends NotificationListenerService {
     static void ata(Context c, String k, String h) {
         Object[] b = bilinmeyen.remove(k);
         if (b == null) return;
-        atanan.put(k, h);
+        atanan.put((PendingIntent) b[3], h);
         hazir.put(b[0] + "|" + h, (PendingIntent) b[3]);
         goster(c);
     }
