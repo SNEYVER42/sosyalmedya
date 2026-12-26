@@ -26,8 +26,10 @@ public class Alarm extends BroadcastReceiver {
         return PendingIntent.getBroadcast(c, 0, new Intent(is, Uri.fromParts("alarm", id, null), c, Alarm.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static PendingIntent ac(Context c, String id) {
-        return PendingIntent.getActivity(c, 0, new Intent("ac", Uri.fromParts("alarm", id, null), c, Ana.class).putExtra("id", id), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    static PendingIntent ac(Context c, String id) { return ac(c, id, "ac"); }
+    /** is: "ac" paylaşım ekranını açar, "hemen" videoyu da gönderir */
+    static PendingIntent ac(Context c, String id, String is) {
+        return PendingIntent.getActivity(c, 0, new Intent(is, Uri.fromParts("alarm", id, null), c, Ana.class).putExtra("id", id), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** Plan listesini yerleştirir. Saati değişmeyen kaydın ertelemesi ve çalma sayısı korunur. */
@@ -38,8 +40,8 @@ public class Alarm extends BroadcastReceiver {
             JSONObject r = plan.getJSONObject(i), e = eski.optJSONObject(r.getString("id"));
             long t = r.getLong("t");
             boolean ayni = e != null && e.getLong("t") == t;
-            boolean gecmis = t <= an + 5000;   // "Şimdi paylaş": hemen çalmasın, unutulursa 30 dakika sonra hatırlatsın
-            r.put("s", ayni ? e.getLong("s") : gecmis ? Math.max(t, an - TEKRAR) + TEKRAR : t).put("n", ayni ? e.getInt("n") : gecmis ? 1 : 0);
+            boolean gecmis = t <= an + 5000 && !r.has("yk");   // "Şimdi paylaş": hemen çalmasın, unutulursa 30 dakika sonra hatırlatsın. yk (çıkmayan video) öğrenilince hemen çalar
+            r.put("s", ayni ? e.getLong("s") : gecmis ? Math.max(t, an - TEKRAR) + TEKRAR : t).put("n", ayni ? e.getInt("n") : t < an - EN_COK * TEKRAR && gecmis ? EN_COK : gecmis ? 1 : 0);
             yeni.put(r.getString("id"), r);
         }
         for (Iterator<String> k = eski.keys(); k.hasNext(); ) {
@@ -49,7 +51,7 @@ public class Alarm extends BroadcastReceiver {
             AlarmManager am = c.getSystemService(AlarmManager.class);
             am.cancel(niyet(c, "cal", id));
             am.cancel(niyet(c, "hazirla", id));
-            c.getSystemService(NotificationManager.class).cancel(id, 1);
+            if (!eski.getJSONObject(id).has("oz")) c.getSystemService(NotificationManager.class).cancel(id, 1);   // özet, okunana kadar kalır
         }
         kutu(c).edit().putString("alarm", yeni.toString()).apply();
         for (Iterator<String> k = yeni.keys(); k.hasNext(); ) tekKur(c, k.next(), yeni);
@@ -75,10 +77,21 @@ public class Alarm extends BroadcastReceiver {
 
     static void goster(Context c, String id, String baslik, String govde, boolean dugmeli) {
         kanal(c);
-        Notification.Builder b = new Notification.Builder(c, KANAL).setSmallIcon(R.drawable.bildirim).setColor(0xff2348d8).setContentTitle(baslik).setContentText(govde)
+        Notification.Builder b = new Notification.Builder(c, KANAL).setSmallIcon(R.drawable.bildirim).setColor(0xff2348d8).setContentTitle(baslik).setContentText(govde).setStyle(new Notification.BigTextStyle().bigText(govde))
             .setCategory(Notification.CATEGORY_REMINDER).setVisibility(Notification.VISIBILITY_PUBLIC).setAutoCancel(true).setShowWhen(true).setContentIntent(ac(c, id));
-        if (dugmeli) b.addAction(new Notification.Action.Builder(null, "Paylaş", ac(c, id)).build()).addAction(new Notification.Action.Builder(null, "30 dk ertele", niyet(c, "ertele", id)).build());
+        if (dugmeli) b.addAction(new Notification.Action.Builder(null, "Paylaş", ac(c, id, "hemen")).build()).addAction(new Notification.Action.Builder(null, "30 dk ertele", niyet(c, "ertele", id)).build());
         c.getSystemService(NotificationManager.class).notify(id, 1, b.build());
+    }
+
+    /** Göstermeden önce sunucuya sorar: başka yerden paylaşılmışsa susar. İnternet yoksa telefondaki yazıyla haber verir. */
+    static void cal(Context c, String id, JSONObject r) throws JSONException {
+        String bs = r.optString("bs", r.getString("ha") + ": paylaşım zamanı"), b = r.getString("b");
+        try {
+            JSONObject y = new JSONObject(Esitle.istek(c, "/cal?id=" + id, null));
+            if (y.has("yok")) return;
+            bs = y.optString("bs", bs); b = y.optString("b", b);
+        } catch (Exception e) { }
+        goster(c, id, bs, b, !r.has("oz"));
     }
 
     @Override public void onReceive(Context c, Intent i) {
@@ -95,8 +108,10 @@ public class Alarm extends BroadcastReceiver {
             if ("hazirla".equals(is)) { Indir.arkada(c, id, r.getString("u"), r.optString("v", id)); return; }
             if ("cal".equals(is)) {
                 if (r.optString("u").length() > 0) Indir.arkada(c, id, r.getString("u"), r.optString("v", id));
-                goster(c, id, r.getString("ha") + ": paylaşım zamanı", r.getString("b"), true);
-                r.put("n", r.getInt("n") + 1).put("s", System.currentTimeMillis() + TEKRAR);
+                final PendingResult p = goAsync();
+                final String kayit = r.toString();
+                new Thread(() -> { try { cal(c, id, new JSONObject(kayit)); } catch (JSONException e) { } finally { p.finish(); } }).start();
+                r.put("n", r.has("oz") ? EN_COK : r.getInt("n") + 1).put("s", System.currentTimeMillis() + TEKRAR);
             } else {
                 c.getSystemService(NotificationManager.class).cancel(id, 1);
                 long t = System.currentTimeMillis() + TEKRAR;

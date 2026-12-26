@@ -22,7 +22,7 @@ public class Esitle extends JobService {
 
     static String al(String adres, String anahtar, String govde) throws IOException {
         HttpURLConnection b = (HttpURLConnection) new URL(adres).openConnection();
-        b.setConnectTimeout(15000); b.setReadTimeout(20000);
+        b.setConnectTimeout(8000); b.setReadTimeout(20000);
         if (anahtar != null) b.setRequestProperty("x-anahtar", anahtar);
         if (govde != null) { b.setDoOutput(true); b.setRequestProperty("content-type", "application/json"); try (OutputStream o = b.getOutputStream()) { o.write(govde.getBytes(StandardCharsets.UTF_8)); } }
         try (InputStream i = b.getInputStream()) { return new String(i.readAllBytes(), StandardCharsets.UTF_8); } finally { b.disconnect(); }
@@ -33,7 +33,7 @@ public class Esitle extends JobService {
             boolean yeniden = false;
             String id = p.getExtras().getString("id");
             if (id != null) yeniden = !Indir.indir(this, id, p.getExtras().getString("u"), p.getExtras().getString("ad"));   // video, saatinden önce hazır olsun
-            else try { Alarm.kur(this, new JSONArray(istek(this, "/alarm", null)), true); } catch (Exception e) { }   // olmazsa eldeki alarmlar durur
+            else try { Alarm.kur(this, new JSONArray(istek(this, "/alarm?s=6", null)), true); } catch (Exception e) { }   // olmazsa eldeki alarmlar durur
             jobFinished(p, yeniden);
         }).start();
         return true;

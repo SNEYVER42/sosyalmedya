@@ -42,7 +42,7 @@ sh('pm','grant',P,'android.permission.POST_NOTIFICATIONS'); sh('logcat','-c')
 sh('svc','wifi','disable'); sh('svc','data','disable'); time.sleep(3)
 print(sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi://bagla?k={K}'",P)[-200:])
 time.sleep(8); foto('0-agsiz'); sh('svc','wifi','enable'); sh('svc','data','enable')
-bekle("document.querySelector('#ana h1')&&!document.querySelector('.bas .et')",90); tamam('ağ yokken açıldı, ağ gelince kendiliğinden bağlandı ve eşitlendi'); time.sleep(2); foto('1-acilis')
+bekle("document.querySelector('#ana h1')&&!/Bağlanıyor|Çevrimdışı|Yalnız bu/.test(document.querySelector('#ana').innerText)",90); tamam('ağ yokken açıldı, ağ gelince kendiliğinden bağlandı ve eşitlendi'); time.sleep(2); foto('1-acilis')
 print('izinler',js('Yerel.izinler()'),'sürüm',js('Yerel.surum()'),'webview',js('navigator.userAgent'))
 tamam('anahtar adreste kalmadı',K not in js('location.href'))
 # saatli kayıt sunucudan gelir, alarm kurulur, uygulama öldürülür, bildirim yine gelir
@@ -54,8 +54,8 @@ for i in range(110):
     time.sleep(1)
 tamam(f'uygulama kapalıyken bildirim geldi ({i} sn)','Gizli Dosya: paylaşım zamanı' in bildirim())
 sh('cmd','statusbar','expand-notifications'); time.sleep(3); foto('3-bildirim')
-def dokun(yazi):
-    sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml'); m=re.search(r'(?:text|content-desc)="[^"]*'+yazi+r'[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x,re.I)
+def dokun(yazi,tam=0):
+    sh('uiautomator','dump','/sdcard/u.xml'); x=sh('cat','/sdcard/u.xml'); m=re.search(r'(?:text|content-desc)="'+('' if tam else '[^"]*')+yazi+('' if tam else '[^"]*')+r'"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',x,re.I)
     if not m: print('bulunamadı',yazi,re.findall(r'text="([^"]+)"',x)[:30]); return False
     a=[int(v) for v in m.groups()]; sh('input','tap',str((a[0]+a[2])//2),str((a[1]+a[3])//2)); return True
 if not dokun('paylaşım zamanı'): tamam('bildirime dokunma',False); sh('am','start','-n',P+'/.Ana','--es','id','alarm1')
@@ -76,6 +76,12 @@ js("document.querySelector('[data-evet]').click()"); time.sleep(2); tamam('evet 
 sh('input','keyevent','HOME'); time.sleep(1); oldur(); kayit('pcden',50); print(sh('cmd','jobscheduler','run','-f',P,'1')); time.sleep(8); print(alarm()); tamam('uygulama kapalıyken PC planı alındı','alarm:pcden' in alarm())
 kayit('erte',0.8); sh('cmd','jobscheduler','run','-f',P,'1'); time.sleep(75); sh('cmd','statusbar','expand-notifications'); time.sleep(3); foto('8-ertele'); e=dokun('30 dk ertele'); time.sleep(5); r=[x for x in api('/alarm') if x['id']=='erte']; tamam('30 dk ertele sunucuya işlendi',bool(e and r and r[0]['t']>time.time()*1000+20*60000)); print(r)
 sh('cmd','statusbar','collapse')
+# sunucu susturur: telefon bilmeden başka yerden paylaşılmış kayıt; çıkmayan video hemen çalar; özet kurulu
+sh('am','start','-n',P+'/.Ana'); time.sleep(3); js("document.querySelector('#d').open&&document.querySelector('[data-kapat]').click();1"); sh('input','keyevent','HOME'); time.sleep(1); oldur()
+kayit('sus1',1.1,ha='Susacak'); kayit('cikma',-1,ha='Nur Yolu',b='Çıkmayan video',yk='lost authorization'); sh('cmd','jobscheduler','run','-f',P,'1'); time.sleep(14); b=bildirim(); tamam('çıkmayan video hemen haber verdi','Nur Yolu: Instagram çıkmadı' in b); print(alarm()); tamam('özet alarmı kurulu','alarm:ozet' in alarm()); tamam('susacak kayıt telefonda','alarm:sus1' in alarm())
+kayit('sus1',1.1,ha='Susacak',y={'Instagram':{'d':'v','t':int(time.time()*1000)}},t=int(time.time()*1000)); time.sleep(85); tamam('paylaşılmış video için çalmadı','Susacak' not in bildirim())
+sh('cmd','statusbar','expand-notifications'); time.sleep(3); foto('8b-cikmadi'); sh('logcat','-c'); e=dokun('Paylaş',1); tamam('Paylaş düğmesi bildirimde',e)
+bekle("document.querySelector('#d').open&&document.querySelector('#d').innerText.includes('Kendiliğinden çıkmadı')||document.querySelector('#d').innerText.includes('aranıyor')",60); time.sleep(3); foto('8c-hemen'); sh('cmd','statusbar','collapse'); kayit('cikma',-1,sil=1)
 # ---------- otomatik hesap geçişi
 IG='com.instagram.android'
 def ig(**k): return sh('am','start','-W','-n',IG+'/sahte.Ana',*[x for a,b in k.items() for x in ('--es',a,"'"+b+"'")])

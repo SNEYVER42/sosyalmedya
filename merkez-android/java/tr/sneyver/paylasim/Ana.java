@@ -73,9 +73,10 @@ public class Ana extends Activity {
         String id = i.getStringExtra("id"), k = u != null && "paylasimmerkezi".equals(u.getScheme()) ? u.getQueryParameter("k") : null;
         if (k != null && k.matches("[\\w-]{20,80}")) { ac(kok + "?b=" + System.currentTimeMillis() + "#k=" + k); return; }
         if (id != null && id.matches("[\\w-]{1,60}")) {
-            acilacak = id;   // sayfa henüz yüklenmediyse açılınca kendisi alır
+            acilacak = id + ("hemen".equals(i.getAction()) ? "!" : "");   // sayfa henüz yüklenmediyse açılınca kendisi alır
             if (!ilk) w.evaluateJavascript("window.yerelAc&&yerelAc(Yerel.acilan())", null);
             i.removeExtra("id");
+            getSystemService(NotificationManager.class).cancel(id, 1);
         }
         if (ilk) ac(kok);
     }
