@@ -127,13 +127,27 @@ public class Ana extends Activity {
             NotificationChannel k = n.getNotificationChannel(Alarm.KANAL);
             return new JSONObject().put("bildirim", n.areNotificationsEnabled() && (k == null || k.getImportance() != NotificationManager.IMPORTANCE_NONE))
                 .put("alarm", Build.VERSION.SDK_INT < 31 || getSystemService(AlarmManager.class).canScheduleExactAlarms())
-                .put("pil", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())).toString();
+                .put("pil", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()))
+                .put("gecis", Gecis.izin(c)).put("ustte", Settings.canDrawOverlays(c)).toString();
         }
+
+        /** Hesap geçişi: hangi hesaplar hazır, hangi bildirimin hesabı anlaşılamadı */
+        @JavascriptInterface public String gecisler() throws JSONException {
+            if (!Gecis.bagli && Gecis.izin(c)) Gecis.requestRebind(new ComponentName(c, Gecis.class));
+            JSONArray b = new JSONArray();
+            synchronized (Gecis.bilinmeyen) { for (java.util.Map.Entry<String, Object[]> e : Gecis.bilinmeyen.entrySet()) b.put(new JSONObject().put("k", e.getKey()).put("p", e.getValue()[0]).put("m", e.getValue()[2])); }
+            synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).toString(); }
+        }
+        @JavascriptInterface public void hesaplar(String j) { Alarm.kutu(c).edit().putString("hesaplar", j).apply(); }
+        @JavascriptInterface public void gecisAta(String k, String h) { Gecis.ata(c, k, h); }
 
         @JavascriptInterface public void izinIste(String ne) {
             Uri p = Uri.parse("package:" + getPackageName());
             runOnUiThread(() -> {
-                if (ne.equals("pil")) startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, p));
+                if (ne.equals("gecis")) { try { startActivity(new Intent(Build.VERSION.SDK_INT >= 30 ? Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS : Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(c, Gecis.class).flattenToString())); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } }
+                else if (ne.equals("ustte")) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, p));
+                else if (ne.equals("bilgi")) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, p));
+                else if (ne.equals("pil")) startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, p));
                 else if (ne.equals("alarm") && Build.VERSION.SDK_INT >= 31) startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, p));
                 else if (Build.VERSION.SDK_INT >= 33 && !Alarm.kutu(c).getBoolean("soruldu", false)) { Alarm.kutu(c).edit().putBoolean("soruldu", true).apply(); requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2); }
                 else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
@@ -156,7 +170,12 @@ public class Ana extends Activity {
         @JavascriptInterface public void ac(String adres, String paket) { runOnUiThread(() -> disarida(adres, paket)); }
 
         /** "tamam" | "yok" (uygulama yüklü değil) | "dosya" (video hazır değil) */
-        @JavascriptInterface public String paylas(String id, String paket, String metin, String baslik) {
+        @JavascriptInterface public String paylas(String id, String paket, String metin, String baslik) { return aktar(id, paket, metin, baslik, null, null); }
+
+        /** Önce hesaba geçer, birkaç saniye sonra videoyu aktarır. Geçiş yapılamazsa "gecis" döner ve hiçbir şey açılmaz. */
+        @JavascriptInterface public String paylasHesap(String id, String paket, String metin, String baslik, String hesap, String ad) { return aktar(id, paket, metin, baslik, hesap, ad); }
+
+        String aktar(String id, String paket, String metin, String baslik, String hesap, String ad) {
             Uri u = id.isEmpty() ? secilen : Indir.adres(c, id);
             if (u == null) return "dosya";
             PackageManager pm = getPackageManager();
@@ -167,8 +186,9 @@ public class Ana extends Activity {
                 java.util.List<ResolveInfo> l = pm.queryIntentActivities(i, 0);
                 if (l.isEmpty()) continue;
                 for (ResolveInfo r : l) if (r.loadLabel(pm).toString().toLowerCase().contains("reel")) { i.setClassName(p, r.activityInfo.name); break; }   // Instagram: hikâye ve mesaj değil, doğrudan Reels
+                if (hesap != null && (!Settings.canDrawOverlays(c) || !Gecis.gec(c, hesap))) return "gecis";
                 kopyala(metin);
-                runOnUiThread(() -> startActivity(i));
+                runOnUiThread(() -> { if (hesap == null) startActivity(i); else Serit.goster(getApplicationContext(), ad, i); });
                 return "tamam";
             }
             return "yok";
