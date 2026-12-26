@@ -23,6 +23,7 @@ public class Ana extends Activity {
     final Runnable tekrar = () -> w.loadUrl(son);   // telefon uykudan yeni kalktıysa internet birkaç saniye geç gelir: açılış adresi (bağlantı anahtarı dahil) kendiliğinden yeniden denenir
     ValueCallback<Uri[]> secim;
     volatile Uri secilen;
+    volatile String etiket = "";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -140,6 +141,7 @@ public class Ana extends Activity {
             synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).put("son", new JSONArray(new java.util.ArrayList<>(Gecis.son))).toString(); }
         }
         /** Son başarısız hesap seçiminde ekranda ne vardı */
+        @JavascriptInterface public void etiketler(String e) { etiket = e; }
         @JavascriptInterface public String dokunKayit() { return Alarm.kutu(c).getString("dokunKayit", ""); }
         @JavascriptInterface public void hesaplar(String j) { Alarm.kutu(c).edit().putString("hesaplar", j).apply(); }
         @JavascriptInterface public void gecisDene(String k) { runOnUiThread(() -> Gecis.dene(c, k)); }
@@ -185,7 +187,7 @@ public class Ana extends Activity {
             if (u == null) return "dosya";
             PackageManager pm = getPackageManager();
             for (String p : paket.equals("com.zhiliaoapp.musically") ? new String[]{paket, "com.ss.android.ugc.trill"} : new String[]{paket}) {
-                Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").setPackage(p).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, metin).putExtra(Intent.EXTRA_SUBJECT, baslik).putExtra(Intent.EXTRA_TITLE, baslik)
+                Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").setPackage(p).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, metin).putExtra(Intent.EXTRA_SUBJECT, baslik).putExtra(Intent.EXTRA_TITLE, baslik).putExtra("etiket", etiket)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 i.setIdentifier(Long.toString(System.currentTimeMillis()));   // aynı uygulamaya ikinci paylaşım "aynı istek" sayılıp yalnız öne getirilmesin
                 i.setClipData(ClipData.newUri(getContentResolver(), "video", u));

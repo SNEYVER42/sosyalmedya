@@ -29,7 +29,7 @@ class Serit {
         l.addView(dur); if (!(oto && dokun)) l.addView(git);
         acik = l;
         Handler h = new Handler(Looper.getMainLooper());
-        Runnable son = () -> { if (acik != l) return; try { c.startActivity(aktar); } catch (RuntimeException e) { Toast.makeText(c, "Video aktarılamadı, panelden yeniden dene.", Toast.LENGTH_LONG).show(); } h.postDelayed(() -> { if (acik == l) kapat(c); }, 700); };
+        Runnable son = () -> { if (acik != l) return; try { c.startActivity(aktar); if (dokun && Dokun.ben != null) Dokun.ben.doldur(aktar); } catch (RuntimeException e) { Toast.makeText(c, "Video aktarılamadı, panelden yeniden dene.", Toast.LENGTH_LONG).show(); } h.postDelayed(() -> { if (acik == l) kapat(c); }, 700); };
         simdi = son;
         dur.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); kapat(c); });
         git.setOnClickListener(v -> { h.removeCallbacksAndMessages(null); son.run(); });

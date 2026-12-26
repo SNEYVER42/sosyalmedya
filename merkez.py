@@ -187,6 +187,8 @@ def topla(simdi, izl, boyut):
                     V["", i] = {"id": i, "b": x["b"], "k": "Yayındakiler", "l": l, "iz": {h: iz}, "kp": x.get("kapak") or x.get("y") and f"https://i.ytimg.com/vi/{x['y']}/hqdefault.jpg", "h": {h: {"p": {s: x["t"][:10] for s in x["p"]}}}, "m": {}}
             if v:
                 v.setdefault("iz", {})[h] = iz
+                if x.get("no"):
+                    v.setdefault("ip", {})[h] = x["no"]
                 y = v["h"].setdefault(h, {"p": {}, "bf": {}, })
                 for s in x["p"]:
                     y["p"][s] = x["t"][:10]; y["bf"].pop(s, None)
@@ -316,7 +318,8 @@ def main():
     kopuk, D = gercek(V, S, izl, buffer_plani(), simdi)
     json.dump(D, open("merkez-durum.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     foto = {k["ad"]: k["profil"] for k in izl["kanallar"]}
-    H = [{"id": i, "ad": ad, "renk": r, "saat": s, "foto": foto.get(ad), "p": ADRES[ad], "gun": 1, **({"yt": YT[i]} if i in YT else {})} for i, ad, r, s in HESAP]
+    takip = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}
+    H = [{"id": i, "ad": ad, "renk": r, "saat": s, "foto": foto.get(ad), "p": ADRES[ad], "gun": 1, "tk": {s: [g[max(g)], max(g)[:10] + ("T20:00+03:00" if max(g)[10:] else "T07:00+03:00")] for s, g in takip.get(ad, {}).items() if g}, **({"yt": YT[i]} if i in YT else {})} for i, ad, r, s in HESAP]
     json.dump({"z": simdi.isoformat(timespec="minutes"), "hesaplar": H, "videolar": V, "son": S, "kopuk": kopuk, "apk": int(open("merkez-android/surum.txt").read()), "hazir": {h: HAZIR[h] for h in ("evin", "tutar")}}, open("merkez-veri.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for h in H:
         X = [v["h"][h["id"]] for v in V if h["id"] in v["h"]]

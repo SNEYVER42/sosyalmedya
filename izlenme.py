@@ -365,6 +365,10 @@ def main():
                 v["tt"] = tt
                 if os.path.exists(f"kapak/{tt}.jpg"):
                     v["kapak"] = f"kapak/{tt}.jpg"
+            for g in x["g"]:  # telefon aynı sayfadan okuduğu sayıyı bu numarayla eşler
+                k = re.search({"tiktok": r"(\d{17,})", "youtube": r"([\w-]{11})$"}.get(g["s"], "$^"), g.get("y") or g.get("l") or g["id"])
+                if k:
+                    v.setdefault("no", {})[PL[g["s"]]] = [k[1], g["v"]]
             if not depo:
                 v["dik"] = 1
             V.append(v)
