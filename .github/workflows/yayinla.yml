@@ -87,7 +87,7 @@ jobs:
             timeout 900 python3 merkez_kapak.py merkez-veri.json mk && cd mk && git config user.name sosyalmedya-bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "Yeni kapaklar" && git push -q origin merkez-kapak; cd "$GITHUB_WORKSPACE"
           fi
           mkdir -p site/merkez/kapak && cp mk/*.jpg mk/liste.json site/merkez/kapak/; ls site/merkez/kapak | wc -l
-      - run: if [ -s merkez-durum.json ]; then cp merkez-durum.json site/merkez/durum.json; fi; cp merkez-veri.json site/merkez/veri.json && sed -i -E "s/(stil\.css|uygulama\.js)\"/\1?v=${GITHUB_SHA::8}\"/" site/merkez/index.html   # tarayıcıdaki eski kopya yeni sayfayla karışmasın
+      - run: if [ -s merkez-durum.json ]; then cp merkez-durum.json site/merkez/durum.json; fi; cp merkez-veri.json site/merkez/veri.json && cd site/merkez && V=$(cat stil.css uygulama.js oku.mjs | md5sum | head -c 8) && sed -i "s/'\.\/oku\.mjs'/'.\/oku.mjs?v=$V'/" uygulama.js && sed -i -E "s/(stil\.css|uygulama\.js)\"/\1?v=$V\"/" index.html && grep -c "?v=$V" uygulama.js index.html   # eski ve yeni dosyalar birbirine karışmasın
       - name: Özeti sakla   # düzenli kayıt olmazsa GitHub 60 gün sonra zamanlamayı durdurur
         run: |
           git config user.name "sosyalmedya-bot"; git config user.email "bot@users.noreply.github.com"
