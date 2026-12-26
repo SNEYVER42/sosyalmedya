@@ -1,0 +1,70 @@
+import json,subprocess,time,urllib.request,re,hashlib,sys,os
+import websocket
+K=open('/tmp/k').read(); P='tr.sneyver.paylasim'
+def sh(*a,t=60):
+    r=subprocess.run(['adb','shell',*a],capture_output=True,text=True,timeout=t); return r.stdout+r.stderr
+def api(y,g=None):
+    r=urllib.request.Request('http://localhost:8787'+y,data=json.dumps(g).encode() if g is not None else None,headers={'x-anahtar':K,'content-type':'application/json'}); return json.load(urllib.request.urlopen(r))
+def foto(ad):
+    print('foto',ad,flush=True); open(f'/tmp/cikti/{ad}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True,timeout=40).stdout)
+def js(k,bek=True,t=40):
+    for _ in range(40):
+        pid=sh('pidof',P).strip()
+        if pid:
+            subprocess.run(['adb','forward','tcp:9222',f'localabstract:webview_devtools_remote_{pid}'],capture_output=True,timeout=20)
+            try: L=[x for x in json.load(urllib.request.urlopen('http://localhost:9222/json',timeout=5)) if 'merkez' in x['url']]
+            except Exception: L=[]
+            if L: break
+        time.sleep(1)
+    else: foto('webviewyok'); print(pid,sh('cat','/proc/net/unix')[-600:]); raise SystemExit('webview yok')
+    w=websocket.create_connection(L[0]['webSocketDebuggerUrl'],suppress_origin=True,timeout=t)
+    w.send(json.dumps({'id':1,'method':'Runtime.evaluate','params':{'expression':k,'awaitPromise':True,'returnByValue':True}}))
+    while True:
+        r=json.loads(w.recv())
+        if r.get('id')==1: w.close(); return r['result'].get('result',{}).get('value',r['result'])
+def bekle(k,t=60):
+    s=time.time()
+    while time.time()-s<t:
+        v=js(k)
+        if v and not isinstance(v,dict): return v
+        time.sleep(1)
+    foto('zamanasimi'); print('ZAMAN AŞIMI',k,js("document.querySelector('#ana')?.innerText?.slice(0,600)+'|||'+document.querySelector('#d')?.innerText?.slice(0,600)")); raise SystemExit(1)
+def kayit(id,dk,**e):
+    z=int(time.time()*1000); r=dict(id=id,h='gizli',ha='Gizli Dosya',v='r-s23_moai_govdeleri',b='Moai Gövdeleri',u='https://raw.githubusercontent.com/SNEYVER42/randomania-videos/main/final/s23_moai_govdeleri.mp4',t=z+int(dk*60000),kz=1,p=['Instagram'],y={},m={'':'Deneme metni\nikinci satır'},z=z); r.update(e); api('/esitle',{'s':0,'d':[r]}); return r
+def alarm():
+    x=sh('run-as',P,'cat','shared_prefs/merkez.xml'); y=sh('dumpsys','alarm').split('Past-due')[0]; return ' '.join('alarm:'+i for i in re.findall(r'&quot;id&quot;:&quot;(\w+)',x))+' sistemde:'+str(len(re.findall(r'(?:RTC_WAKEUP|ELAPSED\w*) #\d+: Alarm\{[^\n]*'+P,y)))
+def oldur():
+    p=sh('pidof',P).strip(); sh('run-as',P,'kill','-9',p) if p else 0; time.sleep(1)
+def bildirim(): return sh('dumpsys','notification','--noredact')
+def tamam(m,x=True): print(('TAMAM ' if x else 'HATA  ')+m,flush=True); hata.append(m) if not x else None
+hata=[]
+sh('pm','grant',P,'android.permission.POST_NOTIFICATIONS'); IG='com.instagram.android'; YT='com.google.android.youtube'
+sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi://bagla?k={K}'",P); bekle("!!document.querySelector('#ana h1')",90); time.sleep(3); foto('1-izin-yok'); print(js("document.querySelector('#ana').innerText.slice(0,200)"))
+js("document.querySelector('[data-gecis]').click()"); time.sleep(1); foto('2-izin-anlat')
+js("Yerel.izinIste('dokun')"); time.sleep(4); foto('3-android-izin'); print(sh('settings','put','secure','enabled_accessibility_services',P+'/'+P+'.Dokun'),sh('settings','put','secure','accessibility_enabled','1')); time.sleep(3)
+sh('am','start','-n',P+'/.Ana'); time.sleep(3); tamam('izin görüldü',js('JSON.parse(Yerel.izinler()).dokun')); foto('4-izin-var'); tamam('üstte görünme izni istenmiyor',not js('JSON.parse(Yerel.izinler()).ustte'))
+n=[0]
+def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=30,cek=None):
+    n[0]+=1; id=f'h{n[0]}'
+    sh('am','start','-W','-n',paket+'/sahte.Ana','--es','hesap',acik,'--es','mod',"'"+mod+"'"); sh('input','keyevent','HOME'); sh('logcat','-c')
+    kayit(id,-1,h=h,ha=ad,p=[plat]); sh('am','start','-n',P+'/.Ana','--es','id',id); time.sleep(3)
+    bekle("!!document.querySelector('[data-gonder]')&&document.querySelector('#d').innerText.includes('%s')"%ad,120)
+    if cek: foto(cek+'-once')
+    s=time.time(); js("document.querySelector('[data-gonder]').click()"); L=''
+    while time.time()-s<bek:
+        time.sleep(1); L=sh('logcat','-d','-s','SAHTE:V')
+        if cek and time.time()-s>3: foto(cek); cek=None
+        if 'Al hesap=' in L: break
+    print(h,mod,round(time.time()-s,1),'sn',re.findall(r'SAHTE *: (.{0,60})',L)); return L
+tamam('Randomania: listeyi kaydırıp seçti',(L:=paylas('rnd','Randomania',cek='5-geciyor')) and 'Al hesap=rnd' in L and 'boyut=9912235' in L); foto('6-aktarildi')
+tamam('Merak: yalnız gerçek dokunuşla açılan liste','Al hesap=merak' in paylas('merak','Merak Köşesi','jest','rnd'))
+tamam('Gizli: liste tepedeki addan açılıyor','Al hesap=gizli' in paylas('gizli','Gizli Dosya','baslik','rnd'))
+tamam('Evin: araya giren pencere kapandı','Al hesap=evin' in paylas('evin','Evin Sesi','acilir','rnd'))
+L=paylas('nur','Nur Yolu','','nur'); tamam('Nur: hesap zaten açıktı, listeye girmeden aktardı','Al hesap=nur' in L and 'liste' not in L)
+L=paylas('rnd','Randomania','','merak',YT,'YouTube',cek='7-youtube'); tamam('YouTube: listeden seçti',L and 'Al hesap=rnd' in L)
+L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b-tiktok'); tamam('TikTok: listeden seçti',L and 'Al hesap=nur' in L)
+L=paylas('bunu','Bunu Biliyor musun','bozuk','rnd',bek=34); foto('8-bozuk'); tamam('liste açılmayınca yanlış hesaba aktarmadı','Al hesap' not in L); print(js('Yerel.dokunKayit()'))
+sh('input','tap','934','375'); time.sleep(3); L=sh('logcat','-d','-s','SAHTE:V'); tamam('elle Aktar çalışıyor','Al hesap=' in L); foto('9-elle')
+sh('am','start','-n',P+'/.Ana'); time.sleep(3); foto('10-donus')
+C=sh('logcat','-d','-b','crash'); tamam('çökme yok',P not in C); print(C[-1500:] if P in C else '')
+print('SONUC hata sayısı',len(hata),hata)

@@ -129,7 +129,7 @@ public class Ana extends Activity {
             return new JSONObject().put("bildirim", n.areNotificationsEnabled() && (k == null || k.getImportance() != NotificationManager.IMPORTANCE_NONE))
                 .put("alarm", Build.VERSION.SDK_INT < 31 || getSystemService(AlarmManager.class).canScheduleExactAlarms())
                 .put("pil", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()))
-                .put("gecis", Gecis.izin(c)).put("ustte", Settings.canDrawOverlays(c)).toString();
+                .put("gecis", Gecis.izin(c)).put("ustte", Settings.canDrawOverlays(c)).put("dokun", Dokun.izin(c)).toString();
         }
 
         /** Hesap geçişi: hangi hesaplar hazır, hangi bildirimin hesabı anlaşılamadı */
@@ -139,6 +139,8 @@ public class Ana extends Activity {
             synchronized (Gecis.bilinmeyen) { for (java.util.Map.Entry<String, Object[]> e : Gecis.bilinmeyen.entrySet()) b.put(new JSONObject().put("k", e.getKey()).put("p", e.getValue()[0]).put("m", e.getValue()[2])); }
             synchronized (Gecis.hazir) { return new JSONObject().put("hazir", new JSONArray(Gecis.hazir.keySet())).put("bilinmeyen", b).put("son", new JSONArray(new java.util.ArrayList<>(Gecis.son))).toString(); }
         }
+        /** Son başarısız hesap seçiminde ekranda ne vardı */
+        @JavascriptInterface public String dokunKayit() { return Alarm.kutu(c).getString("dokunKayit", ""); }
         @JavascriptInterface public void hesaplar(String j) { Alarm.kutu(c).edit().putString("hesaplar", j).apply(); }
         @JavascriptInterface public void gecisDene(String k) { runOnUiThread(() -> Gecis.dene(c, k)); }
         @JavascriptInterface public void gecisAta(String k, String h) { Gecis.ata(c, k, h); }
@@ -147,6 +149,7 @@ public class Ana extends Activity {
             Uri p = Uri.parse("package:" + getPackageName());
             runOnUiThread(() -> {
                 if (ne.equals("gecis")) { try { startActivity(new Intent(Build.VERSION.SDK_INT >= 30 ? Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS : Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(c, Gecis.class).flattenToString())); } catch (ActivityNotFoundException e) { startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); } }
+                else if (ne.equals("dokun")) startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
                 else if (ne.equals("ustte")) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, p));
                 else if (ne.equals("bilgi")) startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, p));
                 else if (ne.equals("pil")) startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, p));
@@ -189,6 +192,8 @@ public class Ana extends Activity {
                 java.util.List<ResolveInfo> l = pm.queryIntentActivities(i, 0);
                 if (l.isEmpty()) continue;
                 for (ResolveInfo r : l) if (r.loadLabel(pm).toString().toLowerCase().contains("reel")) { i.setClassName(p, r.activityInfo.name); break; }   // Instagram: hikâye ve mesaj değil, doğrudan Reels
+                Dokun s = Dokun.ben;
+                if (hesap != null && s != null) { kopyala(metin); runOnUiThread(() -> s.basla(p, hesap, ad, i)); return "tamam"; }
                 if (hesap != null && !Settings.canDrawOverlays(c)) return "gecis";
                 boolean oto = hesap != null && Gecis.gec(c, hesap);
                 if (hesap != null && !oto) {   // geçiş komutu yok: uygulamayı aç, hesabı kullanıcı seçsin, şerit beklesin
@@ -197,7 +202,7 @@ public class Ana extends Activity {
                     runOnUiThread(() -> startActivity(a));
                 }
                 kopyala(metin);
-                runOnUiThread(() -> { if (hesap == null) startActivity(i); else Serit.goster(getApplicationContext(), ad, i, oto); });
+                runOnUiThread(() -> { if (hesap == null) startActivity(i); else Serit.goster(getApplicationContext(), ad, i, oto, false); });
                 return "tamam";
             }
             return "yok";

@@ -13,7 +13,7 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/3[45]* | sort -V | tail -1); PL=$ANDROID_HOME/platforms/android-35/android.jar
           $BT/aapt2 link -o /tmp/s0.apk -I $PL --manifest test/sahte/AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 35
           mkdir -p /tmp/sc; javac -nowarn --release 17 -encoding UTF-8 -cp $PL -d /tmp/sc $(find test/sahte -name '*.java'); $BT/d8 --min-api 29 --lib $PL --output /tmp $(find /tmp/sc -name '*.class'); (cd /tmp && zip -q s0.apk classes.dex); $BT/zipalign -f 4 /tmp/s0.apk /tmp/sahte.apk
-          keytool -genkeypair -keystore /tmp/k.jks -storepass denemee -alias a -keyalg RSA -dname CN=d -validity 99 2>/dev/null; for a in dene sahte; do $BT/apksigner sign --ks /tmp/k.jks --ks-pass pass:denemee /tmp/$a.apk; done
+          keytool -genkeypair -keystore /tmp/k.jks -storepass denemee -alias a -keyalg RSA -dname CN=d -validity 99 2>/dev/null; for q in youtube:com.google.android.youtube tiktok:com.zhiliaoapp.musically; do mkdir /tmp/${q%%:*}; sed "s/com.instagram.android/${q#*:}/" test/sahte/AndroidManifest.xml > /tmp/${q%%:*}/AndroidManifest.xml; $BT/aapt2 link -o /tmp/y0.apk -I $PL --manifest /tmp/${q%%:*}/AndroidManifest.xml --min-sdk-version 29 --target-sdk-version 35; (cd /tmp && zip -q y0.apk classes.dex); $BT/zipalign -f 4 /tmp/y0.apk /tmp/${q%%:*}.apk; done; for a in dene sahte youtube tiktok; do $BT/apksigner sign --ks /tmp/k.jks --ks-pass pass:denemee /tmp/$a.apk; done
       - name: Sunucu
         run: |
           python3 -c "import secrets;open('/tmp/k','w').write(secrets.token_urlsafe(24))"
@@ -34,9 +34,9 @@ jobs:
           emulator-options: -no-window -gpu swangle -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r /tmp/sahte.apk && adb install -r /tmp/dene.apk
-            true
+            adb uninstall com.google.android.youtube || adb shell pm uninstall -k --user 0 com.google.android.youtube; adb install -r /tmp/tiktok.apk; adb install -r /tmp/youtube.apk || true
             (adb devices; ps aux --sort=-rss | head -8; free -m; sudo dmesg | tail -25; timeout 10 adb logcat -d | grep -iE 'FATAL|lowmem|ANR|died|SurfaceFlinger|DEBUG' | tail -40) > /tmp/cikti/teshis.txt 2>&1 || true
-            timeout 400 bash test/canli.sh > /tmp/cikti/canli.txt 2>&1 || true
+            timeout 900 python3 -u test/hesap.py > /tmp/cikti/test.txt 2>&1 || true
       - if: always()
         run: |
           timeout 20 adb logcat -d 2>/dev/null | tail -300 > /tmp/cikti/logcat.txt || true

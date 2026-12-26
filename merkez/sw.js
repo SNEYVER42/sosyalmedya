@@ -1,16 +1,17 @@
-const AD = 'merkez-v4';
+const AD = 'merkez-v5';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== AD && x !== 'ayar').map(x => caches.delete(x)))).then(() => clients.claim())));
-// Kapaklar önce hafızadan, gerisi önce internetten; internet yoksa son hali açılır
+// Kapaklar ve sürümlü dosyalar (?v=) önce hafızadan. Gerisi internetten; internet 4 saniyede cevap vermezse son hali açılır, ekran boş kalmaz.
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.apk')) return;
-  const kapak = /\/(kapak|profil)\/.*\.jpg$/.test(u.pathname);
+  const surumlu = u.searchParams.has('v'), sabit = surumlu || /\/(kapak|profil)\/.*\.jpg$/.test(u.pathname);
   e.respondWith((async () => {
-    const c = await caches.open(AD), yer = u.origin + u.pathname, eski = await c.match(yer);
-    if (kapak && eski) return eski;
-    // no-cache: GitHub Pages 10 dakika eski dosya verebiliyor; eski kodla yeni sayfa karışmasın
-    try { const r = await fetch(u.href, { cache: kapak ? 'default' : 'no-cache' }); if (r.ok) c.put(yer, r.clone()); return r; } catch (h) { if (eski) return eski; throw h; }
+    const c = await caches.open(AD), yer = surumlu ? u.href : u.origin + u.pathname, eski = await c.match(yer);
+    if (sabit && eski) return eski;
+    // no-cache: GitHub Pages 10 dakika eski dosya verebiliyor
+    const ag = fetch(u.href, { cache: sabit ? 'default' : 'no-cache' }).then(r => { if (r.ok) c.put(yer, r.clone()); return r; });
+    return eski ? Promise.race([ag.then(r => r.ok ? r : eski, () => eski), new Promise(o => setTimeout(o, 4000, eski))]) : ag;
   })());
 });
 self.addEventListener('push', e => e.waitUntil((async () => {
