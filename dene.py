@@ -4,7 +4,6 @@ def al(u,h={}):
     try:
         r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA,"Accept-Language":"en",**h}),timeout=30); return r.status,r.read().decode(errors="replace")
     except Exception as e: return str(e),""
-subprocess.run([sys.executable,"-m","pip","install","-q","--break-system-packages","curl-cffi"])
 from curl_cffi import requests
 def cf(u):
     try: r=requests.get(u,impersonate="chrome",headers={"Accept-Language":"en"},timeout=30); return r.status_code,r.text
