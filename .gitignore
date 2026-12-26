@@ -4,3 +4,4 @@ onizleme/
 site/
 __pycache__/
 acik.err
+.wrangler/
