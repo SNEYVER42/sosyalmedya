@@ -29,21 +29,46 @@ class Goz {
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) c[y][x] = Math.abs(g[(k[1] + y) * W + k[0] + x] - zemin) / (float) en;
             c = sik(c);
             if (c == null || c.length < 6) continue;
-            float oran = c[0].length / (float) c.length;
-            Map<String, Float> n = new HashMap<>(); Map<Integer, float[]> olcekli = new HashMap<>();
-            for (Sablon s : S) {
-                float r = oran / s.oran;
-                if (r < .84f || r > 1.19f) continue;
-                float[] a = olcekli.get(s.w);
-                if (a == null) olcekli.put(s.w, a = olcekle(c, s.w));
-                n.merge(s.m, benzer(a, s.p), Math::max);
-            }
+            Map<String, Float> n = new HashMap<>();
+            karsilastir(c, S, n);
+            float[][] i = isaretsiz(c);
+            if (i != null) karsilastir(i, S, n);
             String m = null; float bir = 0, iki = 0;
             for (Map.Entry<String, Float> e : n.entrySet()) if (e.getValue() > bir) { iki = bir; bir = e.getValue(); m = e.getKey(); } else iki = Math.max(iki, e.getValue());
-            if (m == null || bir < (m.length() < 6 ? .88f : .78f) || bir - iki < .15f) continue;
+            if (m == null || bir < (m.length() < 6 ? .85f : .78f) || bir - iki < .15f) continue;
             Yazi y = new Yazi(); y.m = m; y.n = bir; y.x0 = k[0]; y.y0 = k[1]; y.x1 = k[2]; y.y1 = k[3]; O.add(y);
         }
         return O;
+    }
+
+    static void karsilastir(float[][] c, List<Sablon> S, Map<String, Float> n) {
+        float oran = c[0].length / (float) c.length;
+        Map<Integer, float[]> olcekli = new HashMap<>();
+        for (Sablon s : S) {
+            float r = oran / s.oran;
+            if (r < .84f || r > 1.19f) continue;
+            float[] a = olcekli.get(s.w);
+            if (a == null) olcekli.put(s.w, a = olcekle(c, s.w));
+            n.merge(s.m, benzer(a, s.p), Math::max);
+        }
+    }
+
+    /** Baştaki yuvarlak seçim işareti ya da simge olmadan satır: ilk parça kareye yakınsa atılır. */
+    static float[][] isaretsiz(float[][] c) {
+        int H = c.length, W = c[0].length, bos = 0;
+        for (int x = 0; x < W && x < H * 2; x++) {
+            boolean dolu = false;
+            for (float[] y : c) if (y[x] > .35f) { dolu = true; break; }
+            if (dolu) bos = 0;
+            else if (++bos > H * .15f) {
+                int en = x - bos + 1;
+                if (en < H * .7f || W - x < H) return null;
+                float[][] k = new float[H][];
+                for (int y = 0; y < H; y++) k[y] = Arrays.copyOfRange(c[y], x, W);
+                return sik(k);
+            }
+        }
+        return null;
     }
 
     /** Yazı satırı olabilecek kutular: {sol, üst, sağ, alt} */
