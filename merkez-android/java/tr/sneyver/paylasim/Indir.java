@@ -7,12 +7,16 @@ import android.os.*;
 import android.provider.MediaStore;
 import java.io.*;
 import java.net.*;
-import java.util.concurrent.ConcurrentHashMap;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Paylaşılacak videoyu galeriye indirir (Filmler/Paylasim Merkezi), paylaşım bitince siler. Ekran açıkken hemen, arka planda iş olarak çalışır.
  *  Telefonun indirme yöneticisi kullanılmaz: internet kesilip gelince dakikalarca bekletebiliyor. */
 class Indir {
-    static final ConcurrentHashMap<String, Integer> suren = new ConcurrentHashMap<>();   // kimlik -> yüzde, -1: hata
+    static final ConcurrentHashMap<String, Integer> suren = new ConcurrentHashMap<>();   // video adı -> yüzde, -1: hata
 
     static String durum(Context c, String id) {
         Integer y = suren.get(id);
@@ -47,31 +51,11 @@ class Indir {
         ContentValues v = new ContentValues();
         v.put(MediaStore.Video.Media.DISPLAY_NAME, ad + ".mp4"); v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
         v.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/Paylasim Merkezi"); v.put(MediaStore.Video.Media.IS_PENDING, 1);
+        temizle(c);
         Uri u = null;
         try {
             u = r.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
-            long n = 0, top = -1;
-            try (OutputStream o = r.openOutputStream(u)) {
-                byte[] t = new byte[65536];
-                for (int deneme = 0; n != top; deneme++) {   // bağlantı koparsa kaldığı yerden sürer
-                    HttpURLConnection b = null;
-                    try {
-                        b = (HttpURLConnection) new URL(adres).openConnection();
-                        b.setRequestProperty("Accept-Encoding", "identity"); b.setConnectTimeout(12000); b.setReadTimeout(15000);
-                        if (n > 0) b.setRequestProperty("Range", "bytes=" + n + "-");
-                        int kod = b.getResponseCode();
-                        if (kod != (n > 0 ? 206 : 200)) throw new IOException("HTTP " + kod);
-                        if (b.getContentLengthLong() < 0) throw new IOException("boyut yok");
-                        top = n + b.getContentLengthLong();
-                        try (InputStream i = b.getInputStream()) {
-                            for (int k; (k = i.read(t)) > 0; ) { o.write(t, 0, k); n += k; deneme = 0; suren.put(id, (int) (n * 99 / Math.max(1, top))); }
-                        }
-                    } catch (IOException e) {
-                        if (deneme >= 6) throw e;
-                        Thread.sleep(3000);
-                    } finally { if (b != null) b.disconnect(); }
-                }
-            }
+            cek(r, u, id, adres);
             v.clear(); v.put(MediaStore.Video.Media.IS_PENDING, 0);
             r.update(u, v, null, null);
             Alarm.kutu(c).edit().putString("v:" + id, u.toString()).commit();
@@ -82,6 +66,68 @@ class Indir {
             suren.put(id, -1);
             return false;
         }
+    }
+
+    static final int KOL = 6, PARCA = 4 << 20;
+
+    /** Dosyayı parçalara bölüp altı bağlantıyla aynı anda indirir; tek bağlantı mobil internette yavaş kalıyor. */
+    static void cek(ContentResolver r, Uri u, String id, String adres) throws Exception {
+        long top = boyut(adres);
+        AtomicLong sira = new AtomicLong(), inen = new AtomicLong();
+        ExecutorService h = Executors.newFixedThreadPool(KOL);
+        try (ParcelFileDescriptor p = r.openFileDescriptor(u, "rw"); FileOutputStream o = new FileOutputStream(p.getFileDescriptor())) {
+            List<Future<?>> L = new ArrayList<>();
+            for (int k = 0; k < KOL; k++) L.add(h.submit(() -> {
+                for (long a; (a = sira.getAndAdd(PARCA)) < top; ) parca(o.getChannel(), id, adres, a, Math.min(top, a + PARCA), inen, top);
+                return null;
+            }));
+            for (Future<?> f : L) f.get();   // bir parça inemediyse hata burada çıkar, dosya silinir
+        } finally { h.shutdownNow(); h.awaitTermination(20, TimeUnit.SECONDS); }
+    }
+
+    static HttpURLConnection bag(String adres, String aralik) throws IOException {
+        HttpURLConnection b = (HttpURLConnection) new URL(adres).openConnection();
+        b.setRequestProperty("Accept-Encoding", "identity"); b.setRequestProperty("Range", "bytes=" + aralik); b.setConnectTimeout(12000); b.setReadTimeout(15000);
+        return b;
+    }
+
+    static long boyut(String adres) throws Exception {
+        for (int deneme = 0; ; deneme++) {
+            HttpURLConnection b = null;
+            try {
+                b = bag(adres, "0-0");
+                String s = b.getResponseCode() == 206 ? b.getHeaderField("Content-Range") : null;
+                if (s == null) throw new IOException("HTTP " + b.getResponseCode());
+                return Long.parseLong(s.substring(s.indexOf('/') + 1));
+            } catch (IOException e) { if (deneme >= 6) throw e; Thread.sleep(3000); } finally { if (b != null) b.disconnect(); }
+        }
+    }
+
+    /** a dahil, son hariç; bağlantı koparsa kaldığı yerden sürer. */
+    static void parca(FileChannel o, String id, String adres, long a, long son, AtomicLong inen, long top) throws Exception {
+        byte[] t = new byte[65536];
+        for (int deneme = 0; a < son; ) {
+            HttpURLConnection b = null;
+            try {
+                b = bag(adres, a + "-" + (son - 1));
+                if (b.getResponseCode() != 206) throw new IOException("HTTP " + b.getResponseCode());
+                try (InputStream i = b.getInputStream()) {
+                    for (int k; a < son && (k = i.read(t, 0, (int) Math.min(t.length, son - a))) > 0; ) {
+                        for (ByteBuffer y = ByteBuffer.wrap(t, 0, k); y.hasRemaining(); ) a += o.write(y, a);
+                        deneme = 0; suren.put(id, (int) (inen.addAndGet(k) * 99 / top));
+                    }
+                }
+                if (a < son) throw new IOException("yarım");
+            } catch (IOException e) { if (deneme++ >= 6) throw e; Thread.sleep(3000); } finally { if (b != null && a < son) b.disconnect(); }
+        }
+    }
+
+    /** Seçilip paylaşılmayan videolar galeride birikmesin: 3 günden eskiler silinir. */
+    static void temizle(Context c) {
+        for (Map.Entry<String, ?> e : Alarm.kutu(c).getAll().entrySet()) if (e.getKey().startsWith("v:"))
+            try (android.database.Cursor q = c.getContentResolver().query(Uri.parse((String) e.getValue()), new String[]{MediaStore.Video.Media.DATE_ADDED}, null, null, null)) {
+                if (q == null || !q.moveToFirst() || q.getLong(0) < System.currentTimeMillis() / 1000 - 3 * 86400) sil(c, e.getKey().substring(2));
+            } catch (RuntimeException x) { }
     }
 
     static void sil(Context c, String id) {
