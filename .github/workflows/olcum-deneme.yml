@@ -1,0 +1,8 @@
+name: olcum-deneme
+on: {push: {branches: [olcum-deneme]}}
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install -q "yt-dlp[default,curl-cffi]" && python3 deneme/t.py
