@@ -344,6 +344,8 @@ function videoAc(id) {
     `<details><summary>Başka bir hesapta paylaş</summary>${D.hesaplar.filter(h => etiket(v, h.id).d === 'n').map(h => `<div class="ds">${yz(h.id)}<b>${esc(h.ad)}</b><button class="dg b" data-pv="${v.id}" data-ph="${h.id}">Planla</button></div>`).join('')}</details>` +
     metinler(v), 1);
 }
+// YouTube etiketleri: hazır listesi yoksa açıklamadaki #etiketlerden
+const ytEtiket = r => V(r.v)?.et || [...new Set([...metin(r, 'YouTube').matchAll(/#([\p{L}\p{N}_]+)/gu)].map(x => x[1]))].filter(x => !/^(reels|keşfet|fyp|shorts)$/i.test(x)).join(', ');
 const metinler = v => v.m?.[''] ? `<div><span class="lb">Hazır metinler</span><div class="hml">${hm('Başlık', v.yb)}${hm('Açıklama', v.m[''])}${Object.entries(v.m).filter(([p]) => p).map(([p, m]) => hm(p + ' açıklaması', m)).join('')}${hm('Etiketler', v.et)}${hm('Sabit yorum', v.sy)}</div></div>` : '';
 const erken = (v, g) => v?.once > g ? `<div class="not"><b>${kisa(v.once)} gününden önce paylaşma</b>Uzun bölümü henüz yayında değil.</div>` : '';
 let sc = null;   // video seçme ekranı: {h, k, d, q, geri}
@@ -481,7 +483,7 @@ function paylasCiz() {
     (r.p.length > 1 ? `<div class="pl">${r.p.map(x => `<button data-pp="${x}" aria-pressed="${x === p}" class="${tamam(r, x) ? 'tm' : 'yk'}">${x}</button>`).join('')}</div>` : '') +
     (r.yk !== undefined && !y ? `<div class="not k"><b>Kendiliğinden çıkmadı</b>${/authoriz|refresh your|reconnect/i.test(r.yk) ? 'Buffer’ın bu hesapla bağlantısı kopmuş. Buradan sen paylaşabilirsin.' : r.yk ? 'Buffer hata verdi. Buradan sen paylaşabilirsin.' : 'Yayında göremedim. İki kez çıkmasın diye önce profile bak.'}${r.yk ? '' : `<br><a class="dg c" href="${esc(H(r.h).p[p])}" target="_blank" rel="noopener">Profile bak</a>`}</div>` : '') +
     `<div class="pys">${kp(r.v, r.kz)}<div><h2>${esc(r.b)}</h2><small>${metin(r, p) ? gz.dokun && Y.surum() >= 8 ? 'Hesabı seçer, metinleri yazar, yapay zekâ etiketini açar. Kontrol edip sen paylaşırsın.' : 'Paylaş’a basınca açıklama kopyalanır. Kutuya basılı tutup yapıştır.' : 'Kendi videon'}</small></div></div>` + orta +
-    `<div class="hml">${yb ? hm('Başlık', r.yb) : ''}${hm('Açıklama', metin(r, p))}${p === 'YouTube' ? hm('Etiketler', V(r.v)?.et) : ''}${hm('Sabit yorum', V(r.v)?.sy)}</div>` +
+    `<div class="hml">${yb ? hm('Başlık', r.yb) : ''}${hm('Açıklama', metin(r, p))}${p === 'YouTube' ? hm('Etiketler', ytEtiket(r)) : ''}${hm('Sabit yorum', V(r.v)?.sy)}</div>` +
     `<div class="iki">${r.v ? '<button class="dg b" data-kapak>Kapağı kaydet</button>' : ''}<button class="dg b" data-duz>Düzenle</button></div>` +
     (!bitti(r) ? `<details><summary>Sonraya bırak</summary><div class="sz" style="margin:0;padding:2px 0">${[[15, '15 dk sonra'], [60, '1 saat sonra'], [1440, 'Yarın aynı saatte']].map(([a, b]) => dugme('ert', a, false, b)).join('')}</div></details>` : '') +
     (gz.dokun && Y.surum() >= 9 ? '' : '<p class="s">Yayınlamadan önce yapay zekâ etiketini açmayı unutma.</p>'), 1);
@@ -504,7 +506,7 @@ async function gonder(r, p, i, olur) {
   const t = Date.now(), aktar = () => { cihaz.bek = { id: r.id, p }; yaz({ ...P.get(r.id), y: { ...P.get(r.id).y, [p]: { d: 'g', t } } }); kontrol(P.get(r.id), p); };
   if (Y) {
     const g = [r.v ? dk(r) : '', PAKET[p], metin(r, p), p === 'YouTube' ? r.yb || r.b : r.b], oto = !paylasEkrani?.elle && gecis().izin && (Y.surum() >= 3 || gecHazir(r.h, p));   // sürüm 3 hazır olmayan hesapta da uygulamayı açar, şeritle bekler
-    if (Y.surum() >= 8) Y.etiketler(p === 'YouTube' ? V(r.v)?.et || '' : '');
+    if (Y.surum() >= 8) Y.etiketler(p === 'YouTube' ? ytEtiket(r) : '');
     const s = oto ? Y.paylasHesap(...g, `${p}|${r.h}`, r.ha) : Y.paylas(...g);
     if (s === 'gecis') { paylasEkrani.elle = 1; paylasCiz(); return tost('Bu hesaba geçiş süresi dolmuş. Hesabı bu sefer sen seç, sonra paylaş.'); }
     if (s === 'yok') return tost(`${p} uygulaması bu telefonda yüklü değil.`);
