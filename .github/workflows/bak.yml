@@ -1,0 +1,28 @@
+on: {push: {branches: [merkez-bak]}}
+permissions: {contents: write}
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: merkez-bak}
+      - run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/3[45]* | sort -V | tail -1); PL=$ANDROID_HOME/platforms/android-35/android.jar
+          $BT/aapt2 compile --dir bak/res -o /tmp/r.zip; $BT/aapt2 link -o /tmp/b0.apk -I $PL --manifest bak/AndroidManifest.xml /tmp/r.zip --min-sdk-version 30 --target-sdk-version 35
+          mkdir /tmp/c; javac -nowarn --release 17 -encoding UTF-8 -cp $PL -d /tmp/c bak/java/bak/*.java; $BT/d8 --min-api 30 --lib $PL --output /tmp $(find /tmp/c -name '*.class'); (cd /tmp && zip -q b0.apk classes.dex); $BT/zipalign -f 4 /tmp/b0.apk /tmp/bak.apk
+          keytool -genkeypair -keystore /tmp/k.jks -storepass denemee -alias a -keyalg RSA -dname CN=d -validity 99 2>/dev/null; $BT/apksigner sign --ks /tmp/k.jks --ks-pass pass:denemee /tmp/bak.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          cores: 2
+          emulator-options: -no-window -gpu swangle -no-snapshot -no-metrics -noaudio -no-boot-anim -camera-back none
+          script: bash bak/dene.sh
+      - if: always()
+        run: |
+          mkdir -p /tmp/cikti; cd /tmp/cikti && git init -q -b merkez-bak-cikti && git config user.name b && git config user.email b@users.noreply.github.com && git add -A && git commit -qm cikti && git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" merkez-bak-cikti
