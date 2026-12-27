@@ -5,4 +5,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: pip install -q "yt-dlp[default,curl-cffi]" && python3 deneme/t.py
+      - env: {APIFY_TOKEN: "${{ secrets.APIFY_TOKEN }}"}
+        run: python3 deneme/t.py
