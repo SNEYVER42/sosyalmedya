@@ -471,7 +471,7 @@ public class Dokun extends AccessibilityService {
         boolean formda = formda(L), klv = klavye();
         if (L.isEmpty()) { Serit.bilgi(this, null); return false; }   // başka uygulamaya geçilmiş ya da ekran henüz okunmadı
         if (geri > 0) { if (formda || geri++ > 3) geri = 0; else if (gozT >= gozBekle) geriBas(); return false; }   // açıklama yazıldı: forma dön
-        String k = acikKutu(L, formda), y = yazilacak.get(k);
+        String k = klv ? acikKutu(L, formda) : "", y = yazilacak.get(k);   // klavye kapalıysa açık görünen kutu önceki sayfadan kalmıştır
         if (y != null && !baskaKutu(y)) {
             int n = klavyeYaz(y);
             if (n == 2) {
@@ -488,7 +488,7 @@ public class Dokun extends AccessibilityService {
         if (yz) m = yazilacak.containsKey("etiket") ? "Yapay zeka: Evet. Sonra etiket kutusuna dokun" : "Yapay zeka: Evet. Sonra geri dön";
         else if (yazilacak.containsKey("baslik")) m = "Başlık kutusuna dokun, ben yazarım";
         else if (yazilacak.containsKey("aciklama")) m = !formda ? "Kutuya dokun, ben yazarım" : L.stream().anyMatch(o -> o.m.startsWith("Daha fazla göster")) ? "“Daha fazla göster”e dokun" : "“Açıklama ekleyin”e dokun, ben yazarım";
-        else if (ilk(L, COCUKDEGIL) != null) m = hesap.endsWith("|kukla") ? "“Evet, çocuklara özel”i seç" : "“Hayır, çocuklara özel değil”i seç";
+        else if (!formda && ilk(L, COCUKDEGIL) != null) m = hesap.endsWith("|kukla") ? "“Evet, çocuklara özel”i seç, geri dön" : "“Hayır, çocuklara özel değil”i seç, geri dön";
         else if (ilk(L, KITLE) != null) m = "“Kitleyi seçin”e dokun";
         else if (!ozellik) m = "“Yapay zeka kullanımı, Etiketler”e dokun";
         else if (!formda) m = "Geri dön";
