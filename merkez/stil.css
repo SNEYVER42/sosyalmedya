@@ -73,7 +73,9 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;dis
 @media(min-width:900px){.vg{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:20px 14px}}
 .vk b{font-weight:600;font-size:14px;overflow-wrap:anywhere;hyphens:auto}
 .vk{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;align-content:start;font-size:14px;min-width:0}
-.vk .pz{display:flex;justify-content:space-between;gap:4px;font-size:12.5px}.vk .kp{width:100%;aspect-ratio:9/16;border-radius:12px;position:relative}
+.vk .pz{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--pr)}.pz i{flex:none;width:15px;height:15px;background:var(--pz);mask:var(--pl) center/contain no-repeat;-webkit-mask:var(--pl) center/contain no-repeat}.pz span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:clip}
+.instagram{--pl:url(../logolar/instagram.svg);--pz:linear-gradient(45deg,#f58529,#dd2a7b 55%,#8134af);--pr:#b8246a}.tiktok{--pl:url(../logolar/tiktok.svg);--pz:#010101;--pr:#010101}.youtube{--pl:url(../logolar/youtube.svg);--pz:#f00;--pr:#c40000}
+.vk .kp{width:100%;aspect-ratio:9/16;border-radius:12px;position:relative}
 .vk .kp .et{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;font-size:12px;padding:2px 6px}
 .vk[aria-pressed=true] .kp{outline:4px solid var(--vurgu)}
 /* ana ekran: hesaplar */

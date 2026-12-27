@@ -253,7 +253,7 @@ const izleP = (v, h) => ['Instagram', 'TikTok', 'YouTube'].map(p => [p, (h ? [h]
 const takipci = h => Object.keys(H(h).p).map(p => [p, (o => o?.tk !== undefined && o.t > new Date(H(h).tk?.[p]?.[1] || 0) ? o.tk : H(h).tk?.[p]?.[0])(ayar().ol?.[`${h}|${p}`])]).filter(x => x[1] !== undefined);
 const vkart = (v, h, ek = '') => {
   const e = h ? etiket(v, h) : (n => ({ d: n ? 'p' : 's', y: n ? `${n} hesapta çıktı` : 'Hiç çıkmadı' }))(baska(v, '').length);
-  return `<button class="vk" ${ek || `data-video="${v.id}"`}>${kp(v.id, 0, '', `<span class="et ${e.d}">${e.y}</span>`)}<b>${esc(v.b)}</b>${izleP(v, h).map(([p, n]) => `<small class="pz"><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('')}<small>${izleP(v, h).length ? '' : [v.no, KP[v.id] && Math.round(KP[v.id][0]) + ' sn'].filter(Boolean).join(', ')}</small></button>`;
+  return `<button class="vk" ${ek || `data-video="${v.id}"`}>${kp(v.id, 0, '', `<span class="et ${e.d}">${e.y}</span>`)}<b>${esc(v.b)}</b>${izleP(v, h).map(([p, n]) => `<small class="pz ${p.toLowerCase()}"><i></i><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('')}<small>${izleP(v, h).length ? '' : [v.no, KP[v.id] && Math.round(KP[v.id][0]) + ' sn'].filter(Boolean).join(', ')}</small></button>`;
 };
 const dugme = (ad, deger, secili, ic) => `<button data-${ad}="${esc(deger)}" aria-pressed="${secili}">${ic}</button>`;
 const konuSec = f => { const kat = [...new Set(D.videolar.filter(v => !f.h || f.d === 'n' ? true : v.h[f.h]).map(v => v.k))]; return kat.length > 1 ? `<select class="ko" data-konu aria-label="Konu"><option value="">Bütün konular</option>${kat.map(k => `<option ${f.k === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''; };
