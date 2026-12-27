@@ -51,7 +51,7 @@ def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=50,cek=None,ytb=0
     kayit(id,-1,h=h,ha=ad,p=[plat]); sh('am','start','-n',P+'/.Ana','--es','id',id); time.sleep(3)
     bekle("!!document.querySelector('[data-gonder]')&&document.querySelector('#d').innerText.includes('%s')"%ad,120)
     if cek: foto(cek+'-once')
-    s=time.time(); js("document.querySelector('[data-gonder]').click()" if not ytb else "Yerel.etiketler('fil,kabe'),Yerel.paylasHesap('%s','%s','Uzun açıklama #siyer','Kısa başlık','YouTube|%s','%s')"%(id,paket,h,ad)); L=''
+    s=time.time(); js("document.querySelector('[data-gonder]').click()" if not ytb else "Yerel.etiketler('fil,kabe'),Yerel.paylasHesap('%s','%s','Uzun açıklama #siyer','Kısa başlık','YouTube|%s','%s')"%('r-s23_moai_govdeleri',paket,h,ad)); L=''
     while time.time()-s<bek:
         time.sleep(1); L=sh('logcat','-d','-s','SAHTE:V')
         if cek and time.time()-s>3: foto(cek); cek=None
