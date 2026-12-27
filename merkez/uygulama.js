@@ -303,7 +303,7 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
   }
   for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
     const y = yer(v, h), [p, x] = Object.entries(y.bf).filter(([, t]) => t.slice(0, 10) === b).sort((a, c) => a[1].localeCompare(c[1]))[0] || [], cik = Object.values(y.p).includes(b);
-    if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Çıktı mı bakılıyor', v.b, null, v, new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
+    if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
   return L.sort((x, y) => x[0] - y[0]);
 }
