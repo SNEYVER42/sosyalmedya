@@ -36,7 +36,7 @@ public class Dokun extends AccessibilityService {
         BITTI = Pattern.compile("^(tamam|bitti|kapat|done|ok|close)$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         HATA = Pattern.compile("kaydedilemi|bir sorun oluştu|something went wrong|can.t save", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         FORM = Pattern.compile("^(ayrıntı ekle|add details)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
-        YZ = Pattern.compile("^yapay zek[aâ] kullanımı", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
+        YZ = Pattern.compile("^yapay zek[aâ] kullanımı$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         KITLE = Pattern.compile("^(kitleyi seç|select audience)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         COCUK = Pattern.compile("^(evet|yes).*(çocuk|kids)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), COCUKDEGIL = Pattern.compile("^(hayır|no).*(çocuk|kids)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         KAPAK = Pattern.compile("^(kapağı düzenle|önizleme|edit cover|preview)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), KISI = Pattern.compile("^(kişileri etiketle|tag people)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
@@ -59,6 +59,7 @@ public class Dokun extends AccessibilityService {
     boolean ai;   // yapay zekâ etiketi henüz açılmadı
     int ileri, ekBekle, kitle, aiTik, aiKaydir, aiGeri, aiBekle, saglam;
     android.view.inputmethod.EditorInfo kutuBilgi; long kutuT;
+    List<String> metinler = List.of();   // bu paylaşımın bütün metinleri
     boolean yari, ozellik;   // yari: form korumalı, kutuya kullanıcı dokunur, metni biz yazarız; ozellik: yapay zekâ sayfası açıldı
     String aiNot = "", yanlis = "", iz = "";   // aiNot: kullanıcıya kalan iş; iz: sorun kaydı için geçilen adımlar
     int adim, deneme, tur, kaydir, geri;
@@ -335,6 +336,7 @@ public class Dokun extends AccessibilityService {
         if (platform.equals("YouTube") && b != null && !b.isEmpty()) yazilacak.put("baslik", b);
         if (m != null && !m.isEmpty()) yazilacak.put("aciklama", m);
         if (platform.equals("YouTube") && e != null && !e.isEmpty()) yazilacak.put("etiket", e);
+        metinler = List.copyOf(yazilacak.values());
         basladi = SystemClock.uptimeMillis();
         h.postDelayed(this::doldurTik, 1500);
     }
@@ -470,7 +472,7 @@ public class Dokun extends AccessibilityService {
         if (L.isEmpty()) { Serit.bilgi(this, null); return false; }   // başka uygulamaya geçilmiş ya da ekran henüz okunmadı
         if (geri > 0) { if (formda || geri++ > 3) geri = 0; else if (gozT >= gozBekle) geriBas(); return false; }   // açıklama yazıldı: forma dön
         String k = acikKutu(L, formda), y = yazilacak.get(k);
-        if (y != null) {
+        if (y != null && !baskaKutu(y)) {
             int n = klavyeYaz(y);
             if (n == 2) {
                 yazilacak.remove(k); iz += k + " tamam ";
@@ -493,6 +495,12 @@ public class Dokun extends AccessibilityService {
         else { Serit.bilgi(this, null); kayit("bitti " + iz, L); Toast.makeText(this, yanlis + "Hazır. Kontrol et, sonra yükle.", Toast.LENGTH_LONG).show(); return true; }
         Serit.bilgi(this, m);
         return false;
+    }
+
+    /** İmleç, bizim başka bir metni yazdığımız kutuda mı: sayfa yanlış tanınırsa açıklama yazıldı sanılmasın. */
+    boolean baskaKutu(String y) {
+        SurroundingText s = getInputMethod().getCurrentInputConnection() == null ? null : getInputMethod().getCurrentInputConnection().getSurroundingText(200, 200, 0);
+        return s != null && metinler.stream().anyMatch(x -> !x.equals(y) && s.getText().toString().contains(x.substring(0, Math.min(12, x.length()))) && !y.contains(x.substring(0, Math.min(12, x.length()))));
     }
 
     /** İmlecin olduğu kutu: önce kutunun kendi ipucundan, ipucu yoksa açık sayfadan. Tanınmayan ipucuna (konum ya da video arama) yazılmaz. */
