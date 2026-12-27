@@ -127,6 +127,19 @@ function listeler() {
 function metinYenile() {
   for (const r of plan()) if (V(r.v)?.m && !Object.keys(r.y).length && /Bunu daha önce biliyor muydun\?|Sen olsan ne yapardın\?/.test(r.m['']) && vm(V(r.v), r.h)[''] !== r.m['']) yaz({ ...r, m: vm(V(r.v), r.h), yb: V(r.v).yb });
 }
+// 27 Aralık gecesi yapılan denemeleri bir kez temizler. Yayında görülen platform kalır: silinirse aynı video yeniden önerilir. Kaydın kimliği açıldığı anı taşır.
+const denemesiz = (L, a, b) => L.flatMap(r => {
+  const icinde = t => t >= a && t < b, dogru = p => r.y?.[p]?.d === 'v';
+  if (/^p[a-z0-9]{12}$/.test(r.id) && icinde(parseInt(r.id.slice(1, 9), 36))) { const p = r.p.filter(dogru); return p.length === r.p.length ? [] : [p.length ? { ...r, p } : { ...r, sil: 1 }]; }
+  const y = Object.fromEntries(Object.entries(r.y || {}).filter(([, x]) => !(x.d === 'g' && icinde(x.t))));
+  return Object.keys(y).length < Object.keys(r.y || {}).length ? [{ ...r, y }] : [];
+});
+function denemeTemizle() {
+  if (localStorage.deneme27) return;
+  const L = denemesiz(plan(), Date.parse('2026-12-26T23:30:00+03:00'), Date.parse('2026-12-27T04:00:00+03:00'));
+  localStorage.deneme27 = JSON.stringify(L.map(r => P.get(r.id)));   // geri almak gerekirse eski halleri
+  L.forEach(yaz);
+}
 const bosPlatform = r => { if (!r.p.length) r.p = Object.keys(H(r.h).p); return r; };
 
 /* ---------- parçalar ---------- */
@@ -692,7 +705,7 @@ async function veriYukle(zorla) {
   try {
     const [v, k] = await Promise.all([fetch('veri.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch('kapak/liste.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}, () => ({}))]);
     D = v; KP = k; VM = new Map(D.videolar.map(x => [x.id, x])); HM = new Map(D.hesaplar.map(x => [x.id, x])); veriYukle.t = Date.now();
-    if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
+    if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, g: { tutar: 'Ya Tutarsa Ai', nur: 'NUR YOLU' }[h.id], k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
     topluKontrol(); listeler(); metinYenile(); igOku(); ciz(); return true;
   } catch (e) { if (!D.hesaplar.length) $('#ana').innerHTML = '<div class="bos"><p>Video listesi alınamadı. İnternet bağlantını kontrol et.</p><button class="dg a" onclick="location.reload()">Yeniden dene</button></div>'; return false; }
 }
@@ -713,6 +726,6 @@ if ('serviceWorker' in navigator) {
 $('#ana').innerHTML = '<div class="bos"><i class="don"></i><p>Videolar yükleniyor</p></div>';
 if (Y && anahtar) Y.bagla(anahtar, API);
 await veriYukle(1);
-await esitle(); listeler(); metinYenile(); alarmKur(); abone(); hazir = true;
+await esitle(); denemeTemizle(); listeler(); metinYenile(); alarmKur(); abone(); hazir = true;
 const ilk = (location.search.match(/[?&]p=([\w-]+)/) || [])[1] || yerelBek || (Y && Y.acilan());
 if (ilk) { history.replaceState(null, '', location.pathname); window.yerelAc(ilk); } else donus();
