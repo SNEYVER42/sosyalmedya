@@ -8,7 +8,7 @@ const TEKRAR = 30 * 6e4, EN_COK = 2;   // paylaşılmadıysa 30 dakika sonra bir
 const DK = 6e4, SA = 60 * DK, TUR = 15 * DK, TR = 3 * SA;   // Türkiye saati bütün yıl UTC+3
 const gunu = t => new Date(t + TR).toISOString().slice(0, 10), an_ = (g, s) => Date.parse(`${g}T${s}:00+03:00`);
 const metin = (m, p) => m?.[p] ?? m?.[''] ?? '';
-const cik = r => ({ id: r.id, t: r.t, b: r.b, ha: r.ha, u: r.u, v: r.v, bs: bildirim(r), ...(r.oz && { oz: 1 }), ...(r.yk !== undefined && { yk: 1 }) });   // bildirime giden kısım
+const cik = r => ({ id: r.id, t: r.t, b: r.b, ha: r.ha, u: '', v: r.v, bs: bildirim(r), ...(r.oz && { oz: 1 }), ...(r.yk !== undefined && { yk: 1 }) });   // bildirime giden kısım; u boş ki telefon videoyu kendiliğinden indirmesin
 export const bitti = r => !!r.sil || r.p.every(p => r.y?.[p] && r.y[p].d !== 'g');
 
 export default {
