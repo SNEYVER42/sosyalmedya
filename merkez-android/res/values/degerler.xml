@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="adres">https://sneyver42.github.io/sosyalmedya/merkez/</string>
-  <string name="dokun">Paylaş’a bastığında Instagram, TikTok ya da YouTube’da videonun hesabını senin yerine seçer, boş duran başlık, açıklama ve etiket kutularını doldurur, yapay zekâ etiketini açar. Yalnız bu üç uygulamada ve yalnız o sırada çalışır. Paylaş düğmesine senin yerine basmaz, ekranı hiçbir yere göndermez.</string>
+  <string name="dokun">Paylaş’a bastığında Instagram, TikTok ya da YouTube’da videonun hesabını senin yerine seçer, boş duran başlık, açıklama ve etiket kutularını doldurur, yapay zekâ etiketini açar. Yalnız bu üç uygulamada ve yalnız o sırada çalışır. Paylaş düğmesine senin yerine basmaz, YouTube’da hesap adını bulmak için ekran resmine bakar; resim telefonda kalır, saklanmaz, hiçbir yere gönderilmez.</string>
   <color name="zemin">#fbfaff</color>
   <color name="ikon">#1b2a6b</color>
   <bool name="acik">true</bool>

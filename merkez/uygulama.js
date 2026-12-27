@@ -127,6 +127,19 @@ function listeler() {
 function metinYenile() {
   for (const r of plan()) if (V(r.v)?.m && !Object.keys(r.y).length && /Bunu daha önce biliyor muydun\?|Sen olsan ne yapardın\?/.test(r.m['']) && vm(V(r.v), r.h)[''] !== r.m['']) yaz({ ...r, m: vm(V(r.v), r.h), yb: V(r.v).yb });
 }
+// 27 Aralık gecesi yapılan denemeleri bir kez temizler. Yayında görülen platform kalır: silinirse aynı video yeniden önerilir. Kaydın kimliği açıldığı anı taşır.
+const denemesiz = (L, a, b) => L.flatMap(r => {
+  const icinde = t => t >= a && t < b, dogru = p => r.y?.[p]?.d === 'v';
+  if (/^p[a-z0-9]{12}$/.test(r.id) && icinde(parseInt(r.id.slice(1, 9), 36))) { const p = r.p.filter(dogru); return p.length === r.p.length ? [] : [p.length ? { ...r, p } : { ...r, sil: 1 }]; }
+  const y = Object.fromEntries(Object.entries(r.y || {}).filter(([, x]) => !(x.d === 'g' && icinde(x.t))));
+  return Object.keys(y).length < Object.keys(r.y || {}).length ? [{ ...r, y }] : [];
+});
+function denemeTemizle() {
+  if (localStorage.deneme27) return;
+  const L = denemesiz(plan(), Date.parse('2026-12-26T23:30:00+03:00'), Date.parse('2026-12-27T04:00:00+03:00'));
+  localStorage.deneme27 = JSON.stringify(L.map(r => P.get(r.id)));   // geri almak gerekirse eski halleri
+  L.forEach(yaz);
+}
 const bosPlatform = r => { if (!r.p.length) r.p = Object.keys(H(r.h).p); return r; };
 
 /* ---------- parçalar ---------- */
@@ -354,7 +367,7 @@ function uygunSaat(h, g, dolu = []) {
   return t;
 }
 function duzenle(r, yeni) {
-  r = structuredClone(r); bosPlatform(r); if (yeni) onceden(r);
+  r = structuredClone(r); bosPlatform(r);
   const hp = Object.keys(H(r.h).p); let mp = '';
   const oku = () => { const g = $('#f_g')?.value, s = saatCoz($('#f_s')?.value), m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; const ad = $('#f_ad'); if (ad) r.b = ad.value.trim() || 'Kendi videom'; };
   (function form() {
@@ -374,7 +387,7 @@ function duzenle(r, yeni) {
     $$('[data-fk]', d).forEach(b => b.onclick = () => { oku(); r.kz = +b.dataset.fk; form(); });
     $$('[data-fm]', d).forEach(b => b.onclick = () => { oku(); mp = b.dataset.fm; form(); });
     const hz_ = $('#f_h', d); if (hz_) hz_.onchange = () => { const x = D.hazir[r.h][hz_.value]; if (!x) return; oku(); Object.assign(r, { b: x.b, m: { '': x.m }, yb: x.yb || x.b }); mp = ''; form(); tost('Metin yerleşti.'); };
-    $('[data-degis]', d).onclick = () => { oku(); sec(r.h, v2 => { Object.assign(r, v2 ? { v: v2.id, b: v2.b, u: v2.u, m: vm(v2, r.h), yb: v2.yb, kz: 0, y: {} } : { v: null, b: 'Kendi videom', u: '', m: { '': '' }, kz: 0, y: {} }); mp = ''; onceden(r); form(); }); };
+    $('[data-degis]', d).onclick = () => { oku(); sec(r.h, v2 => { Object.assign(r, v2 ? { v: v2.id, b: v2.b, u: v2.u, m: vm(v2, r.h), yb: v2.yb, kz: 0, y: {} } : { v: null, b: 'Kendi videom', u: '', m: { '': '' }, kz: 0, y: {} }); mp = ''; form(); }); };
     const kaydet = () => { oku(); if (!Number.isFinite(r.t)) { tost('Gün ve saat seç.'); return false; } yaz(r); return true; };
     $('[data-kaydet]', d).onclick = () => { if (kaydet()) { gune(gs(r.t)); kapat(); tost(`${esc(r.ha)}: ${kisa(gun)} ${ss(r.t)} için hazır.`); } };
     const hemen = $('[data-hemen]', d); if (hemen) hemen.onclick = () => { oku(); r.t = Date.now(); yaz(r); paylasAc(r.id); };
@@ -420,7 +433,6 @@ function indirmeDurumu(r) {
 }
 const dk = r => Y.surum() >= 11 && r.v || r.id;   // sürüm 11'den beri dosya videonun adıyla durur: aynı video başka hesapta yeniden inmez
 const dosyaSil = r => { if (Y && !plan().some(x => x.id !== r.id && x.v && x.v === r.v && !bitti(x))) Y.sil(dk(r)); };
-const onceden = r => { if (Y && Y.surum() >= 11 && r.v && r.u) Y.indir(dk(r), r.u, r.v); };   // video seçilir seçilmez insin
 async function hazirlaDosya(r) {
   if (!r.v) return;
   if (Y) { Y.indir(dk(r), r.u, r.v); return; }
@@ -617,7 +629,9 @@ function topluKontrol() {
 function alarmKur() {
   if (!Y) return;
   const oz = Y.surum() >= 6 ? [0, 1].map(i => ileri(bugun(), i)).map(g => ({ id: 'ozet-' + g, t: an(g, '22:30'), b: 'Bugün çıkanlara ve izlenmelere bak.', ha: 'Günün özeti', u: '', v: '', oz: 1 })).filter(r => r.t > Date.now()) : [];
-  Y.alarmlar(JSON.stringify([...plan().filter(r => !bitti(r) && r.t > Date.now() - GUN / 2), ...oz].map(r => ({ id: r.id, t: r.t, b: r.b, ha: r.ha, u: r.u, v: r.v || '', y: bek.has(r.id), bs: bildirim(r), ...(r.oz && { oz: 1 }), ...(r.yk !== undefined && { yk: 1 }) }))));
+  if (!localStorage.inmesin) { Y.alarmlar('[]'); localStorage.inmesin = 1; }   // eskiden kurulmuş indirme saatlerini bir kez temizler
+  // u boş: telefon videoyu kendiliğinden indirmesin (kullanıcı, 27 Ara 2026), yalnız paylaşım ekranı açılınca iner
+  Y.alarmlar(JSON.stringify([...plan().filter(r => !bitti(r) && r.t > Date.now() - GUN / 2), ...oz].map(r => ({ id: r.id, t: r.t, b: r.b, ha: r.ha, u: '', v: r.v || '', y: bek.has(r.id), bs: bildirim(r), ...(r.oz && { oz: 1 }), ...(r.yk !== undefined && { yk: 1 }) }))));
 }
 async function webBildirim() {
   if (await Notification.requestPermission() !== 'granted') return tost('İzin verilmedi. Tarayıcı ayarlarından açabilirsin.');
@@ -691,7 +705,7 @@ async function veriYukle(zorla) {
   try {
     const [v, k] = await Promise.all([fetch('veri.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)), fetch('kapak/liste.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}, () => ({}))]);
     D = v; KP = k; VM = new Map(D.videolar.map(x => [x.id, x])); HM = new Map(D.hesaplar.map(x => [x.id, x])); veriYukle.t = Date.now();
-    if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
+    if (Y?.hesaplar && Y.surum() >= 2) Y.hesaplar(JSON.stringify(D.hesaplar.map(h => ({ id: h.id, ad: h.ad, g: { tutar: 'Ya Tutarsa Ai', nur: 'NUR YOLU' }[h.id], k: Object.fromEntries(Object.keys(h.p).map(p => [p, kul(h.id, p).slice(1)])) }))));
     topluKontrol(); listeler(); metinYenile(); igOku(); ciz(); return true;
   } catch (e) { if (!D.hesaplar.length) $('#ana').innerHTML = '<div class="bos"><p>Video listesi alınamadı. İnternet bağlantını kontrol et.</p><button class="dg a" onclick="location.reload()">Yeniden dene</button></div>'; return false; }
 }
@@ -712,6 +726,6 @@ if ('serviceWorker' in navigator) {
 $('#ana').innerHTML = '<div class="bos"><i class="don"></i><p>Videolar yükleniyor</p></div>';
 if (Y && anahtar) Y.bagla(anahtar, API);
 await veriYukle(1);
-await esitle(); listeler(); metinYenile(); alarmKur(); abone(); hazir = true;
+await esitle(); denemeTemizle(); listeler(); metinYenile(); alarmKur(); abone(); hazir = true;
 const ilk = (location.search.match(/[?&]p=([\w-]+)/) || [])[1] || yerelBek || (Y && Y.acilan());
 if (ilk) { history.replaceState(null, '', location.pathname); window.yerelAc(ilk); } else donus();

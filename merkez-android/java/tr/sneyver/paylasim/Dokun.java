@@ -3,6 +3,7 @@ package tr.sneyver.paylasim;
 import android.accessibilityservice.*;
 import android.content.*;
 import android.graphics.*;
+import android.hardware.HardwareBuffer;
 import android.os.*;
 import android.provider.Settings;
 import android.view.accessibility.*;
@@ -44,7 +45,7 @@ public class Dokun extends AccessibilityService {
         KENDI = Pattern.compile("^(profili düzenle|düzenle|edit profile|edit|hesap değiştir|hesabı değiştir|switch accounts?|kanalı görüntüle|view channel)\\b|kanalı görüntüle|view channel|profesyonel pano|professional dashboard|tiktok studio", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         SEKME = Pattern.compile("^(profil|profile|siz|sen|you)(\\b|$)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
-    static class Oge { AccessibilityNodeInfo n; String m; Rect r = new Rect(); }
+    static class Oge { AccessibilityNodeInfo n; String m; Rect r = new Rect(); boolean goz; }   // goz: ekran resminden bulundu, düğümü boş
 
     final Handler h = new Handler(Looper.getMainLooper());
     String paket, platform, ad, hesap, aciklama = "";
@@ -56,9 +57,13 @@ public class Dokun extends AccessibilityService {
     boolean menuAcildi, ayarAcildi, secildi, okundu, form, tiklandi, dahaAcildi, dokunuldu;
     boolean ai;   // yapay zekâ etiketi henüz açılmadı
     int ileri, ekBekle, kitle, aiTik, aiKaydir, aiGeri, aiBekle, saglam;
-    String aiNot = "", iz = "";   // aiNot: kullanıcıya kalan iş; iz: sorun kaydı için geçilen adımlar
+    String aiNot = "", yanlis = "", iz = "";   // aiNot: kullanıcıya kalan iş; iz: sorun kaydı için geçilen adımlar
     int adim, deneme, tur, kaydir, geri;
     long basladi, t, geriT, ileriGor;
+    List<Oge> goz = List.of();   // son ekran resminde bulunan yazılar (yalnız YouTube)
+    List<Goz.Sablon> sablon;
+    long gozT, gozIste, gozBekle; boolean gozSuruyor;   // gozT: son resmin çekildiği an; gozBekle: dokunmadan sonra ekran yerleşsin
+    final java.util.concurrent.ExecutorService arka = java.util.concurrent.Executors.newSingleThreadExecutor();
     final Map<String, Integer> denendi = new HashMap<>();
     final Map<String, String> yazilacak = new LinkedHashMap<>();   // kalan kutular: baslik, aciklama, etiket
 
@@ -81,10 +86,11 @@ public class Dokun extends AccessibilityService {
         for (int i = 0; i < l.length(); i++) {
             JSONObject o = l.optJSONObject(i), k = o == null ? null : o.optJSONObject("k");
             if (k == null || !k.has(platform)) continue;
-            List<String> a = platform.equals("Instagram") ? List.of(k.optString(platform)) : List.of(k.optString(platform), o.optString("ad"));   // TikTok ve YouTube listesinde görünen ad da yazar
+            List<String> a = platform.equals("Instagram") ? List.of(k.optString(platform)) : List.of(k.optString(platform), o.optString("ad"), o.optString("g", o.optString("ad")));   // TikTok ve YouTube listesinde görünen ad da yazar; g: YouTube'daki yazılışı
             bilinen.add(a);
             if (o.optString("id").equals(x[1])) hedef = a;
         }
+        sablon = null; goz = List.of(); gozT = gozBekle = 0;
         Intent a = getPackageManager().getLaunchIntentForPackage(paket);
         if (a == null || hedef == null) { Serit.goster(this, ad, aktar, false, true); return; }
         startActivity(a.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));   // hep aynı yerden başlasın: ana ekran
@@ -96,9 +102,10 @@ public class Dokun extends AccessibilityService {
 
     void tik() {
         if (serit != Serit.acik) return;   // Durdur'a basıldı ya da yeni paylaşım başladı
+        gozBak();
         List<Oge> L = ekran();
         try { if (ilerle(L)) return; } catch (RuntimeException e) { }   // ekran o an değişebilir; sonraki adımda yeniden okunur
-        if (SystemClock.uptimeMillis() - basladi > (platform.equals("Instagram") ? 25000 : 45000)) { olmadi(L); return; }
+        if (SystemClock.uptimeMillis() - basladi > (platform.equals("Instagram") ? 25000 : platform.equals("YouTube") ? 35000 : 45000)) { olmadi(L); return; }
         h.postDelayed(this::tik, TIK);
     }
 
@@ -143,6 +150,7 @@ public class Dokun extends AccessibilityService {
             else if (gecen > 2500) { deneme++; performGlobalAction(GLOBAL_ACTION_BACK); gec(0); }
         } else if (platform.equals("YouTube") && secildi) {   // YouTube profilde adı her zaman yazmıyor: listeden seçilip liste kapandıysa yeter
             boolean acik = L.stream().anyMatch(o -> EKLE.matcher(o.m).find());
+            if (gecen > 2500 && !acik && gozT > 0 && gozT < t + 1500 && gecen < 6000) return false;   // liste resimde görünüyordu: kapandığı da yeni resimden anlaşılır
             if (gecen > 2500 && !acik) { Serit.simdi.run(); return true; }
             if (gecen > 2000 && acik && !dokunuldu) { dokunuldu = true; L.stream().filter(o -> esit(o.m, hedef)).reduce((x, y) -> y).ifPresent(o -> dokun(o.r, 60)); }   // satır komutla açılmadıysa parmak gibi dokun
             if (gecen > 6000) { secildi = false; gec(0); }
@@ -177,6 +185,7 @@ public class Dokun extends AccessibilityService {
     }
 
     boolean ustte(List<Oge> L, int boy) {
+        if (ilk(L, EKLE) != null) return false;   // hesap listesi açıkken adlar kimin profilinde olduğumuzu göstermez
         double s = platform.equals("Instagram") ? .15 : platform.equals("YouTube") ? .3 : .45;   // Instagram'da ad en tepede; biyografideki başka hesap adı, YouTube'da geçmişteki video adları karışmasın
         return L.stream().anyMatch(o -> o.r.centerY() < boy * s && esit(o.m, hedef));
     }
@@ -211,13 +220,59 @@ public class Dokun extends AccessibilityService {
             L.add(o);
             for (int i = 0; i < o.n.getChildCount(); i++) { AccessibilityNodeInfo c = o.n.getChild(i); if (c != null) q.add(c); }
         }
+        if (platform.equals("YouTube")) for (Oge g : goz) if (L.stream().noneMatch(o -> !o.goz && !o.m.isEmpty() && Rect.intersects(o.r, g.r) && o.m.toLowerCase(Locale.ROOT).startsWith(g.m.toLowerCase(Locale.ROOT)))) L.add(g);
         return L;
     }
+
+    /** YouTube bazı pencerelerini erişilebilirliğe göstermiyor: ekran resmi çekilir, bilinen yazılar içinde aranır. Resim telefonda kalır, saklanmaz. Başka uygulama açıkken çekilmez. */
+    void gozBak() {
+        long simdi = SystemClock.uptimeMillis();
+        if (Build.VERSION.SDK_INT < 30 || !platform.equals("YouTube") || gozSuruyor && simdi - gozIste < 5000 || simdi < gozBekle || simdi - gozIste < 1050) return;
+        AccessibilityNodeInfo k = getRootInActiveWindow();
+        if (k != null && !paket.contentEquals(k.getPackageName() == null ? "" : k.getPackageName())) { goz = List.of(); return; }
+        gozSuruyor = true; gozIste = simdi;
+        takeScreenshot(android.view.Display.DEFAULT_DISPLAY, arka, new TakeScreenshotCallback() {
+            @Override public void onSuccess(ScreenshotResult s) {
+                List<Oge> G = new ArrayList<>();
+                try (HardwareBuffer b = s.getHardwareBuffer()) {
+                    if (sablon == null) sablon = sablonlar();
+                    Bitmap r = Bitmap.wrapHardwareBuffer(b, s.getColorSpace()).copy(Bitmap.Config.ARGB_8888, false);
+                    int W = r.getWidth(), H = r.getHeight(); int[] g = new int[W * H];
+                    r.getPixels(g, 0, W, 0, 0, W, H); r.recycle();
+                    for (int i = 0; i < g.length; i++) g[i] = ((g[i] >> 16 & 255) * 77 + (g[i] >> 8 & 255) * 150 + (g[i] & 255) * 29) >> 8;
+                    for (Goz.Yazi y : Goz.bul(g, W, H, sablon)) { Oge o = new Oge(); o.goz = true; o.n = new AccessibilityNodeInfo(); o.m = y.m; o.r = new Rect(y.x0, y.y0, y.x1, y.y1); G.add(o); }
+                } catch (RuntimeException e) { iz += "resim:" + e.getClass().getSimpleName() + " "; }
+                h.post(() -> { gozSuruyor = false; if (simdi >= gozBekle) { goz = G; gozT = simdi; } });   // arada dokunulduysa resim eskidi
+            }
+            @Override public void onFailure(int kod) { h.post(() -> { gozSuruyor = false; goz = List.of(); if (!iz.contains("resimYok" + kod)) iz += "resimYok" + kod + " "; }); }
+        });
+    }
+
+    List<Goz.Sablon> sablonlar() {
+        Set<String> m = new LinkedHashSet<>(List.of("Hesap ekle", "Ayrıntı ekleme", "Shorts videonuza başlık ekleyin", "Kitleyi seçin", "Daha fazla göster", "Shorts videosu yükle", "Açıklama ekle", "Açıklama ekleyin", "Etiket ekle", "Değiştirilmiş içerik", "Hayır, çocuklara özel değil", "Evet, çocuklara özel", "Evet", "İleri", "Sonraki", "Bitti", "Tamam"));
+        for (List<String> a : bilinen) { m.add("@" + a.get(0)); m.addAll(a.subList(1, a.size())); }
+        List<Goz.Sablon> S = new ArrayList<>();
+        for (int f : new int[]{R.font.roboto, R.font.roboto_kalin}) {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setTypeface(getResources().getFont(f)); p.setTextSize(60); p.setColor(-1);
+            for (String x : m) {
+                int w = (int) p.measureText(x) + 40; Bitmap b = Bitmap.createBitmap(w, 120, Bitmap.Config.ARGB_8888); new Canvas(b).drawText(x, 20, 80, p);
+                int[] g = new int[w * 120]; b.getPixels(g, 0, w, 0, 0, w, 120); b.recycle();
+                float[][] c = new float[120][w]; for (int i = 0; i < g.length; i++) c[i / w][i % w] = (g[i] >>> 24) / 255f;
+                S.add(Goz.sablon(x, c));
+            }
+        }
+        return S;
+    }
+
+    /** Dokunulan ekran değişir: eski resme güvenilmez. */
+    void eskidi() { goz = List.of(); gozBekle = SystemClock.uptimeMillis() + 500; }
 
     void bizim(AccessibilityNodeInfo k, ArrayDeque<AccessibilityNodeInfo> q) { if (k != null && paket.contentEquals(k.getPackageName() == null ? "" : k.getPackageName())) q.addFirst(k); }
 
     void bas(Oge o) {
         if (PAYLAS.matcher(o.m).find()) return;   // paylaşmak hep kullanıcıya kalır
+        if (o.goz) { iz += "resim "; dokun(o.r, 60); return; }
+        eskidi();
         for (AccessibilityNodeInfo n = o.n; n != null; n = n.getParent()) if (n.isClickable()) { if (n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return; break; }
         dokun(o.r, 60);
     }
@@ -227,12 +282,14 @@ public class Dokun extends AccessibilityService {
     }
     void dokun(Rect r, int ms) {
         for (Oge o : ekran()) if (PAYLAS.matcher(o.m).find()) {   // parmak hareketi de paylaş düğmesine denk gelemez
-            Rect p = new Rect(o.r); AccessibilityNodeInfo n = o.n;
+            Rect p = new Rect(o.r); AccessibilityNodeInfo n = o.goz ? null : o.n;
+            if (o.goz) p.set(0, p.top - p.height() * 2, getResources().getDisplayMetrics().widthPixels, p.bottom + p.height() * 2);
             while (n != null && !n.isClickable()) n = n.getParent();
             if (n != null) n.getBoundsInScreen(p);
             if (p.contains(r.centerX(), r.centerY())) return;
         }
         Path p = new Path(); p.moveTo(Math.max(1, r.centerX()), Math.max(1, r.centerY()));
+        eskidi();
         dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, ms)).build(), null, null);
     }
 
@@ -264,7 +321,7 @@ public class Dokun extends AccessibilityService {
     /** Video aktarıldı: paylaşım ekranındaki boş kutular görününce doldurulur. */
     void doldur(Intent i) {
         h.removeCallbacksAndMessages(null);
-        yazilacak.clear(); denendi.clear(); geri = ileri = ekBekle = kitle = aiTik = aiKaydir = aiGeri = aiBekle = saglam = 0; aiNot = iz = ""; form = tiklandi = dahaAcildi = false; ai = true; ileriGor = 0; t = SystemClock.uptimeMillis();
+        yazilacak.clear(); denendi.clear(); geri = ileri = ekBekle = kitle = aiTik = aiKaydir = aiGeri = aiBekle = saglam = 0; aiNot = yanlis = iz = ""; form = tiklandi = dahaAcildi = false; ai = true; ileriGor = 0; t = SystemClock.uptimeMillis();
         String m = i.getStringExtra(Intent.EXTRA_TEXT), b = i.getStringExtra(Intent.EXTRA_TITLE), e = i.getStringExtra("etiket");
         aciklama = m == null ? "" : m;
         if (platform.equals("YouTube") && b != null && !b.isEmpty()) yazilacak.put("baslik", b);
@@ -277,7 +334,9 @@ public class Dokun extends AccessibilityService {
     void doldurTik() {
         if (SystemClock.uptimeMillis() - basladi > DOLDUR) return;
         try {
+            gozBak();
             List<Oge> L = ekran();
+            if (L.isEmpty() && SystemClock.uptimeMillis() - basladi > 15000 && denendi.put("boşEkran", 1) == null) kayit("ekran okunamıyor " + iz, L);
             if (!yazilacak.isEmpty() || geri > 0 || ai || aiGeri > 0) { saglam = 0; doldurAdim(L); }
             else if (!L.isEmpty() && tamam(L)) return;
         } catch (RuntimeException e) { }
@@ -292,7 +351,7 @@ public class Dokun extends AccessibilityService {
         if (bos && !yazilamadi) { yazilacak.put("aciklama", aciklama); iz += "silinmiş "; return false; }
         if (!yt && ilk(L, PAYLAS) == null && ilk(L, BITTI) != null && denendi.merge("bitti", 1, Integer::sum) < 3) { bas(ilk(L, BITTI)); return false; }
         if (++saglam < 2) return false;
-        String m = (yazilamadi ? "Metin yazılamadı: açıklamaya basılı tut, yapıştır. " : "") + (denendi.containsKey("başlıkYok") ? "Başlığı sen yaz. " : "") + aiNot;
+        String m = yanlis + (yazilamadi ? "Metin yazılamadı: açıklamaya basılı tut, yapıştır. " : "") + (denendi.containsKey("başlıkYok") ? "Başlığı sen yaz. " : "") + aiNot;
         kayit("bitti " + iz + m, L);
         Toast.makeText(this, m.isEmpty() ? "Hazır. Kontrol et, sonra paylaş." : m, Toast.LENGTH_LONG).show();
         return true;
@@ -322,7 +381,11 @@ public class Dokun extends AccessibilityService {
             t = simdi;
             return;
         }
-        if (denendi.put("ilkForm", 1) == null) kayit("form", L);
+        if (denendi.put("ilkForm", 1) == null) kayit("form " + iz, L);
+        if (yt && !denendi.containsKey("kanal") && hedef != null) {   // formda kanalın kullanıcı adı yazıyor: yanlış kanalsa söyle
+            if (L.stream().anyMatch(o -> esit(o.m, hedef.subList(0, 1)))) denendi.put("kanal", 1);
+            else if (bilinen.stream().anyMatch(a -> a != hedef && L.stream().anyMatch(o -> esit(o.m, a.subList(0, 1))))) { denendi.put("kanal", 1); yanlis = "DİKKAT: açık kanal " + ad + " değil. "; Toast.makeText(this, yanlis, Toast.LENGTH_LONG).show(); }
+        }
         if (!yt && (ai || aiGeri > 0)) { etiketAdim(L); return; }
         boolean insta = platform.equals("Instagram"), tek = !yt && K.stream().noneMatch(o -> kutu(o).equals("aciklama"));   // TikTok bazen tek kutuya "başlık" diyor
         for (Oge o : K) {
@@ -489,7 +552,7 @@ public class Dokun extends AccessibilityService {
     /** Ekranda ne olduğu, sebebi bulunsun diye telefonda saklanır; hiçbir yere gönderilmez. */
     void kayit(String bas, List<Oge> L) {
         StringBuilder s = new StringBuilder(platform + ": " + bas + "\n");
-        for (Oge o : L) if (s.length() < 5000 && (!o.m.isEmpty() || o.n.isClickable() || o.n.isCheckable())) s.append(o.r.toShortString()).append(o.n.isClickable() ? " D" : "").append(o.n.isLongClickable() ? " U" : "").append(o.n.isEditable() ? " Y" : "").append(o.n.isCheckable() ? o.n.isChecked() ? " +" : " -" : "").append(' ').append(o.n.getViewIdResourceName()).append(' ').append(o.m.length() > 70 ? o.m.substring(0, 70) : o.m).append('\n');
+        for (Oge o : L) if (s.length() < 5000 && (!o.m.isEmpty() || o.n.isClickable() || o.n.isCheckable())) s.append(o.goz ? "G " : "").append(o.r.toShortString()).append(o.n.isClickable() ? " D" : "").append(o.n.isLongClickable() ? " U" : "").append(o.n.isEditable() ? " Y" : "").append(o.n.isCheckable() ? o.n.isChecked() ? " +" : " -" : "").append(' ').append(o.n.getViewIdResourceName()).append(' ').append(o.m.length() > 70 ? o.m.substring(0, 70) : o.m).append('\n');
         String e = Alarm.kutu(this).getString("dokunKayit", "");
         Alarm.kutu(this).edit().putString("dokunKayit", s + "\n" + (e.length() > 15000 ? e.substring(0, 15000) : e)).apply();
     }

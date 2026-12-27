@@ -19,7 +19,7 @@ public class Ana extends Activity {
   /** Gerçek uygulamanın düzeni: akış, altta profil sekmesi, uzun basınca kayan hesap listesi. mod: "" | jest (yalnız gerçek dokunuş) | baslik (liste yalnız tepedeki addan) | acilir (önce pencere) | bozuk (liste hiç açılmaz) */
   static final String[][] H = {{"x1", "hediyecim.meg", "Hediyecim"}, {"evin", "evin.sesi", "Evin Sesi"}, {"merak", "merak.kosesi.tr", "Merak"}, {"bunu", "bunu.biliyor.musun.tr", "Bunu"}, {"anim", "animasyontarih", "Animasyon Tarih"}, {"esnaf", "esnafsokagi.ai", "Esnaf Sokağı"}, {"nur", "nuryolutr", "Nur Yolu"}, {"tutar", "ya.tutarsa.ai", "Ya Tutarsa"}, {"rnd", "randomaniatr", "Randomania"}, {"gizli", "gizli.dosya.tv", "Gizli Dosya"}};
   boolean yt() { return !getPackageName().contains("instagram"); }
-  boolean youtube() { return getSharedPreferences("s", 0).getString("mod", "").equals("youtube"); }
+  boolean youtube() { return getSharedPreferences("s", 0).getString("mod", "").startsWith("youtube"); }
   String[] acik() { String h = getSharedPreferences("s", 0).getString("h", "x1"); for (String[] x : H) if (x[0].equals(h)) return x; return H[0]; }
   TextView y(ViewGroup g, String m, int ust) { TextView t = new TextView(this); t.setText(m); t.setTextSize(18); t.setPadding(40, ust, 40, 40); g.addView(t); return t; }
   FrameLayout kok;
@@ -42,7 +42,7 @@ public class Ana extends Activity {
     setContentView(kok);
     if (mod.equals("acilir") && !profil) { Dialog d = new Dialog(this); d.setContentView(new TextView(this)); ((TextView) ((ViewGroup) d.findViewById(android.R.id.content)).getChildAt(0)).setText("Bildirimleri aç\n\nŞimdi değil"); d.show(); }
   }
-  void acilir(View c) { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); PopupWindow p = new PopupWindow(l, 700, -2, false); p.setOutsideTouchable(false);   // gerçek YouTube gibi: liste ayrı pencere, etkin pencere profil kalır y(l, "Hesap değiştir", 10);
+  void acilir(View c) { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); boolean gz = getSharedPreferences("s", 0).getString("mod", "").equals("youtube-gizli"); if (gz) l.setAccessibilityDataSensitive(1); PopupWindow p = gz ? new PopupWindow(l, -1, -1, false) : new PopupWindow(l, 700, -2, false); p.setOutsideTouchable(false);   // gerçek YouTube gibi: liste ayrı pencere, etkin pencere profil kalır y(l, "Hesap değiştir", 10);
     for (String[] x : new String[][]{{"tutar", "Ya Tutarsa Ai"}, {"x1", "Mevlüt"}, {"rnd", "Randomania"}, {"nur", "NUR YOLU"}}) y(l, x[1], 10).setOnClickListener(v -> { p.dismiss(); getSharedPreferences("s", 0).edit().putString("h", x[0]).commit(); Log.i("SAHTE", "hesap degisti " + x[0]); kok.postDelayed(() -> ciz(false), 1000); });
     y(l, "Hesap ekle", 10); p.showAsDropDown(c); Log.i("SAHTE", "acilir liste"); }
   void menu() { LinearLayout l = new LinearLayout(this); l.setOrientation(1); l.setBackgroundColor(-1); y(l, "TikTok Studio", 40); y(l, "Ayarlar ve gizlilik", 40).setOnClickListener(v -> ayarlar()); kok.addView(l, new FrameLayout.LayoutParams(-1, -2, 80)); Log.i("SAHTE", "menu acildi"); }

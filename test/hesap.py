@@ -44,6 +44,7 @@ sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi:/
 js("document.querySelector('[data-gecis]').click()"); time.sleep(1); foto('2-izin-anlat')
 js("Yerel.izinIste('dokun')"); time.sleep(4); foto('3-android-izin'); print(sh('settings','put','secure','enabled_accessibility_services',P+'/'+P+'.Dokun'),sh('settings','put','secure','accessibility_enabled','1')); time.sleep(3)
 sh('am','start','-n',P+'/.Ana'); time.sleep(3); tamam('izin görüldü',js('JSON.parse(Yerel.izinler()).dokun')); foto('4-izin-var'); tamam('üstte görünme izni istenmiyor',not js('JSON.parse(Yerel.izinler()).ustte'))
+subprocess.run(['adb','install','-r','/tmp/dene.apk']); time.sleep(4); print('yetenek',re.findall(r'Dokun.{0,400}?capabilities=\d+',sh('dumpsys','accessibility').replace('\n',' '))[:1]); tamam('güncelleyince izin kaldı','Dokun' in sh('settings','get','secure','enabled_accessibility_services')); sh('am','start','-n',P+'/.Ana'); time.sleep(5)
 n=[0]
 def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=50,cek=None,ytb=0):
     n[0]+=1; id=f'h{n[0]}'; mod=mod or 'normal'; sh('am','force-stop',paket)
@@ -65,6 +66,8 @@ tamam('Gizli: liste tepedeki addan açılıyor','Al hesap=gizli' in paylas('gizl
 tamam('Evin: araya giren pencere kapandı','Al hesap=evin' in paylas('evin','Evin Sesi','acilir','rnd'))
 L=paylas('nur','Nur Yolu','','nur'); tamam('Nur: hesap zaten açıktı, listeye girmeden aktardı','Al hesap=nur' in L and 'liste' not in L)
 L=paylas('rnd','Randomania','youtube','merak','com.zhiliaoapp.musically',cek='7-youtube',ytb=1); tamam('YouTube: Hesaplar düğmesinden seçti',L and 'Al hesap=rnd' in L and 'acilir liste' in L and 'ayarlar' not in L); dolu('YouTube','KUTU baslik=Kısa başlık','KUTU aciklama=Uzun açıklama #siyer','geri dondu','ETIKET Evet','KITLE Hayır',s=45); L=sh('logcat','-d','-s','SAHTE:V'); tamam('YouTube Evet bir kez, forma döndü',L.count('ETIKET Evet')==1 and 'KITLE Evet' not in L)
+L=paylas('rnd','Randomania','youtube-gizli','merak','com.zhiliaoapp.musically',cek='7c-gizli',ytb=1); tamam('YouTube okunamayan liste: resimden bulup seçti',L and 'Al hesap=rnd' in L and 'acilir liste' in L and 'ayarlar' not in L); dolu('YouTubeGizli','KUTU baslik=Kısa başlık','KUTU aciklama=Uzun açıklama #siyer','ETIKET Evet','KITLE Hayır',s=70)
+print(js('Yerel.dokunKayit()')[:6000])
 L=paylas('nur','Nur Yolu','','merak','com.zhiliaoapp.musically','TikTok',cek='7b-tiktok'); tamam('TikTok: menü > Ayarlar ve gizlilik > Hesap değiştir',L and 'Al hesap=nur' in L and 'menu acildi' in L); dolu('TikTok','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true','geri dondu',s=32); L=paylas('nur','Nur Yolu','youtube','tutar','com.zhiliaoapp.musically',ytb=1); tamam('YouTube: NUR YOLU büyük harfle yazsa da seçti',L and 'Al hesap=nur' in L)
 L=paylas('bunu','Bunu Biliyor musun','bozuk','rnd',bek=34); foto('8-bozuk'); tamam('liste açılmayınca yanlış hesaba aktarmadı','Al hesap' not in L); K0=js('Yerel.dokunKayit()'); [print('ADIM',x[:200]) for x in K0.split('\n') if re.match(r'\w+: ',x)]
 sh('input','tap','934','375'); time.sleep(3); L=sh('logcat','-d','-s','SAHTE:V'); tamam('elle Aktar çalışıyor','Al hesap=' in L); foto('9-elle')
