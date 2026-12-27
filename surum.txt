@@ -1,0 +1,2 @@
+    versionCode=1553337840 minSdk=26 targetSdk=35
+    versionName=20.10.41

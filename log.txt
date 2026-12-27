@@ -1,0 +1,532 @@
+--------- beginning of main
+12-27 10:04:34.363  2180  2180 I BAKA    : #1 etkin=null
+12-27 10:04:34.394  2180  2180 I BAKB    : #1 etkin=null
+12-27 10:04:38.374  2180  2180 I BAKA    : #2 etkin=null
+12-27 10:04:38.543  2180  2180 I BAKB    : #2 etkin=null
+12-27 10:04:42.420  2180  2180 I BAKA    : #3 etkin=null
+12-27 10:04:42.886  2180  2180 I BAKB    : #3 etkin=null
+12-27 10:04:46.475  2180  2180 I BAKA    : #4 etkin=null
+12-27 10:04:46.517  2180  2180 I BAKA    : #4 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:04:46.960  2180  2180 I BAKB    : #4 etkin=com.google.android.permissioncontroller/5
+12-27 10:04:49.076  2180  2180 I BAKB    : #4 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:49.084  2180  2180 I BAKB    : #4 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:04:50.537  2180  2180 I BAKA    : #5 etkin=null
+12-27 10:04:51.027  2180  2180 I BAKA    : #5 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:51.032  2180  2180 I BAKA    : #5 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:04:53.187  2180  2180 I BAKB    : #5 etkin=com.google.android.permissioncontroller/5
+12-27 10:04:53.619  2180  2180 I BAKB    : #5 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:53.623  2180  2180 I BAKB    : #5 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:04:55.060  2180  2180 I BAKA    : #6 etkin=null
+12-27 10:04:55.299  2180  2180 I BAKA    : #6 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:55.379  2180  2180 I BAKA    : #6 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:04:57.646  2180  2180 I BAKB    : #6 etkin=com.google.android.permissioncontroller/5
+12-27 10:04:57.693  2180  2180 I BAKB    : #6 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:57.695  2180  2180 I BAKB    : #6 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:04:59.389  2180  2180 I BAKA    : #7 etkin=null
+12-27 10:04:59.401  2180  2180 I BAKA    : #7 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:04:59.404  2180  2180 I BAKA    : #7 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:05:01.722  2180  2180 I BAKB    : #7 etkin=com.google.android.permissioncontroller/5
+12-27 10:05:01.754  2180  2180 I BAKB    : #7 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:01.756  2180  2180 I BAKB    : #7 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:05:03.414  2180  2180 I BAKA    : #8 etkin=null
+12-27 10:05:03.430  2180  2180 I BAKA    : #8 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:03.435  2180  2180 I BAKA    : #8 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:05:05.764  2180  2180 I BAKB    : #8 etkin=com.google.android.permissioncontroller/5
+12-27 10:05:05.767  2180  2180 I BAKB    : #8 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:05.774  2180  2180 I BAKB    : #8 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:05:07.439  2180  2180 I BAKA    : #9 etkin=null
+12-27 10:05:07.445  2180  2180 I BAKA    : #9 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:07.446  2180  2180 I BAKA    : #9 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=null
+12-27 10:05:09.782  2180  2180 I BAKB    : #9 etkin=com.google.android.permissioncontroller/5
+12-27 10:05:09.789  2180  2180 I BAKB    : #9 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:09.793  2180  2180 I BAKB    : #9 PENCERE 5 tur=1 kat=0 [28,817][1052,1648] baslik=Allow YouTube to send you notifications? kok=com.google.android.permissioncontroller
+12-27 10:05:11.454  2180  2180 I BAKA    : #10 etkin=com.google.android.youtube/4
+12-27 10:05:11.475  2180  2180 I BAKA    : #10 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:11.499  2180  2180 I BAKA    : #10 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:11.500  2180  2180 I BAKA    : #10 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:11.500  2180  2180 I BAKA    : #10 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:11.500  2180  2180 I BAKA    : #10 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:11.500  2180  2180 I BAKA    : #10 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:11.500  2180  2180 I BAKA    : #10 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:11.503  2180  2180 I BAKA    : #10 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:11.503  2180  2180 I BAKA    : #10 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:11.503  2180  2180 I BAKA    : #10 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:11.503  2180  2180 I BAKA    : #10 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:11.560  2180  2180 I BAKA    : #10 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:11.560  2180  2180 I BAKA    : #10 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:11.669  2180  2180 I BAKA    : #10 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:11.671  2180  2180 I BAKA    : #10 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:11.701  2180  2180 I BAKA    : #10 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:13.797  2180  2180 I BAKB    : #10 etkin=com.google.android.youtube/4
+12-27 10:05:13.802  2180  2180 I BAKB    : #10 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:13.802  2180  2180 I BAKB    : #10 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:13.803  2180  2180 I BAKB    : #10 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:13.803  2180  2180 I BAKB    : #10 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:13.803  2180  2180 I BAKB    : #10 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:13.803  2180  2180 I BAKB    : #10 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:13.805  2180  2180 I BAKB    : #10 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:13.805  2180  2180 I BAKB    : #10 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:13.805  2180  2180 I BAKB    : #10 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:13.805  2180  2180 I BAKB    : #10 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:13.805  2180  2180 I BAKB    : #10 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:13.821  2180  2180 I BAKB    : #10 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:13.821  2180  2180 I BAKB    : #10 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:13.823  2180  2180 I BAKB    : #10 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:13.824  2180  2180 I BAKB    : #10 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:13.825  2180  2180 I BAKB    : #10 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:15.712  2180  2180 I BAKA    : #11 etkin=com.google.android.youtube/4
+12-27 10:05:15.714  2180  2180 I BAKA    : #11 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:15.720  2180  2180 I BAKA    : #11 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:15.727  2180  2180 I BAKA    : #11 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:15.727  2180  2180 I BAKA    : #11 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:15.730  2180  2180 I BAKA    : #11 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:15.730  2180  2180 I BAKA    : #11 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:15.731  2180  2180 I BAKA    : #11 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:17.829  2180  2180 I BAKB    : #11 etkin=com.google.android.youtube/4
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:17.833  2180  2180 I BAKB    : #11 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:17.834  2180  2180 I BAKB    : #11 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:17.834  2180  2180 I BAKB    : #11 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:17.834  2180  2180 I BAKB    : #11 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:17.834  2180  2180 I BAKB    : #11 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:17.834  2180  2180 I BAKB    : #11 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:17.835  2180  2180 I BAKB    : #11 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:17.835  2180  2180 I BAKB    : #11 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:17.837  2180  2180 I BAKB    : #11 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:17.838  2180  2180 I BAKB    : #11 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:17.841  2180  2180 I BAKB    : #11 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:19.744  2180  2180 I BAKA    : #12 etkin=com.google.android.youtube/4
+12-27 10:05:19.759  2180  2180 I BAKA    : #12 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:19.770  2180  2180 I BAKA    : #12 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:19.771  2180  2180 I BAKA    : #12 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:19.815  2180  2180 I BAKA    : #12 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:19.822  2180  2180 I BAKA    : #12 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:19.837  2180  2180 I BAKA    : #12 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:19.837  2180  2180 I BAKA    : #12 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:19.847  2180  2180 I BAKA    : #12 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:21.844  2180  2180 I BAKB    : #12 etkin=com.google.android.youtube/4
+12-27 10:05:21.855  2180  2180 I BAKB    : #12 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:21.857  2180  2180 I BAKB    : #12 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:21.861  2180  2180 I BAKB    : #12 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:21.861  2180  2180 I BAKB    : #12 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:21.861  2180  2180 I BAKB    : #12 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:21.861  2180  2180 I BAKB    : #12 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:21.863  2180  2180 I BAKB    : #12 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:21.863  2180  2180 I BAKB    : #12 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:21.868  2180  2180 I BAKB    : #12 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:21.869  2180  2180 I BAKB    : #12 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:21.877  2180  2180 I BAKB    : #12 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:23.857  2180  2180 I BAKA    : #13 etkin=com.google.android.youtube/4
+12-27 10:05:23.858  2180  2180 I BAKA    : #13 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:23.862  2180  2180 I BAKA    : #13 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:23.875  2180  2180 I BAKA    : #13 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:23.881  2180  2180 I BAKA    : #13 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:23.881  2180  2180 I BAKA    : #13 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:23.897  2180  2180 I BAKA    : #13 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:23.899  2180  2180 I BAKA    : #13 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:23.912  2180  2180 I BAKA    : #13 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:25.884  2180  2180 I BAKB    : #13 etkin=com.google.android.youtube/4
+12-27 10:05:25.886  2180  2180 I BAKB    : #13 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:25.888  2180  2180 I BAKB    : #13 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:25.891  2180  2180 I BAKB    : #13 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:25.891  2180  2180 I BAKB    : #13 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:25.892  2180  2180 I BAKB    : #13 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:25.892  2180  2180 I BAKB    : #13 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:25.893  2180  2180 I BAKB    : #13 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:27.915  2180  2180 I BAKA    : #14 etkin=com.google.android.youtube/4
+12-27 10:05:27.917  2180  2180 I BAKA    : #14 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:27.919  2180  2180 I BAKA    : #14 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:27.924  2180  2180 I BAKA    : #14 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:27.924  2180  2180 I BAKA    : #14 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:27.926  2180  2180 I BAKA    : #14 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:27.926  2180  2180 I BAKA    : #14 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:27.929  2180  2180 I BAKA    : #14 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:29.902  2180  2180 I BAKB    : #14 etkin=com.google.android.youtube/4
+12-27 10:05:29.907  2180  2180 I BAKB    : #14 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:29.908  2180  2180 I BAKB    : #14 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:29.923  2180  2180 I BAKB    : #14 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:29.924  2180  2180 I BAKB    : #14 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:29.924  2180  2180 I BAKB    : #14 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:29.933  2180  2180 I BAKB    : #14 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:29.933  2180  2180 I BAKB    : #14 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:29.944  2180  2180 I BAKB    : #14 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:29.944  2180  2180 I BAKB    : #14 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:29.950  2180  2180 I BAKB    : #14 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:31.936  2180  2180 I BAKA    : #15 etkin=com.google.android.youtube/4
+12-27 10:05:31.944  2180  2180 I BAKA    : #15 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [60,587][165,692] D android.view.ViewGroup | null | Explore Menu
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [186,587][894,692] D android.view.ViewGroup | null | Search YouTube
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [915,587][1020,692] D android.view.ViewGroup | null | Search with your voice
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:31.946  2180  2180 I BAKA    : #15 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:31.958  2180  2180 I BAKA    : #15 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:31.958  2180  2180 I BAKA    : #15 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:31.963  2180  2180 I BAKA    : #15 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:31.963  2180  2180 I BAKA    : #15 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:31.966  2180  2180 I BAKA    : #15 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:33.962  2180  2180 I BAKB    : #15 etkin=com.google.android.youtube/4
+12-27 10:05:33.968  2180  2180 I BAKB    : #15 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:33.971  2180  2180 I BAKB    : #15 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:33.971  2180  2180 I BAKB    : #15 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:33.972  2180  2180 I BAKB    : #15 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:33.974  2180  2180 I BAKB    : #15 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:33.974  2180  2180 I BAKB    : #15 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:33.982  2180  2180 I BAKB    : #15 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:33.982  2180  2180 I BAKB    : #15 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:34.002  2180  2180 I BAKB    : #15 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:35.972  2180  2180 I BAKA    : #16 etkin=com.google.android.youtube/4
+12-27 10:05:35.975  2180  2180 I BAKA    : #16 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:35.976  2180  2180 I BAKA    : #16 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:35.980  2180  2180 I BAKA    : #16 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:35.988  2180  2180 I BAKA    : #16 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:35.988  2180  2180 I BAKA    : #16 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:35.992  2180  2180 I BAKA    : #16 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:38.008  2180  2180 I BAKB    : #16 etkin=com.google.android.youtube/4
+12-27 10:05:38.009  2180  2180 I BAKB    : #16 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:38.009  2180  2180 I BAKB    : #16 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:38.016  2180  2180 I BAKB    : #16 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:38.019  2180  2180 I BAKB    : #16 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:38.019  2180  2180 I BAKB    : #16 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:38.020  2180  2180 I BAKB    : #16 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:39.996  2180  2180 I BAKA    : #17 etkin=com.google.android.youtube/4
+12-27 10:05:39.997  2180  2180 I BAKA    : #17 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:39.997  2180  2180 I BAKA    : #17 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:39.998  2180  2180 I BAKA    : #17 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:39.999  2180  2180 I BAKA    : #17 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:42.021  2180  2180 I BAKB    : #17 etkin=com.google.android.youtube/4
+12-27 10:05:42.022  2180  2180 I BAKB    : #17 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:42.023  2180  2180 I BAKB    : #17 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:42.024  2180  2180 I BAKB    : #17 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:42.024  2180  2180 I BAKB    : #17 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:42.024  2180  2180 I BAKB    : #17 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:42.025  2180  2180 I BAKB    : #17 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:42.025  2180  2180 I BAKB    : #17 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:42.025  2180  2180 I BAKB    : #17 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:42.027  2180  2180 I BAKB    : #17 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:44.003  2180  2180 I BAKA    : #18 etkin=com.google.android.youtube/4
+12-27 10:05:44.004  2180  2180 I BAKA    : #18 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:44.005  2180  2180 I BAKA    : #18 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:44.005  2180  2180 I BAKA    : #18 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:44.005  2180  2180 I BAKA    : #18 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:44.005  2180  2180 I BAKA    : #18 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:44.007  2180  2180 I BAKA    : #18 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:44.007  2180  2180 I BAKA    : #18 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:44.007  2180  2180 I BAKA    : #18 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:44.009  2180  2180 I BAKA    : #18 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:46.030  2180  2180 I BAKB    : #18 etkin=com.google.android.youtube/4
+12-27 10:05:46.031  2180  2180 I BAKB    : #18 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:46.032  2180  2180 I BAKB    : #18 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:46.033  2180  2180 I BAKB    : #18 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:48.012  2180  2180 I BAKA    : #19 etkin=com.google.android.youtube/4
+12-27 10:05:48.014  2180  2180 I BAKA    : #19 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:48.015  2180  2180 I BAKA    : #19 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:48.015  2180  2180 I BAKA    : #19 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:48.015  2180  2180 I BAKA    : #19 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:48.015  2180  2180 I BAKA    : #19 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:48.015  2180  2180 I BAKA    : #19 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:48.016  2180  2180 I BAKA    : #19 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:48.017  2180  2180 I BAKA    : #19 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:48.017  2180  2180 I BAKA    : #19 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:48.018  2180  2180 I BAKA    : #19 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:50.037  2180  2180 I BAKB    : #19 etkin=com.google.android.youtube/4
+12-27 10:05:50.039  2180  2180 I BAKB    : #19 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:50.040  2180  2180 I BAKB    : #19 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:50.042  2180  2180 I BAKB    : #19 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:50.042  2180  2180 I BAKB    : #19 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:50.042  2180  2180 I BAKB    : #19 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:50.042  2180  2180 I BAKB    : #19 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:50.044  2180  2180 I BAKB    : #19 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:52.024  2180  2180 I BAKA    : #20 etkin=com.google.android.youtube/4
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:52.025  2180  2180 I BAKA    : #20 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:52.026  2180  2180 I BAKA    : #20 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:52.026  2180  2180 I BAKA    : #20 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:52.027  2180  2180 I BAKA    : #20 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:52.027  2180  2180 I BAKA    : #20 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:52.028  2180  2180 I BAKA    : #20 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:54.048  2180  2180 I BAKB    : #20 etkin=com.google.android.youtube/4
+12-27 10:05:54.049  2180  2180 I BAKB    : #20 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:54.050  2180  2180 I BAKB    : #20 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:54.050  2180  2180 I BAKB    : #20 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:54.050  2180  2180 I BAKB    : #20 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:54.050  2180  2180 I BAKB    : #20 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:54.053  2180  2180 I BAKB    : #20 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:54.053  2180  2180 I BAKB    : #20 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:54.053  2180  2180 I BAKB    : #20 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:54.055  2180  2180 I BAKB    : #20 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:56.031  2180  2180 I BAKA    : #21 etkin=com.google.android.youtube/4
+12-27 10:05:56.032  2180  2180 I BAKA    : #21 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:56.033  2180  2180 I BAKA    : #21 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:56.033  2180  2180 I BAKA    : #21 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:56.033  2180  2180 I BAKA    : #21 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:56.033  2180  2180 I BAKA    : #21 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:56.033  2180  2180 I BAKA    : #21 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:56.034  2180  2180 I BAKA    : #21 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:56.034  2180  2180 I BAKA    : #21 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:56.037  2180  2180 I BAKA    : #21 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:05:58.059  2180  2180 I BAKB    : #21 etkin=com.google.android.youtube/4
+12-27 10:05:58.062  2180  2180 I BAKB    : #21 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:05:58.063  2180  2180 I BAKB    : #21 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:05:58.064  2180  2180 I BAKB    : #21 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:05:58.064  2180  2180 I BAKB    : #21 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:05:58.065  2180  2180 I BAKB    : #21 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:06:00.039  2180  2180 I BAKA    : #22 etkin=com.google.android.youtube/4
+12-27 10:06:00.046  2180  2180 I BAKA    : #22 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:06:00.047  2180  2180 I BAKA    : #22 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:06:00.048  2180  2180 I BAKA    : #22 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:06:00.048  2180  2180 I BAKA    : #22 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:06:00.048  2180  2180 I BAKA    : #22 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:06:00.050  2180  2180 I BAKA    : #22 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:06:00.050  2180  2180 I BAKA    : #22 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:06:00.051  2180  2180 I BAKA    : #22 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:06:02.068  2180  2180 I BAKB    : #22 etkin=com.google.android.youtube/4
+12-27 10:06:02.070  2180  2180 I BAKB    : #22 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [0,128][320,254] android.widget.ImageView | null | YouTube
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [828,128][954,254] D android.widget.ImageView | null | Notifications
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [954,128][1080,254] D android.widget.ImageView | null | Search
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [235,811][844,914] android.widget.TextView | Enjoy your favorite videos | null
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [127,914][953,1047] android.widget.TextView | Sign in to access videos that you’ve liked or saved | null
+12-27 10:06:02.071  2180  2180 I BAKB    : #22 4 [443,1110][637,1203] D android.widget.Button | Sign in | null
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [0,2211][270,2337] D android.widget.Button | null | Home
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [97,2293][174,2323] android.widget.TextView | Home | null
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [270,2211][540,2337] D android.widget.Button | null | Shorts
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [364,2293][446,2323] android.widget.TextView | Shorts | null
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [540,2211][810,2337] D android.widget.Button | null | Subscriptions
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [593,2293][757,2323] android.widget.TextView | Subscriptions | null
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [810,2211][1080,2337] D android.widget.Button | null | You
+12-27 10:06:02.073  2180  2180 I BAKB    : #22 4 [920,2293][971,2323] android.widget.TextView | You | null
+12-27 10:06:04.057  2180  2180 I BAKA    : #23 etkin=com.google.android.youtube/4
+12-27 10:06:04.070  2180  2180 I BAKA    : #23 PENCERE 10 tur=3 kat=1 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:04.088  2180  2180 I BAKA    : #23 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:04.088  2180  2180 I BAKA    : #23 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:04.088  2180  2180 I BAKA    : #23 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:04.096  2180  2180 I BAKA    : #23 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:06.088  2180  2180 I BAKB    : #23 etkin=com.google.android.youtube/4
+12-27 10:06:06.090  2180  2180 I BAKB    : #23 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:06.095  2180  2180 I BAKB    : #23 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:06.096  2180  2180 I BAKB    : #23 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:06.107  2180  2180 I BAKB    : #23 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:06.107  2180  2180 I BAKB    : #23 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:06.107  2180  2180 I BAKB    : #23 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:08.125  2180  2180 I BAKA    : #24 etkin=com.google.android.youtube/4
+12-27 10:06:08.127  2180  2180 I BAKA    : #24 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:08.128  2180  2180 I BAKA    : #24 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:08.128  2180  2180 I BAKA    : #24 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:08.128  2180  2180 I BAKA    : #24 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:08.128  2180  2180 I BAKA    : #24 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:08.128  2180  2180 I BAKA    : #24 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:10.112  2180  2180 I BAKB    : #24 etkin=com.google.android.youtube/4
+12-27 10:06:10.123  2180  2180 I BAKB    : #24 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:10.123  2180  2180 I BAKB    : #24 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:10.124  2180  2180 I BAKB    : #24 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:10.124  2180  2180 I BAKB    : #24 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:10.124  2180  2180 I BAKB    : #24 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:10.124  2180  2180 I BAKB    : #24 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:12.131  2180  2180 I BAKA    : #25 etkin=com.google.android.youtube/4
+12-27 10:06:12.132  2180  2180 I BAKA    : #25 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:12.133  2180  2180 I BAKA    : #25 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:12.133  2180  2180 I BAKA    : #25 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:12.133  2180  2180 I BAKA    : #25 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:12.133  2180  2180 I BAKA    : #25 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:12.133  2180  2180 I BAKA    : #25 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:14.127  2180  2180 I BAKB    : #25 etkin=com.google.android.youtube/4
+12-27 10:06:14.129  2180  2180 I BAKB    : #25 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:14.130  2180  2180 I BAKB    : #25 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:14.130  2180  2180 I BAKB    : #25 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:14.131  2180  2180 I BAKB    : #25 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:14.131  2180  2180 I BAKB    : #25 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:14.131  2180  2180 I BAKB    : #25 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
+12-27 10:06:16.137  2180  2180 I BAKA    : #26 etkin=com.google.android.youtube/4
+12-27 10:06:16.139  2180  2180 I BAKA    : #26 PENCERE 10 tur=3 kat=2 [0,0][1080,128] baslik=null kok=com.android.systemui
+12-27 10:06:16.139  2180  2180 I BAKA    : #26 PENCERE 0 tur=2 kat=1 [0,1517][1080,2400] baslik=English (US) (QWERTY) kok=com.google.android.inputmethod.latin
+12-27 10:06:16.140  2180  2180 I BAKA    : #26 PENCERE 4 tur=1 kat=0 [0,0][1080,2400] baslik=YouTube kok=com.google.android.youtube
+12-27 10:06:16.140  2180  2180 I BAKA    : #26 4 [0,128][147,254] D android.widget.ImageButton | null | Navigate up
+12-27 10:06:16.140  2180  2180 I BAKA    : #26 4 [189,149][954,233] D android.widget.EditText | Search YouTube | null
+12-27 10:06:16.140  2180  2180 I BAKA    : #26 4 [954,128][1080,254] D android.widget.ImageView | null | Voice search
