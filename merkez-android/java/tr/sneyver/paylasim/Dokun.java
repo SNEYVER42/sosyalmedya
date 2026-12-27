@@ -62,7 +62,7 @@ public class Dokun extends AccessibilityService {
     long basladi, t, geriT, ileriGor;
     List<Oge> goz = List.of();   // son ekran resminde bulunan yazılar (yalnız YouTube)
     List<Goz.Sablon> sablon;
-    long gozT, gozIste, gozBekle; boolean gozSuruyor;   // gozT: son resmin çekildiği an; gozBekle: dokunmadan sonra ekran yerleşsin
+    long gozT, gozIste, gozBekle; boolean gozSuruyor, gozlu;   // gozlu: bu ekranlarda düğümlerde olmayan yazı resimden bulundu;  gozT: son resmin çekildiği an; gozBekle: dokunmadan sonra ekran yerleşsin
     final java.util.concurrent.ExecutorService arka = java.util.concurrent.Executors.newSingleThreadExecutor();
     final Map<String, Integer> denendi = new HashMap<>();
     final Map<String, String> yazilacak = new LinkedHashMap<>();   // kalan kutular: baslik, aciklama, etiket
@@ -90,7 +90,7 @@ public class Dokun extends AccessibilityService {
             bilinen.add(a);
             if (o.optString("id").equals(x[1])) hedef = a;
         }
-        sablon = null; goz = List.of(); gozT = gozBekle = 0;
+        sablon = null; goz = List.of(); gozT = gozBekle = 0; gozlu = false;
         Intent a = getPackageManager().getLaunchIntentForPackage(paket);
         if (a == null || hedef == null) { Serit.goster(this, ad, aktar, false, true); return; }
         startActivity(a.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));   // hep aynı yerden başlasın: ana ekran
@@ -180,8 +180,11 @@ public class Dokun extends AccessibilityService {
     boolean kaydir(List<Oge> L) { return kaydir(L, AccessibilityNodeInfo.ACTION_SCROLL_FORWARD); }
     boolean kaydir(List<Oge> L, int yon) {
         int en = getResources().getDisplayMetrics().heightPixels / 8;   // konum önerileri gibi yatay şeritler kaydırılmaz
-        for (int i = L.size() - 1; i >= 0; i--) if (L.get(i).n.isScrollable() && L.get(i).r.height() > en && L.get(i).n.performAction(yon)) return true;
-        return false;
+        for (int i = L.size() - 1; i >= 0; i--) if (L.get(i).n.isScrollable() && L.get(i).r.height() > en && L.get(i).n.performAction(yon)) { eskidi(); return true; }
+        if (!gozlu) return false;   // kaydırılacak liste okunamıyor: parmak gibi kaydır
+        int W = getResources().getDisplayMetrics().widthPixels, B = getResources().getDisplayMetrics().heightPixels; boolean asagi = yon == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
+        Path p = new Path(); p.moveTo(W * .5f, B * (asagi ? .7f : .4f)); p.lineTo(W * .5f, B * (asagi ? .4f : .7f)); eskidi();
+        return dispatchGesture(new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(p, 0, 400)).build(), null, null);
     }
 
     boolean ustte(List<Oge> L, int boy) {
@@ -220,7 +223,7 @@ public class Dokun extends AccessibilityService {
             L.add(o);
             for (int i = 0; i < o.n.getChildCount(); i++) { AccessibilityNodeInfo c = o.n.getChild(i); if (c != null) q.add(c); }
         }
-        if (platform.equals("YouTube")) for (Oge g : goz) if (L.stream().noneMatch(o -> !o.goz && !o.m.isEmpty() && Rect.intersects(o.r, g.r) && o.m.toLowerCase(Locale.ROOT).startsWith(g.m.toLowerCase(Locale.ROOT)))) L.add(g);
+        if (platform.equals("YouTube")) for (Oge g : goz) if (L.stream().noneMatch(o -> !o.goz && !o.m.isEmpty() && Rect.intersects(o.r, g.r) && o.m.toLowerCase(Locale.ROOT).startsWith(g.m.toLowerCase(Locale.ROOT)))) { L.add(g); gozlu = true; }
         return L;
     }
 
@@ -263,6 +266,8 @@ public class Dokun extends AccessibilityService {
         }
         return S;
     }
+
+    void geriBas() { eskidi(); performGlobalAction(GLOBAL_ACTION_BACK); }
 
     /** Dokunulan ekran değişir: eski resme güvenilmez. */
     void eskidi() { goz = List.of(); gozBekle = SystemClock.uptimeMillis() + 500; }
@@ -346,7 +351,7 @@ public class Dokun extends AccessibilityService {
     /** Metin gerçekten yerinde mi, son kez bakılır: uygulama formu yeniden çizince yazı silinebiliyor. */
     boolean tamam(List<Oge> L) {
         boolean yt = platform.equals("YouTube"), yazilamadi = denendi.containsKey("yazılamadı");
-        if (!yt && klavye() && denendi.merge("klavye", 1, Integer::sum) < 4) { performGlobalAction(GLOBAL_ACTION_BACK); return false; }
+        if (!yt && klavye() && denendi.merge("klavye", 1, Integer::sum) < 4) { geriBas(); return false; }
         boolean bos = !yt && !aciklama.isEmpty() && L.stream().anyMatch(o -> o.n.isEditable() ? kutu(o).equals("aciklama") && bos(o) : IPUCU.matcher(o.m).find() && o.m.length() < 60);
         if (bos && !yazilamadi) { yazilacak.put("aciklama", aciklama); iz += "silinmiş "; return false; }
         if (!yt && ilk(L, PAYLAS) == null && ilk(L, BITTI) != null && denendi.merge("bitti", 1, Integer::sum) < 3) { bas(ilk(L, BITTI)); return false; }
@@ -361,9 +366,10 @@ public class Dokun extends AccessibilityService {
     void doldurAdim(List<Oge> L) {
         if (L.isEmpty()) return;
         boolean yt = platform.equals("YouTube");
+        if (yt && gozlu && gozT < gozBekle && SystemClock.uptimeMillis() - gozBekle < 5000) return;   // karar hep son dokunmadan sonra çekilen resme göre verilir
         List<Oge> K = new ArrayList<>(); for (Oge o : L) if (o.n.isEditable()) K.add(o);
         if (geri > 0) {   // YouTube'da açıklama ayrı sayfada yazılır; yazınca geri dönülür (ilk geri klavyeyi kapatabilir)
-            if (K.stream().anyMatch(o -> kutu(o).equals("aciklama")) && geri++ < 4) performGlobalAction(GLOBAL_ACTION_BACK); else geri = 0;
+            if ((K.stream().anyMatch(o -> kutu(o).equals("aciklama")) || gozlu && !formda(L)) && geri++ < 4) geriBas(); else geri = 0;
             return;
         }
         if (L.stream().anyMatch(o -> !o.n.isEditable() && (IPUCU.matcher(o.m).find() || etiketMi(o))) || K.stream().anyMatch(o -> !kutu(o).isEmpty()) || ilk(L, yt ? FORM : KISI) != null) form = true;
@@ -395,7 +401,7 @@ public class Dokun extends AccessibilityService {
             if (!bos(o)) {   // dolu kutuya dokunulmaz
                 yazilacak.remove(k);
                 if (yt && k.equals("aciklama") && K.size() == 1 && denendi.containsKey(k)) { geri = 1; return; }
-                if (tiklandi && klavye() && denendi.merge("klavye", 1, Integer::sum) < 4) { performGlobalAction(GLOBAL_ACTION_BACK); return; }
+                if (tiklandi && klavye() && denendi.merge("klavye", 1, Integer::sum) < 4) { geriBas(); return; }
                 continue;
             }
             int n = denendi.merge(k, 1, Integer::sum);
@@ -410,7 +416,7 @@ public class Dokun extends AccessibilityService {
             int n = denendi.merge("bekle", 1, Integer::sum);
             if (n > 9) { yazilacak.remove("baslik"); denendi.put("başlıkYok", 1); kayit("başlık kutusu yok", L); return; }
             int k = n > 1 ? klavyeYaz(yazilacak.get("baslik")) : 0;
-            if (k == 2) { yazilacak.remove("baslik"); iz += "bk "; if (klavye()) performGlobalAction(GLOBAL_ACTION_BACK); }
+            if (k == 2) { yazilacak.remove("baslik"); iz += "bk "; if (klavye()) geriBas(); }
             else if (k == 0 && n % 3 == 1) {
                 Oge o = L.stream().filter(x -> x.m.length() < 60 && BASLIK.matcher(x.m).find()).findFirst().orElse(null);
                 int W = getResources().getDisplayMetrics().widthPixels, B = getResources().getDisplayMetrics().heightPixels;
@@ -424,8 +430,11 @@ public class Dokun extends AccessibilityService {
             if (denendi.merge("ytAşağı", 1, Integer::sum) < 4 && kaydir(L)) return;
         }
         if (tiklandi && K.isEmpty() && yazilacak.containsKey("aciklama")) {
+            Oge ip = gozlu ? ilk(L, IPUCU) : null;   // kutu boş görünüyor: önce dokunulur, sonra yazılır; hâlâ boşsa yeniden
+            if (ip != null) { int n = denendi.merge("kutuyaBas", 1, Integer::sum); if (n < 9 && n % 2 == 1) { dokun(ip.r, 60); return; } denendi.remove("klavye:" + yazilacak.get("aciklama")); }
             int k = klavyeYaz(yazilacak.get("aciklama"));
-            if (k == 2) { yazilacak.remove("aciklama"); iz += "ak "; if (yt) geri = 0; if (klavye()) performGlobalAction(GLOBAL_ACTION_BACK); }
+            if (k == 1) eskidi();
+            if (k == 2) { yazilacak.remove("aciklama"); iz += "ak "; if (yt) geri = gozlu ? 1 : 0; if (klavye()) geriBas(); }
             if (k > 0) return;
         }
         if (insta && K.isEmpty() && yazilacak.containsKey("aciklama")) {   // Instagram açıklama kutusunu erişilebilirliğe hiç vermiyor: yeri kapak ile "Kişileri etiketle" arasından bulunur
@@ -460,7 +469,7 @@ public class Dokun extends AccessibilityService {
         Oge o = ilk(L, hesap.endsWith("|kukla") ? COCUK : COCUKDEGIL), k = ilk(L, KITLE);
         kitle++;
         if (o != null && denendi.put("kitleTamam", 1) == null) { iz += "kitle "; bas(o); return true; }
-        if (denendi.containsKey("kitleTamam") && ilk(L, PAYLAS) == null) { performGlobalAction(GLOBAL_ACTION_BACK); return true; }
+        if (denendi.containsKey("kitleTamam") && !formda(L)) { geriBas(); return true; }
         if (k != null && !denendi.containsKey("kitleTamam")) { bas(k); return true; }
         if (denendi.containsKey("kitleTamam") || kitle > 2) kitle = 9;
         return kitle < 9;
@@ -480,6 +489,9 @@ public class Dokun extends AccessibilityService {
         return 1;
     }
 
+    /** Paylaşım formunun kendisi açık, alt sayfası değil: burada geri basmak taslağı kapatır. */
+    static boolean formda(List<Oge> L) { return ilk(L, PAYLAS) != null || ilk(L, FORM) != null; }
+
     void etiketAdim(List<Oge> L) {
         if (ai) { etiketAc(L); return; }
         if (aiGeri == 0) return;
@@ -487,8 +499,8 @@ public class Dokun extends AccessibilityService {
         Oge k = platform.equals("YouTube") ? null : ilk(L, BITTI);
         if (platform.equals("TikTok") && k == null && ilk(L, PAYLAS) != null && L.stream().anyMatch(this::etiketMi) && aiGeri == 2) { dokun(nokta(getResources().getDisplayMetrics().widthPixels * .45, getResources().getDisplayMetrics().heightPixels * .067), 60); return; }   // pencere formun üstünde açıldıysa boş yere dokununca kapanır
         if (k != null && L.stream().anyMatch(this::etiketMi)) bas(k);   // seçenek penceresinin kendi kapatma düğmesi
-        else if (ilk(L, PAYLAS) != null || L.stream().anyMatch(o -> o.n.isEditable() && kutu(o).equals("aciklama"))) aiGeri = 0;
-        else performGlobalAction(GLOBAL_ACTION_BACK);
+        else if (formda(L) || L.stream().anyMatch(o -> o.n.isEditable() && kutu(o).equals("aciklama"))) aiGeri = 0;
+        else geriBas();
     }
 
     boolean etiketMi(Oge o) { return !aciklama.contains(o.m) && !o.n.isEditable() && o.m.length() < 80 && !o.m.startsWith("#") && AI.matcher(o.m).find(); }
