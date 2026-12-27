@@ -201,6 +201,15 @@ def youtube_liste(G, L):
     return G + [{"id": "yt:" + y, "k": "", "s": "youtube", "m": b, "f": "", "v": L["v"][y], "t": t, "y": y} for y, (b, t) in L["b"].items() if y in L["v"] and y not in var]
 
 
+def plan_bagla(G, plan):
+    """YouTube başlığı Buffer metninden farklıdır: Buffer'ın o gün gönderdiği, listede karşılığı olmayan tek Shorts, o gün listeden eklenen videodur; metni, saati ve dosyası oradan alınır."""
+    for g in [g for g in G if g["s"] == "youtube" and g["t"][11:16] == "23:59"]:
+        bos = [p for p in plan if p["s"] == "youtube" and p["d"] == "sent" and p["t"][:10] == g["t"][:10] and not any(x["s"] == "youtube" and x["m"][:40] == p["m"][:40] for x in G)]
+        if len(bos) == 1:
+            g |= {"m": bos[0]["m"], "t": bos[0]["t"], "f": bos[0]["f"]}
+    return G
+
+
 def gercek_sayi(v, u, okunan, acik):
     """Instagram sayısı: (izlenme, sayının anı, kesin değil mi). okunan: Apify'dan [izlenme, an, o andaki Buffer sayısı]; acik: Instagram'ın açık sayfası, gerçeğin yarısı kadarını verir."""
     if okunan:
@@ -338,11 +347,11 @@ def main():
                 g["uzun"] = g["y"] in uzun
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
+        bp = [p for p in ham.get("plan", []) if not kanal or p["k"] == kanal] if depo else []
         if canli.get("yt", {}).get(ad, {}).get("b"):
-            G = youtube_liste(G, canli["yt"][ad])
+            G = plan_bagla(youtube_liste(G, canli["yt"][ad]), bp)
             kayit["yt"] = {i: g for i, g in kayit["yt"].items() if g["id"] in {x["id"] for x in G}}
         yv = canli.get("yt", {}).get(ad, {}).get("v", {})
-        bp = [p for p in ham.get("plan", []) if not kanal or p["k"] == kanal] if depo else []
         dosyasi = {p["m"][:40]: p["f"] for p in bp if (p["f"] or "").endswith(".mp4")}
         for g in G:  # elle paylaşılan ya da Buffer'ın daha saymadığı gönderinin dosyası plandaki aynı metinden bulunur
             g["f"] = g["f"] or dosyasi.get(g["m"][:40], "")
@@ -428,6 +437,8 @@ _t = tiktok_ekle([{**_g("tiktok", "20:00"), "l": "x/video/12345678901"}, {**_g("
 assert [g["v"] for g in _t] == [7, 3]
 _l = youtube_liste([{**_g("youtube", "10:00"), "l": "x/shorts/gizlenen"}, {**_g("youtube", "11:00"), "l": "x/shorts/duran"}, _g("tiktok", "10:00")], {"z": "2026-01-02T07:00+03:00", "v": {"duran": 9, "yeni": 4}, "b": {"yeni": ["Y", "2026-01-01T23:59+03:00"], "duran": ["D", "2026-01-01T23:59+03:00"]}})
 assert [g["id"] for g in _l] == ["youtube11:00", "tiktok10:00", "yt:yeni"]
+_b = plan_bagla([{**_g("youtube", "18:00", "elli sahne")}, {**_g("youtube", "23:59", "Horoz susmuyor")}], [{"s": "youtube", "d": "sent", "t": "2026-01-01T18:00+03:00", "m": "elli sahne", "f": ""}, {"s": "youtube", "d": "sent", "t": "2026-01-01T21:00+03:00", "m": "Komşunun horozu", "f": "h.mp4"}])
+assert _b[1]["f"] == "h.mp4" and _b[0]["m"] == "elli sahne"
 assert o_gun({"g": ["elle paylaşılacak (25 Ara)"]}, datetime(2026, 12, 25)) and o_gun({"g": ["paylaşıldı 5 Ara"]}, datetime(2026, 12, 5)) and not o_gun({"g": ["paylaşıldı 25 Ara"]}, datetime(2026, 12, 5))
 assert gercek_sayi(0, "b", [1748, "a", 0], 879) == (1748, "a", False) and gercek_sayi(4600, "b", [29073, "a", 4497], 0) == (29176, "b", False)
 assert gercek_sayi(50, "b", None, 80) == (80, "b", True) and gercek_sayi(50, "b", None, 0) == (50, "b", False)
