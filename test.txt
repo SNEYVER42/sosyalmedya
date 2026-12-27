@@ -1,0 +1,129 @@
+foto 1-izin-yok
+Bugün
+27 Aralık Pazar
+Hesabı kendisi seçsin
+Tek izin ver, hesap değiştirmekle uğraşma.
+Aç
+Merak Köşesi
+Eksi Kırkta İglo
+19:25 otomatik
+Bunu Biliyor musun
+Martı Simidini Kaptı
+21:34 otomatik
+Gizli Dosy
+foto 2-izin-anlat
+foto 3-android-izin
+ 
+TAMAM izin görüldü
+foto 4-izin-var
+TAMAM üstte görünme izni istenmiyor
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 1664 ms
+yetenek []
+TAMAM güncelleyince izin kaldı
+foto 5-geciyor-once
+foto 5-geciyor
+rnd normal 12.7 sn ['liste acildi', 'hesap degisti rnd', 'Al hesap=rnd uri=content://media/external/video/media/100000']
+TAMAM Randomania: listeyi kaydırıp seçti
+['KUTU saklanan=', 'ETIKET true', 'KUTU saklanan=', 'KUTU aciklama=', 'KUTU aciklama=Deneme metni|ikinci satır #deneme ']
+foto dolu-Instagram
+ADIM ['Instagram: bitti ileri anahtar0 parmak klavye ak ', 'Instagram: form ileri ']
+TAMAM Instagram metin sonda duruyor
+TAMAM Instagram metinleri yazıldı
+OLCUM {"Instagram|rnd":{"t":1798380042257,"s":["43,8 B","25","1.600","151"]}}
+TAMAM Instagram izlenmeleri okundu
+merak jest 12.9 sn ['liste acildi', 'hesap degisti merak', 'Al hesap=merak uri=content://media/external/video/media/1000']
+TAMAM Merak: yalnız gerçek dokunuşla açılan liste
+['taslak hatasi', 'KUTU saklanan=', 'ETIKET true', 'KUTU saklanan=', 'KUTU aciklama=Deneme metni|ikinci satır #deneme ']
+foto dolu-Instagram-dokunmalı
+ADIM ['Instagram: bitti ileri hata ileri anahtar0 klavye ak ', 'Instagram: form ileri hata ileri ', 'Instagram: paylaşım formu gelmedi']
+TAMAM Instagram-dokunmalı metin sonda duruyor
+TAMAM Instagram-dokunmalı metinleri yazıldı
+gizli baslik 16.0 sn ['liste acildi', 'hesap degisti gizli', 'Al hesap=gizli uri=content://media/external/video/media/1000']
+TAMAM Gizli: liste tepedeki addan açılıyor
+evin acilir 16.4 sn ['liste acildi', 'hesap degisti evin', 'Al hesap=evin uri=content://media/external/video/media/10000']
+TAMAM Evin: araya giren pencere kapandı
+nur normal 6.4 sn ['Al hesap=nur uri=content://media/external/video/media/100000']
+TAMAM Nur: hesap zaten açıktı, listeye girmeden aktardı
+foto 7-youtube-once
+foto 7-youtube
+rnd youtube 10.1 sn ['acilir liste', 'hesap degisti rnd', 'Al hesap=rnd uri=content://media/external/video/media/100000']
+TAMAM YouTube: Hesaplar düğmesinden seçti
+['KUTU baslik=Kısa başlık', 'aciklama sayfasi', 'KUTU aciklama=Uzun açıklama #siyer', 'geri dondu', 'KITLE Hayır, çocuklara özel değil', 'geri dondu', 'secenek sayfasi', 'ETIKET Evet', 'geri dondu']
+foto dolu-YouTube
+ADIM ['YouTube: bitti ileri b1 bk a1 kitle satır onay ', 'YouTube: form ileri ', 'Instagram: bitti ileri hata ileri anahtar0 klavye ak ']
+TAMAM YouTube metin sonda duruyor
+TAMAM YouTube metinleri yazıldı
+TAMAM YouTube Evet bir kez, forma döndü
+foto 7c-gizli-once
+foto 7c-gizli
+rnd youtube-gizli 10.8 sn ['acilir liste', 'hesap degisti rnd', 'Al hesap=rnd uri=content://media/external/video/media/100000']
+TAMAM YouTube okunamayan liste: resimden bulup seçti
+['KUTU baslik=', 'KUTU baslik=Kısa başlık', 'aciklama sayfasi', 'KUTU aciklama=Uzun açıklama #siyer', 'geri dondu', 'KITLE Hayır, çocuklara özel değil', 'geri dondu', 'KUTU etiket=', 'geri dondu']
+foto dolu-YouTubeGizli
+ADIM ['YouTube: bitti ileri resim klavye bk resim resim klavye ak resim kitle resim satır resim Yapay zekâ etiketini sen aç, sonra paylaş.', 'YouTube: yapay zekâ etiketi açılamadı ileri resim klavye bk resim resim klavye ak resim kitle resim satır resim ', 'YouTube: form ileri resim ']
+TAMAM YouTubeGizli metin sonda duruyor
+TAMAM YouTubeGizli metinleri yazıldı
+foto 7b-tiktok-once
+foto 7b-tiktok
+nur normal 14.5 sn ['menu acildi', 'ayarlar acildi', 'liste acildi', 'hesap degisti nur', 'Al hesap=nur uri=content://media/external/video/media/100000']
+TAMAM TikTok: menü > Ayarlar ve gizlilik > Hesap değiştir
+['KUTU aciklama=', 'secenek sayfasi', 'ETIKET true', 'geri dondu', 'KUTU aciklama=', 'secenek sayfasi', 'geri dondu', 'KUTU aciklama=', 'KUTU aciklama=Deneme metni|ikinci satır #deneme ']
+foto dolu-TikTok
+ADIM ['TikTok: bitti ileri daha satır onay denetle daha a1 Yapay zekâ etiketi açık mı bak, sonra paylaş.', 'TikTok: form ileri ', 'YouTube: bitti ileri resim klavye bk resim resim klavye ak resim kitle resim satır resim Yapay zekâ etiketini sen aç, sonra paylaş.']
+TAMAM TikTok metin sonda duruyor
+TAMAM TikTok metinleri yazıldı
+nur youtube 10.2 sn ['acilir liste', 'hesap degisti nur', 'Al hesap=nur uri=content://media/external/video/media/100000']
+TAMAM YouTube: NUR YOLU büyük harfle yazsa da seçti
+nur gec 16.9 sn ['menu acildi', 'ayarlar acildi', 'liste acildi', 'hesap degisti nur', 'Al hesap=nur uri=content://media/external/video/media/100000']
+['KUTU aciklama=', 'secenek sayfasi', 'ETIKET true', 'geri dondu', 'KUTU aciklama=', 'secenek sayfasi', 'geri dondu', 'KUTU aciklama=', 'KUTU aciklama=Deneme metni|ikinci satır #deneme ']
+foto dolu-TikTok-geç-onay
+ADIM ['TikTok: bitti ileri daha anahtar0 onay denetle daha a1 ', 'TikTok: form ileri ', 'TikTok: bitti ileri daha satır onay denetle daha a1 Yapay zekâ etiketi açık mı bak, sonra paylaş.']
+TAMAM TikTok-geç-onay metin sonda duruyor
+TAMAM TikTok-geç-onay metinleri yazıldı
+TAMAM TikTok etiketi denetimden sonra da açık
+AHTE   : ayarlar acildi
+12-27 14:07:26.281  6017  6017 I SAHTE   : liste acildi
+12-27 14:07:27.927  6017  6017 I SAHTE   : hesap degisti nur
+12-27 14:07:31.602  6017  6017 I SAHTE   : Al hesap=nur uri=content://media/external/video/media/1000000017 boyut=9912235 crc=146845211 tur=video/mp4 metin=Deneme metni|ikinci satır #deneme baslik=Moai Gövdeleri
+12-27 14:07:36.688  6017  6017 I SAHTE   : KUTU aciklama=
+12-27 14:07:37.601  6017  6017 I SAHTE   : secenek sayfasi
+12-27 14:07:40.339  6017  6017 I SAHTE   : ETIKET true
+12-27 14:07:41.247  6017  6017 I SAHTE   : geri dondu
+12-27 14:07:41.248  6017  6017 I SAHTE   : KUTU aciklama=
+12-27 14:07:43.056  6017  6017 I SAHTE   : secenek sayfasi
+12-27 14:07:44.866  6017  6017 I SAHTE   : geri dondu
+12-27 14:07:44.867  6017  6017 I SAHTE   : KUTU aciklama=
+12-27 14:07:46.674  6017  6017 I SAHTE   : KUTU aciklama=Deneme metni|ikinci satır #deneme 
+
+bunu bozuk 34.7 sn []
+foto 8-bozuk
+TAMAM liste açılmayınca yanlış hesaba aktarmadı
+ADIM Instagram: bunu.biliyor.musun.tr adım 2 deneme 11 tur 0 1@40 2@54 2@90 2@125 2@161 2@196 2@232 
+ADIM TikTok: bitti ileri daha anahtar0 onay denetle daha a1 
+ADIM TikTok: form ileri 
+ADIM TikTok: bitti ileri daha satır onay denetle daha a1 Yapay zekâ etiketi açık mı bak, sonra paylaş.
+ADIM TikTok: form ileri 
+ADIM YouTube: bitti ileri resim klavye bk resim resim klavye ak resim kitle resim satır resim Yapay zekâ etiketini sen aç, sonra paylaş.
+ADIM YouTube: yapay zekâ etiketi açılamadı ileri resim klavye bk resim resim klavye ak resim kitle resim satır resim 
+ADIM YouTube: form ileri resim 
+ADIM YouTube: bitti ileri b1 bk a1 kitle satır onay 
+ADIM YouTube: form ileri 
+ADIM Instagram: bitti ileri hata ileri anahtar0 klavye ak 
+ADIM Instagram: form ileri hata ileri 
+ADIM Instagram: paylaşım formu gelmedi
+ADIM Instagram: bitti ileri anahtar0 parmak klavye ak 
+ADIM Instagram: form ileri 
+TAMAM elle Aktar çalışıyor
+foto 9-elle
+foto 10-donus
+SAYILAR Instagram 177128 {"tk":85,"iz":{}} ||| ak xexx8yu xyri2b x18d9i69 x1c1uobl x1hl2dhg x16tdsg8 x1vvkbs">85</span></span> followers</span></div>&nbsp;•&nbsp;<div><span class="x193iq5w xeuugli x1fj9vlw x13faqbe x1vvkbs xt0psk2 x1i0vuye xl565be xo1l8bm x1roi4f4 x2b8uid" style="line-h
+SAYILAR TikTok 0 {"iz":{}} ||| 
+SAYILAR YouTube 18951 {"iz":{"Uj6VhHxFQ98":1294,"pLnqVcmLoW4":1395,"5KF7fqDIwjc":10833,"MfPu8JcqniU":22,"l3mNhc42EF8":1038,"v9_N5XcaQYA":43,"v9rlqolf7gY":1600,"2y1oXq3CREE":18,"7tgN9sueNq4":19,"5A92F6yZEq4":50,"RMdfPadqEGA":1023,"7cyYPLYFoKk":1035,"yHKvEo1YziE":1893,"Su9tAKcgEW0":1178,"84Gvr1nj64I":118}} ||| <?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w
+TAMAM çökme yok
+
+SONUC hata sayısı 0 []
