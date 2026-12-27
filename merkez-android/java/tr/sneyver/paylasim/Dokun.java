@@ -36,6 +36,7 @@ public class Dokun extends AccessibilityService {
         BITTI = Pattern.compile("^(tamam|bitti|kapat|done|ok|close)$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         HATA = Pattern.compile("kaydedilemi|bir sorun oluştu|something went wrong|can.t save", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         FORM = Pattern.compile("^(ayrıntı ekle|add details)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
+        YZ = Pattern.compile("^yapay zek[aâ] kullanımı$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         KITLE = Pattern.compile("^(kitleyi seç|select audience)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         COCUK = Pattern.compile("^(evet|yes).*(çocuk|kids)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), COCUKDEGIL = Pattern.compile("^(hayır|no).*(çocuk|kids)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
         KAPAK = Pattern.compile("^(kapağı düzenle|önizleme|edit cover|preview)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE), KISI = Pattern.compile("^(kişileri etiketle|tag people)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE),
@@ -57,6 +58,9 @@ public class Dokun extends AccessibilityService {
     boolean menuAcildi, ayarAcildi, secildi, okundu, form, tiklandi, dahaAcildi, dokunuldu;
     boolean ai;   // yapay zekâ etiketi henüz açılmadı
     int ileri, ekBekle, kitle, aiTik, aiKaydir, aiGeri, aiBekle, saglam;
+    android.view.inputmethod.EditorInfo kutuBilgi; long kutuT;
+    List<String> metinler = List.of();   // bu paylaşımın bütün metinleri
+    boolean yari, ozellik;   // yari: form korumalı, kutuya kullanıcı dokunur, metni biz yazarız; ozellik: yapay zekâ sayfası açıldı
     String aiNot = "", yanlis = "", iz = "";   // aiNot: kullanıcıya kalan iş; iz: sorun kaydı için geçilen adımlar
     int adim, deneme, tur, kaydir, geri;
     long basladi, t, geriT, ileriGor;
@@ -79,7 +83,7 @@ public class Dokun extends AccessibilityService {
 
     /** hesap: "Instagram|rnd" */
     void basla(String paket, String hesap, String ad, Intent aktar) {
-        h.removeCallbacksAndMessages(null);
+        h.removeCallbacksAndMessages(null); Serit.bilgi(this, null);
         String[] x = hesap.split("\\|");
         this.paket = paket; this.hesap = hesap; platform = x[0]; this.ad = ad; this.aktar = aktar; hedef = null; bilinen.clear();
         JSONArray l = Gecis.hesaplar(this);
@@ -150,7 +154,7 @@ public class Dokun extends AccessibilityService {
             else if (gecen > 2500) { deneme++; performGlobalAction(GLOBAL_ACTION_BACK); gec(0); }
         } else if (platform.equals("YouTube") && secildi) {   // YouTube profilde adı her zaman yazmıyor: listeden seçilip liste kapandıysa yeter
             boolean acik = L.stream().anyMatch(o -> EKLE.matcher(o.m).find());
-            if (gecen > 2500 && !acik && gozT > 0 && gozT < t + 1500 && gecen < 6000) return false;   // liste resimde görünüyordu: kapandığı da yeni resimden anlaşılır
+            if (!acik && gozT > 0 && (gozT < t + 1500 || gozT < gozBekle)) { if (gecen > 9000) { secildi = false; gec(0); } return false; }   // liste resimde görünüyordu: kapandığı da son dokunmadan sonraki resimden anlaşılır
             if (gecen > 2500 && !acik) { Serit.simdi.run(); return true; }
             if (gecen > 2000 && acik && !dokunuldu) { dokunuldu = true; L.stream().filter(o -> esit(o.m, hedef)).reduce((x, y) -> y).ifPresent(o -> dokun(o.r, 60)); }   // satır komutla açılmadıysa parmak gibi dokun
             if (gecen > 6000) { secildi = false; gec(0); }
@@ -252,7 +256,7 @@ public class Dokun extends AccessibilityService {
     }
 
     List<Goz.Sablon> sablonlar() {
-        Set<String> m = new LinkedHashSet<>(List.of("Hesap ekle", "Ayrıntı ekleme", "Shorts videonuza başlık ekleyin", "Kitleyi seçin", "Daha fazla göster", "Shorts videosu yükle", "Açıklama ekle", "Açıklama ekleyin", "Etiket ekle", "Değiştirilmiş içerik", "Hayır, çocuklara özel değil", "Evet, çocuklara özel", "Evet", "İleri", "Sonraki", "Bitti", "Tamam"));
+        Set<String> m = new LinkedHashSet<>(List.of("Hesap ekle", "Ayrıntı ekleme", "Shorts videonuza başlık ekleyin", "Kitleyi seçin", "Daha fazla göster", "Shorts videosu yükle", "Açıklama ekle", "Açıklama ekleyin", "Etiket ekle", "Değiştirilmiş içerik", "Yapay zeka kullanımı", "Yapay zeka kullanımı, Etiketler", "Etiketler", "Herkese açık", "Hayır, çocuklara özel değil", "Evet, çocuklara özel", "Evet", "İleri", "Sonraki", "Bitti", "Tamam"));
         for (List<String> a : bilinen) { m.add("@" + a.get(0)); m.addAll(a.subList(1, a.size())); }
         List<Goz.Sablon> S = new ArrayList<>();
         for (int f : new int[]{R.font.roboto, R.font.roboto_kalin}) {
@@ -326,23 +330,25 @@ public class Dokun extends AccessibilityService {
     /** Video aktarıldı: paylaşım ekranındaki boş kutular görününce doldurulur. */
     void doldur(Intent i) {
         h.removeCallbacksAndMessages(null);
-        yazilacak.clear(); denendi.clear(); geri = ileri = ekBekle = kitle = aiTik = aiKaydir = aiGeri = aiBekle = saglam = 0; aiNot = yanlis = iz = ""; form = tiklandi = dahaAcildi = false; ai = true; ileriGor = 0; t = SystemClock.uptimeMillis();
+        yazilacak.clear(); denendi.clear(); geri = ileri = ekBekle = kitle = aiTik = aiKaydir = aiGeri = aiBekle = saglam = 0; aiNot = yanlis = iz = ""; form = tiklandi = dahaAcildi = yari = ozellik = false; Serit.bilgi(this, null); ai = true; ileriGor = 0; t = SystemClock.uptimeMillis();
         String m = i.getStringExtra(Intent.EXTRA_TEXT), b = i.getStringExtra(Intent.EXTRA_TITLE), e = i.getStringExtra("etiket");
         aciklama = m == null ? "" : m;
         if (platform.equals("YouTube") && b != null && !b.isEmpty()) yazilacak.put("baslik", b);
         if (m != null && !m.isEmpty()) yazilacak.put("aciklama", m);
         if (platform.equals("YouTube") && e != null && !e.isEmpty()) yazilacak.put("etiket", e);
+        metinler = List.copyOf(yazilacak.values());
         basladi = SystemClock.uptimeMillis();
         h.postDelayed(this::doldurTik, 1500);
     }
 
     void doldurTik() {
-        if (SystemClock.uptimeMillis() - basladi > DOLDUR) return;
+        if (SystemClock.uptimeMillis() - basladi > DOLDUR) { Serit.bilgi(this, null); return; }
         try {
             gozBak();
             List<Oge> L = ekran();
             if (L.isEmpty() && SystemClock.uptimeMillis() - basladi > 15000 && denendi.put("boşEkran", 1) == null) kayit("ekran okunamıyor " + iz, L);
-            if (!yazilacak.isEmpty() || geri > 0 || ai || aiGeri > 0) { saglam = 0; doldurAdim(L); }
+            if (yari) { if (yariAdim(L)) return; }
+            else if (!yazilacak.isEmpty() || geri > 0 || ai || aiGeri > 0) { saglam = 0; doldurAdim(L); }
             else if (!L.isEmpty() && tamam(L)) return;
         } catch (RuntimeException e) { }
         h.postDelayed(this::doldurTik, 900);
@@ -392,6 +398,7 @@ public class Dokun extends AccessibilityService {
             if (L.stream().anyMatch(o -> esit(o.m, hedef.subList(0, 1)))) denendi.put("kanal", 1);
             else if (bilinen.stream().anyMatch(a -> a != hedef && L.stream().anyMatch(o -> esit(o.m, a.subList(0, 1))))) { denendi.put("kanal", 1); yanlis = "DİKKAT: açık kanal " + ad + " değil. "; Toast.makeText(this, yanlis, Toast.LENGTH_LONG).show(); }
         }
+        if (yt && K.isEmpty() && L.stream().anyMatch(o -> o.goz && (FORM.matcher(o.m).find() || IPUCU.matcher(o.m).find())) && (Build.VERSION.SDK_INT >= 36 || denendi.getOrDefault("bekle", 0) > 4)) { yari = true; return; }
         if (!yt && (ai || aiGeri > 0)) { etiketAdim(L); return; }
         boolean insta = platform.equals("Instagram"), tek = !yt && K.stream().noneMatch(o -> kutu(o).equals("aciklama"));   // TikTok bazen tek kutuya "başlık" diyor
         for (Oge o : K) {
@@ -454,6 +461,60 @@ public class Dokun extends AccessibilityService {
         yazilacak.clear();   // etiket kutusu çoğu ekranda yok, varsa yukarıda doldu
         if (yt && kitle < 9 && kitleSec(L)) return;
         etiketAdim(L);
+    }
+
+    /**
+     * YouTube yükleme formu korumalı: Android 16 bu ekranda uygulamaların dokunmasını yok sayıyor. Kutuya kullanıcı dokunur, imleç gelince metni klavye gibi biz yazarız;
+     * ekrandaki şerit sıradaki satırı söyler. true = bitti.
+     */
+    boolean yariAdim(List<Oge> L) {
+        boolean formda = formda(L), klv = klavye();
+        if (L.isEmpty()) { Serit.bilgi(this, null); return false; }   // başka uygulamaya geçilmiş ya da ekran henüz okunmadı
+        if (geri > 0) { if (formda || geri++ > 3) geri = 0; else if (gozT >= gozBekle) geriBas(); return false; }   // açıklama yazıldı: forma dön
+        String k = klv ? acikKutu(L, formda) : "", y = yazilacak.get(k);   // klavye kapalıysa açık görünen kutu önceki sayfadan kalmıştır
+        if (y != null && !baskaKutu(y)) {
+            int n = klavyeYaz(y);
+            if (n == 2) {
+                yazilacak.remove(k); iz += k + " tamam ";
+                if (klv) geriBas();
+                if (k.equals("aciklama")) geri = 1;
+            }
+            if (n > 0) { Serit.bilgi(this, null); return false; }
+        }
+        if (klv) { Serit.bilgi(this, null); return false; }
+        boolean yz = !formda && ilk(L, YZ) != null;
+        if (yz) ozellik = true;
+        String m;
+        if (yz) m = yazilacak.containsKey("etiket") ? "Yapay zeka: Evet. Sonra etiket kutusuna dokun" : "Yapay zeka: Evet. Sonra geri dön";
+        else if (yazilacak.containsKey("baslik")) m = "Başlık kutusuna dokun, ben yazarım";
+        else if (yazilacak.containsKey("aciklama")) m = !formda ? "Kutuya dokun, ben yazarım" : L.stream().anyMatch(o -> o.m.startsWith("Daha fazla göster")) ? "“Daha fazla göster”e dokun" : "“Açıklama ekleyin”e dokun, ben yazarım";
+        else if (!formda && ilk(L, COCUKDEGIL) != null) m = hesap.endsWith("|kukla") ? "“Evet, çocuklara özel”i seç, geri dön" : "“Hayır, çocuklara özel değil”i seç, geri dön";
+        else if (ilk(L, KITLE) != null) m = "“Kitleyi seçin”e dokun";
+        else if (!ozellik) m = "“Yapay zeka kullanımı, Etiketler”e dokun";
+        else if (!formda) m = "Geri dön";
+        else { Serit.bilgi(this, null); kayit("bitti " + iz, L); Toast.makeText(this, yanlis + "Hazır. Kontrol et, sonra yükle.", Toast.LENGTH_LONG).show(); return true; }
+        Serit.bilgi(this, m);
+        return false;
+    }
+
+    /** İmleç, bizim başka bir metni yazdığımız kutuda mı: sayfa yanlış tanınırsa açıklama yazıldı sanılmasın. */
+    boolean baskaKutu(String y) {
+        SurroundingText s = getInputMethod().getCurrentInputConnection() == null ? null : getInputMethod().getCurrentInputConnection().getSurroundingText(200, 200, 0);
+        return s != null && metinler.stream().anyMatch(x -> !x.equals(y) && s.getText().toString().contains(x.substring(0, Math.min(12, x.length()))) && !y.contains(x.substring(0, Math.min(12, x.length()))));
+    }
+
+    /** İmlecin olduğu kutu: önce kutunun kendi ipucundan, ipucu yoksa açık sayfadan. Tanınmayan ipucuna (konum ya da video arama) yazılmaz. */
+    String acikKutu(List<Oge> L, boolean formda) {
+        InputMethod g = Build.VERSION.SDK_INT < 33 ? null : getInputMethod();
+        if (g == null || !g.getCurrentInputStarted() || g.getCurrentInputEditorInfo() == null) return "";
+        if (kutuBilgi != g.getCurrentInputEditorInfo()) { kutuBilgi = g.getCurrentInputEditorInfo(); kutuT = SystemClock.uptimeMillis(); }
+        CharSequence i = kutuBilgi.hintText;
+        String s = i == null ? "" : i.toString().trim(), k;
+        if (!s.isEmpty()) k = ETIKET.matcher(s).find() ? "etiket" : BASLIK.matcher(s).find() ? "baslik" : ACIKLAMA.matcher(s).find() ? "aciklama" : "";
+        else if (gozT <= kutuT) return "";   // hangi sayfada olduğumuz, kutu açıldıktan sonra çekilen resimden anlaşılır
+        else k = formda ? "baslik" : ilk(L, YZ) != null ? "etiket" : yazilacak.containsKey("aciklama") ? "aciklama" : "";
+        if (denendi.put("kutu:" + s + k, 1) == null) iz += "kutu[" + s + "]" + k + " ";
+        return k;
     }
 
     static Rect nokta(double x, double y) { return new Rect((int) x, (int) y, (int) x, (int) y); }
