@@ -1,4 +1,4 @@
-import { ADRES, OKU, bildirim, OLC } from './oku.mjs';
+import { ADRES, OKU, ayni, bildirim, OLC } from './oku.mjs';
 
 const API = localStorage.api || 'https://paylasim-merkezi.sneyver42.workers.dev';
 const Y = window.Yerel || null;   // Android uygulamasının köprüsü; tarayıcıda yok
@@ -76,7 +76,32 @@ function yer(v, h) {
     for (const p of r.p) if (tamam(r, p)) { c.p[p] = gs(r.y[p].t || r.t); delete c.bf[p]; }
     if (!bitti(r)) c.r = r;
   }
+  for (const p in c.bf) { const x = OTO.get(`${v.id}|${h}|${p}`); if (x) { c.p[p] = gs(x); delete c.bf[p]; } }
   return c;
+}
+// Kendiliğinden çıkacak videonun saati geçince hesabın sayfasına bakılır: liste GitHub'da saatte bir yenilendiği için beklenmez
+const OTO = new Map(), BAK = new Map();   // çıktığı görülen: video|hesap|platform -> an; bakılan sayfa: hesap|platform -> {t, ok}
+const ayniVideo = (v, h, p, m) => ayni(vm(v, h)[p] ?? vm(v, h)[''], m) || p === 'YouTube' && ayni(v.yb || v.b, m);
+async function otoBak() {
+  if (otoBak.c || document.hidden || sekme !== 'plan') return;
+  otoBak.c = 1;
+  try {
+    const G = new Map();
+    for (const v of D.videolar) for (const h in v.h) if (HM.has(h)) for (const [p, t] of Object.entries(yer(v, h).bf)) {
+      const k = `${h}|${p}`, a = new Date(t).getTime();
+      if (t.slice(0, 10) === bugun() && a < Date.now() - DK && Date.now() - (BAK.get(k)?.t || 0) > 2 * DK) G.set(k, [...(G.get(k) || []), [v, a]]);
+    }
+    for (const [k, L] of G) {
+      const [h, p] = k.split('|'), S = await sonlar(h, p).catch(() => []); BAK.set(k, { t: Date.now(), ok: S.length > 0 && !S.eski });
+      for (const [v, a] of L) { const x = S.find(x => x[0] * 1000 > a - 5 * DK && (ayniVideo(v, h, p, x[2]) || x[0] * 1000 < a + 15 * DK)); if (x) OTO.set(`${v.id}|${k}`, x[0] * 1000); }
+      ciz();
+    }
+  } finally { otoBak.c = 0; }
+}
+// Bugün çıkan videonun saati; bilinmiyorsa boş
+function ciktiSaat(v, h) {
+  const L = Object.keys(yer(v, h).p).flatMap(p => OTO.get(`${v.id}|${h}|${p}`) || (D.son[h]?.[p] || []).filter(x => x[0].slice(0, 10) === bugun() && ayniVideo(v, h, p, x[2])).map(x => new Date(x[0]).getTime()));
+  return L.length ? ` ${ss(Math.min(...L))}` : '';
 }
 function etiket(v, h) {
   const y = yer(v, h), pl = Object.keys(H(h).p), n = pl.filter(p => p in y.p).length;
@@ -277,8 +302,8 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
     else if (bitti(r) && g === b) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
   }
   for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
-    const y = yer(v, h), x = Object.values(y.bf).filter(t => t.slice(0, 10) === b).sort()[0];
-    if (x) L.push([2, 'b', `${x.slice(11, 16)} otomatik`, v.b, null, v, new Date(x).getTime()]); else if (Object.values(y.p).includes(b)) L.push([3, 'p', 'Çıktı', v.b, null, v]);
+    const y = yer(v, h), [p, x] = Object.entries(y.bf).filter(([, t]) => t.slice(0, 10) === b).sort((a, c) => a[1].localeCompare(c[1]))[0] || [], cik = Object.values(y.p).includes(b);
+    if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Çıktı mı bakılıyor', v.b, null, v, new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
   return L.sort((x, y) => x[0] - y[0]);
 }
@@ -586,7 +611,7 @@ async function sonlar(h, p) {
   }
   if (anahtar) try { const y = await api(`/son?s=${p}&u=${encodeURIComponent(u)}&yt=${yt}`); if (y.L.length) return y.L; } catch { }
   await veriYukle();
-  return (D.son[h]?.[p] || []).map(([t, a, m]) => [new Date(t).getTime() / 1000 + 59, a, m]);
+  return Object.assign((D.son[h]?.[p] || []).map(([t, a, m]) => [new Date(t).getTime() / 1000 + 59, a, m]), { eski: 1 });   // sayfa okunamadı, saatlik liste
 }
 async function tani() {
   tani.m = 'Bakılıyor…'; ciz();
@@ -716,14 +741,14 @@ async function veriYukle(zorla) {
 }
 function donus() {
   if (document.hidden) return;
-  esitle(); veriYukle(); if (D.hesaplar.length) igOku(); ciz(); if (gecisAc.acik && !(document.activeElement?.tagName === 'SELECT')) gecisAc();
+  esitle(); veriYukle().then(otoBak); if (D.hesaplar.length) igOku(); ciz(); if (gecisAc.acik && !(document.activeElement?.tagName === 'SELECT')) gecisAc();
   const b = cihaz.bek, r = b && P.get(b.id);   // gönderdikten sonra panele dönüldü: hemen kontrol et
   if (r?.y[b.p]?.d === 'g' && Date.now() - r.y[b.p].t < 2 * 36e5) { if (paylasEkrani?.id !== b.id) paylasAc(b.id); else { paylasEkrani.p = b.p; kontrol(r, b.p); } }
 }
 window.yerelDondu = donus;
 document.addEventListener('visibilitychange', donus);
 addEventListener('online', esitle);
-setInterval(() => { if (!document.hidden) { esitle(); if ('plan takvim'.includes(sekme) && !d.open) ciz(); } }, 30e3);
+setInterval(() => { if (!document.hidden) { esitle(); otoBak(); if ('plan takvim'.includes(sekme) && !d.open) ciz(); } }, 30e3);
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => { });
   navigator.serviceWorker.addEventListener('message', e => window.yerelAc(e.data));
