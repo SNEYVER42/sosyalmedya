@@ -10,10 +10,12 @@ on:
     - cron: '10 23 * * *'
     - cron: '40 10 * * *'  # 20:00 ölçümü
     - cron: '10 12 * * *'
+    - cron: '10 14 * * *'  # 22:18 ölçümü: akşam paylaşımları bittikten sonra Instagram ve takipçi
+    - cron: '40 16 * * *'
   push: {branches: [main]}
   issues: {types: [opened]}   # izlenme sayfasındaki yenile düğmesi "Yenile: <hesap>" kaydı açtırır
   workflow_dispatch:
-    inputs: {hesap: {description: 'Yalnız bu hesap okunsun (boş: hepsi)', required: false}}
+    inputs: {hesap: {description: 'Yalnız bu hesap okunsun (boş: olağan okuma, hepsi: bütün hesaplar baştan)', required: false}}
 permissions: {contents: write, pages: write, id-token: write, issues: write}
 jobs:
   bekle:   # GitHub zamanlamaları 3-5 saat geç başlıyor; erken kurulur, tam saatte ölçülsün diye burada beklenir
@@ -28,6 +30,7 @@ jobs:
             '37 23 * * *') H=03:00;;
             '40 21 * * *'|'10 23 * * *') H=07:04;;
             '40 10 * * *'|'10 12 * * *') H=20:04;;
+            '10 14 * * *'|'40 16 * * *') H=22:18;;
             *) exit 0;;
           esac
           s=$(( ($(TZ=Europe/Istanbul date -d "$H" +%s) - $(date +%s) + 86400) % 86400 ))

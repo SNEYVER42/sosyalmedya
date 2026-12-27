@@ -42,13 +42,18 @@ def bul(g, plan, tek):
             return f
     if tek:
         t = datetime.fromisoformat(g["t"])
-        gun = [f for f, p in plan.items() if f"paylaşıldı {t.day} {AYLAR[t.month - 1]}" in p["g"]]
+        gun = [f for f, p in plan.items() if o_gun(p, t)]
         en = max(gun, key=lambda f: benzer(plan[f]["b"], g["m"]), default=None)
         if en and (len(gun) == 1 or benzer(plan[en]["b"], g["m"]) >= .5):
             return en
     # YouTube başlıkları plandakinden biraz farklı olabiliyor
     en = max(plan, key=lambda f: benzer(plan[f]["b"], g["m"]), default=None)
     return en if en and len(plan[en]["b"]) > 15 and benzer(plan[en]["b"], g["m"]) >= .7 else None
+
+
+def o_gun(p, t):
+    """Planda bu videonun `t` günü paylaşıldığı yazıyor mu: "paylaşıldı 25 Ara" ya da "elle paylaşılacak (25 Ara)"."""
+    return any(re.search(rf"paylaş\w+ \(?{t.day} {AYLAR[t.month - 1]}", x) for x in p["g"])
 
 
 def grupla(gonderi, plan, pencere=35):
@@ -76,7 +81,7 @@ def grupla(gonderi, plan, pencere=35):
     for x in G:  # plandaki o güne ait tek boşta video
         if not x["f"] and not tek:
             t = datetime.fromisoformat(x["g"][0]["t"])
-            bos = [f for f, p in plan.items() if f"paylaşıldı {t.day} {AYLAR[t.month - 1]}" in p["g"] and f not in {y["f"] for y in G}]
+            bos = [f for f, p in plan.items() if o_gun(p, t) and f not in {y["f"] for y in G}]
             x["f"] = bos[0] if len(bos) == 1 else None
     return G
 
@@ -160,7 +165,7 @@ def planlar():
             ekle("Randomania", f, (m[2] or m[0]).split("\n")[0].replace("#shorts", "").strip(), m)
     for r in satir("animasyontarih-videos", "paylasim/plan.csv"):
         if len(r) > 2:
-            ekle("Animasyon Tarih", r[1], r[0])
+            ekle("Animasyon Tarih", r[1], r[0], (), [x.strip() for x in r[2:]])
     for v in json.loads(oku("SNEYVER42-esnaf-sokagi", "paylasim/kuyruk.json")):
         ekle("Esnaf Sokağı", v["dosya"].rsplit("/", 1)[-1], re.split(r"[\n\U00010000-\U0010ffff\u2600-\u27bf]", v["aciklama"])[0].strip(), [v["aciklama"]])
     for p in json.loads(oku("nur-yolu-videos", "paylasim/plan.json")):
@@ -185,6 +190,15 @@ def tiktok_ekle(G, L):
                 continue
         S.append(g)
     return S + [{**x, "k": "", "f": ""} for x in kalan.values()]
+
+
+def youtube_liste(G, L):
+    """Kanalın gerçek video listesine uydurur: gizlenen ya da silinen video düşer, elle yüklenip Buffer'da olmayan eklenir."""
+    kim = lambda g: g.get("y") or (g.get("l") or g["id"][3:]).rsplit("/", 1)[-1]
+    sinir = datetime.fromisoformat(L["z"]) - timedelta(hours=1)
+    G = [g for g in G if g["s"] != "youtube" or kim(g) in L["v"] or datetime.fromisoformat(g["t"]) > sinir]
+    var = {kim(g) for g in G if g["s"] == "youtube"}
+    return G + [{"id": "yt:" + y, "k": "", "s": "youtube", "m": b, "f": "", "v": L["v"][y], "t": t, "y": y} for y, (b, t) in L["b"].items() if y in L["v"] and y not in var]
 
 
 def gercek_sayi(v, u, okunan, acik):
@@ -324,7 +338,15 @@ def main():
                 g["uzun"] = g["y"] in uzun
                 if g["s"] == "youtube":  # akıştan düşen video Buffer'ın geriden gelen sayısına inmesin
                     g["v"] = max([g["v"], *kayit["v"].get(g["id"], {}).values()])
+        if canli.get("yt", {}).get(ad, {}).get("b"):
+            G = youtube_liste(G, canli["yt"][ad])
+            kayit["yt"] = {i: g for i, g in kayit["yt"].items() if g["id"] in {x["id"] for x in G}}
         yv = canli.get("yt", {}).get(ad, {}).get("v", {})
+        bp = [p for p in ham.get("plan", []) if not kanal or p["k"] == kanal] if depo else []
+        dosyasi = {p["m"][:40]: p["f"] for p in bp if (p["f"] or "").endswith(".mp4")}
+        for g in G:  # elle paylaşılan ya da Buffer'ın daha saymadığı gönderinin dosyası plandaki aynı metinden bulunur
+            g["f"] = g["f"] or dosyasi.get(g["m"][:40], "")
+        var = [p["s"] + p["t"] for p in bp if p["d"] == "error" and any(g["s"] == p["s"] and g["m"][:40] == p["m"][:40] for g in G)]  # Buffer çıkaramadı ama elle paylaşıldı
         for g in G:
             if g["s"] == "youtube":
                 g["v"] = max(g["v"], yv.get(g.get("y") or (g.get("l") or g["id"][3:]).rsplit("/", 1)[-1], 0))
@@ -375,7 +397,7 @@ def main():
         an = {"ig": max([*(x["z"] for x in canli.get("p", {}).values() if x["ad"] == ad), *(canli["g"][g["id"]][1] for g in G if g["s"] == "instagram" and g["id"] in canli.get("g", {}))], default=ham["zaman"]),  # Instagram ayrı saatte okunur, tek saat yazmak yanıltır
               "son": max([*(canli.get(k, {}).get(ad, {}).get("z", "") for k in ("tl", "yt")), "" if depo else ham["zaman"]]) or ham["zaman"]}
         tk = {p: [x[y := max(x)], x.get(onceki_yuva(x, y))] for p, x in takip.get(ad, {}).items() if x}
-        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad) or "KıpırKukla", "url": ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"], "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "zaman": ham["zaman"], **an, "once": kayit["olcum"].get(once), "videolar": V})
+        cikti.append({"ad": ad, "takip": tk, "kul": kullanici(ad) or "KıpırKukla", "url": ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"], "profil": profil_foto(ad, depo, dosya, kanal), "platform": list(ADRES[ad]), "var": var, "zaman": ham["zaman"], **an, "once": kayit["olcum"].get(once), "videolar": V})
         print(ad, "|", len(V), "video |", sum(v[0] for x in V for v in x["p"].values()), "izlenme | ön izlemesiz:", [x["b"][:30] for x in V if "o" not in x], "| önceki ölçüm", once)
     try:
         haftalik(cikti, gec, takip, datetime.now(TR))
@@ -404,6 +426,9 @@ youtube_ekle(_y, [{**_g("youtube", "20:03"), "v": 8}, {**_g("youtube", "22:00"),
 assert _y[0]["v"] == 8 and len(_s) == 1
 _t = tiktok_ekle([{**_g("tiktok", "20:00"), "l": "x/video/12345678901"}, {**_g("tiktok", "10:00"), "l": "x/video/99999999999"}], {"z": "2026-01-02T07:00+03:00", "g": [{"id": "tt:12345678901", "s": "tiktok", "m": "a", "v": 7, "t": "2026-01-01T20:00+03:00"}, {"id": "tt:55555555555", "s": "tiktok", "m": "b", "v": 3, "t": "2026-01-01T21:00+03:00"}]})
 assert [g["v"] for g in _t] == [7, 3]
+_l = youtube_liste([{**_g("youtube", "10:00"), "l": "x/shorts/gizlenen"}, {**_g("youtube", "11:00"), "l": "x/shorts/duran"}, _g("tiktok", "10:00")], {"z": "2026-01-02T07:00+03:00", "v": {"duran": 9, "yeni": 4}, "b": {"yeni": ["Y", "2026-01-01T23:59+03:00"], "duran": ["D", "2026-01-01T23:59+03:00"]}})
+assert [g["id"] for g in _l] == ["youtube11:00", "tiktok10:00", "yt:yeni"]
+assert o_gun({"g": ["elle paylaşılacak (25 Ara)"]}, datetime(2026, 12, 25)) and o_gun({"g": ["paylaşıldı 5 Ara"]}, datetime(2026, 12, 5)) and not o_gun({"g": ["paylaşıldı 25 Ara"]}, datetime(2026, 12, 5))
 assert gercek_sayi(0, "b", [1748, "a", 0], 879) == (1748, "a", False) and gercek_sayi(4600, "b", [29073, "a", 4497], 0) == (29176, "b", False)
 assert gercek_sayi(50, "b", None, 80) == (80, "b", True) and gercek_sayi(50, "b", None, 0) == (50, "b", False)
 assert onceki_yuva({"2026-12-24", "2026-12-24a", "2026-12-25"}, "2026-12-25a") == "2026-12-24a" and onceki_yuva({"2026-12-24"}, "2026-12-24a") == "2026-12-24" and onceki_yuva({"2026-12-24"}, "2026-12-24") is None
