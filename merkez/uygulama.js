@@ -272,13 +272,12 @@ function videoListesi(h, k, dd, q) {
   return dd === 'p' ? L.map(v => [gunu(v), v]).sort((a, b) => b[0].localeCompare(a[0])).map(x => x[1]) : h && dd === 's' ? L.map(v => [v.once > bugun() ? 3 : sr[etiket(v, h).d], v]).sort((a, b) => a[0] - b[0]).map(x => x[1]) : L;
 }
 // Saatlik listedeki izlenme + telefonun o hesaba girince okuduğu daha yeni sayının farkı (izlenme azalmaz)
-const canli = (v, h) => Object.entries(v.ip?.[h] || {}).reduce((n, [p, [id, eski]]) => n + Math.max(0, (ayar().ol?.[`${h}|${p}`]?.iz?.[id] || 0) - eski), 0);
-const izle = (v, h) => h ? (v.iz?.[h] || 0) + canli(v, h) : D.hesaplar.reduce((n, x) => n + (v.iz?.[x.id] || 0) + canli(v, x.id), 0);
 const izleP = (v, h) => ['Instagram', 'TikTok', 'YouTube'].map(p => [p, (h ? [h] : D.hesaplar.map(x => x.id)).reduce((n, x) => { const g = v.ip?.[x]?.[p]; return g ? (n || 0) + Math.max(g[1], ayar().ol?.[`${x}|${p}`]?.iz?.[g[0]] || 0) : n; }, null)]).filter(x => x[1] !== null);   // platform platform izlenme
+const pzler = (v, h) => izleP(v, h).map(([p, n]) => `<small class="pz ${p.toLowerCase()}"><i></i><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('');
 const takipci = h => Object.keys(H(h).p).map(p => [p, (o => o?.tk !== undefined && o.t > new Date(H(h).tk?.[p]?.[1] || 0) ? o.tk : H(h).tk?.[p]?.[0])(ayar().ol?.[`${h}|${p}`])]).filter(x => x[1] !== undefined);
 const vkart = (v, h, ek = '') => {
   const e = h ? etiket(v, h) : (n => ({ d: n ? 'p' : 's', y: n ? `${n} hesapta çıktı` : 'Hiç çıkmadı' }))(baska(v, '').length);
-  return `<button class="vk" ${ek || `data-video="${v.id}"`}>${kp(v.id, 0, '', `<span class="et ${e.d}">${e.y}</span>`)}<b>${esc(v.b)}</b>${izleP(v, h).map(([p, n]) => `<small class="pz ${p.toLowerCase()}"><i></i><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('')}<small>${izleP(v, h).length ? '' : [v.no, KP[v.id] && Math.round(KP[v.id][0]) + ' sn'].filter(Boolean).join(', ')}</small></button>`;
+  return `<button class="vk" ${ek || `data-video="${v.id}"`}>${kp(v.id, 0, '', `<span class="et ${e.d}">${e.y}</span>`)}<b>${esc(v.b)}</b>${pzler(v, h)}<small>${izleP(v, h).length ? '' : [v.no, KP[v.id] && Math.round(KP[v.id][0]) + ' sn'].filter(Boolean).join(', ')}</small></button>`;
 };
 const dugme = (ad, deger, secili, ic) => `<button data-${ad}="${esc(deger)}" aria-pressed="${secili}">${ic}</button>`;
 const konuSec = f => { const kat = [...new Set(D.videolar.filter(v => !f.h || f.d === 'n' ? true : v.h[f.h]).map(v => v.k))]; return kat.length > 1 ? `<select class="ko" data-konu aria-label="Konu"><option value="">Bütün konular</option>${kat.map(k => `<option ${f.k === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''; };
@@ -317,7 +316,7 @@ function ekranBugun() {
   const S = D.hesaplar.map(h => [h, bugunku(h.id)]), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
   return `<div class="bas"><h1>Bugün<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(bugun(), { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` + uyarilar() +
     (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:${H(r.h).renk}">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? kalan(r.t) : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button><button class="sl" data-plansil="${r.id}">Plandan sil</button></div></section>` : '') +
-    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], iz = x?.[1] === 'p' && x[5] ? izle(x[5], h.id) : 0, rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${rk}">${x[1] === 'p' && iz ? `${iz.toLocaleString('tr-TR')} izlenme` : x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
+    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], iz = x?.[1] === 'p' && x[5] && izleP(x[5], h.id).some(y => y[1]) ? pzler(x[5], h.id) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
 }
 let hsp = null;   // açık hesap sayfası: {h, d}
 function hesapCiz() {
