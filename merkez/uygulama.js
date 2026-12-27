@@ -123,9 +123,9 @@ function listeler() {
     if (g.slice(0, 10) >= b && g.slice(0, 10) <= son && !(p in y.p) && !y.r?.p.includes(p)) yaz({ ...yeniKayit(h, v, t, [p]), id, el: t });
   }
 }
-// Eski sürümün kalıp metniyle kaydedilmiş, henüz paylaşılmamış planlar hazır metne geçer
+// Eski kalıp metinle (👇) kaydedilmiş, henüz paylaşılmamış planlar hazır metne geçer
 function metinYenile() {
-  for (const r of plan()) if (V(r.v)?.m && !Object.keys(r.y).length && /Bunu daha önce biliyor muydun\?|Sen olsan ne yapardın\?/.test(r.m['']) && vm(V(r.v), r.h)[''] !== r.m['']) yaz({ ...r, m: vm(V(r.v), r.h), yb: V(r.v).yb });
+  for (const r of plan()) if (V(r.v)?.m && !Object.keys(r.y).length && /👇|Bunu daha önce biliyor muydun\?/.test(r.m['']) && vm(V(r.v), r.h)[''] !== r.m['']) yaz({ ...r, m: vm(V(r.v), r.h), yb: V(r.v).yb });
 }
 // 27 Aralık gecesi yapılan denemeleri bir kez temizler. Yayında görülen platform kalır: silinirse aynı video yeniden önerilir. Kaydın kimliği açıldığı anı taşır.
 const denemesiz = (L, a, b) => L.flatMap(r => {

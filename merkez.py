@@ -95,8 +95,8 @@ def topla(simdi, izl, boyut):
             return HAZIR["r"][f]["m"]
         # yeni video, metni henüz yazılmamış: randomania-videos/paylasim'daki plan betiklerinin Buffer'a koyduğu kalıp
         if f in ab:
-            return f"{b} 👀 Ne yaparsın?\n🅰️ {ab[f][0]}\n🅱️ {ab[f][1]}\n👇 Yorumlara yaz, 2. bölüm sizin seçiminizle!\n\n#gizem #hikaye #keşfet #reels"
-        return f"{b} 👀 Bunu biliyor muydun? Yorumlara yaz! 👇\n\n#keşfet #reels"
+            return f"{b}\n\nA: {ab[f][0]}\nB: {ab[f][1]}\n\nA mı, B mi? İkinci bölümü yorumlara göre yapıyoruz.\n\n#gizem #hikaye #keşfet #reels"
+        return f"{b}\n\n#keşfet #reels"
     for r in oku_satir(R, "paylasim/plan.csv"):
         if r[1] not in var[R]:
             continue
