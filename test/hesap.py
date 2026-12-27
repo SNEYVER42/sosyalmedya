@@ -38,6 +38,7 @@ def oldur():
 def bildirim(): return sh('dumpsys','notification','--noredact')
 def tamam(m,x=True): print(('TAMAM ' if x else 'HATA  ')+m,flush=True); hata.append(m) if not x else None
 hata=[]
+import zlib; CRC=zlib.crc32(urllib.request.urlopen('https://raw.githubusercontent.com/SNEYVER42/randomania-videos/main/final/s23_moai_govdeleri.mp4').read())
 sh('pm','grant',P,'android.permission.POST_NOTIFICATIONS'); IG='com.instagram.android'; YT='com.google.android.youtube'
 sh('am','start','-W','-a','android.intent.action.VIEW','-d',f"'paylasimmerkezi://bagla?k={K}'",P); bekle("!!document.querySelector('#ana h1')",90); time.sleep(3); foto('1-izin-yok'); print(js("document.querySelector('#ana').innerText.slice(0,200)"))
 js("document.querySelector('[data-gecis]').click()"); time.sleep(1); foto('2-izin-anlat')
@@ -58,7 +59,7 @@ def paylas(h,ad,mod='',acik='x1',paket=IG,plat='Instagram',bek=50,cek=None,ytb=0
     print(h,mod,round(time.time()-s,1),'sn',re.findall(r'SAHTE *: (.{0,60})',L)); return L
 def dolu(ad,*b,s=14):
     time.sleep(s); L=sh('logcat','-d','-s','SAHTE:V'); son=re.findall(r'KUTU (?:aciklama|saklanan)=(.*)',L); print(re.findall(r'SAHTE *: ((?:KUTU|geri|TASLAK|PAYLAS|yanlis|aciklama|ETIKET|secenek|taslak|KITLE).{0,70})',L)); foto('dolu-'+ad); print('ADIM',[x[:160] for x in js('Yerel.dokunKayit()').split('\n') if re.match(r'\w+: ',x)][:3]); tamam(ad+' metin sonda duruyor',bool(son) and son[-1].strip()!=''); tamam(ad+' metinleri yazıldı','ETIKET false' not in L and all(x in L for x in b) and 'PAYLAS' not in L and 'TASLAK' not in L and 'KUTU yorum' not in L and 'yanlis' not in L)
-tamam('Randomania: listeyi kaydırıp seçti',(L:=paylas('rnd','Randomania',cek='5-geciyor')) and 'Al hesap=rnd' in L and 'boyut=9912235' in L); dolu('Instagram','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true',s=42); print('OLCUM',js('Yerel.olcumler()')); tamam('Instagram izlenmeleri okundu','1.600' in js('Yerel.olcumler()'))
+tamam('Randomania: listeyi kaydırıp seçti',(L:=paylas('rnd','Randomania',cek='5-geciyor')) and 'Al hesap=rnd' in L and f'boyut=9912235 crc={CRC} ' in L); dolu('Instagram','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true',s=42); print('OLCUM',js('Yerel.olcumler()')); tamam('Instagram izlenmeleri okundu','1.600' in js('Yerel.olcumler()'))
 tamam('Merak: yalnız gerçek dokunuşla açılan liste','Al hesap=merak' in paylas('merak','Merak Köşesi','jest','rnd')); dolu('Instagram-dokunmalı','KUTU aciklama=Deneme metni|ikinci satır','ETIKET true',s=50)
 tamam('Gizli: liste tepedeki addan açılıyor','Al hesap=gizli' in paylas('gizli','Gizli Dosya','baslik','rnd'))
 tamam('Evin: araya giren pencere kapandı','Al hesap=evin' in paylas('evin','Evin Sesi','acilir','rnd'))

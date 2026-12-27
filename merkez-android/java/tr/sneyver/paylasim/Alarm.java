@@ -65,7 +65,7 @@ public class Alarm extends BroadcastReceiver {
         PendingIntent p = niyet(c, "cal", id);
         if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setAlarmClock(new AlarmManager.AlarmClockInfo(Math.max(s, an + 500), ac(c, id)), p);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, s, p);
-        if (r.optString("u").length() > 0 && s - an < 24 * 60 * DK) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, Math.max(s - 15 * DK, an + 1000), niyet(c, "hazirla", id));
+        if (r.optString("u").length() > 0 && s - an < 24 * 60 * DK) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, Math.max(s - 180 * DK, an + 1000), niyet(c, "hazirla", id));
     }
 
     static void kanal(Context c) {
@@ -105,9 +105,9 @@ public class Alarm extends BroadcastReceiver {
                 return;
             }
             if (r == null) return;   // bu arada paylaşıldı ya da silindi
-            if ("hazirla".equals(is)) { Indir.arkada(c, id, r.getString("u"), r.optString("v", id)); return; }
+            if ("hazirla".equals(is)) { Indir.arkada(c, r.optString("v", id), r.getString("u"), r.optString("v", id)); return; }
             if ("cal".equals(is)) {
-                if (r.optString("u").length() > 0) Indir.arkada(c, id, r.getString("u"), r.optString("v", id));
+                if (r.optString("u").length() > 0) Indir.arkada(c, r.optString("v", id), r.getString("u"), r.optString("v", id));
                 final PendingResult p = goAsync();
                 final String kayit = r.toString();
                 new Thread(() -> { try { cal(c, id, new JSONObject(kayit)); } catch (JSONException e) { } finally { p.finish(); } }).start();

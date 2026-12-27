@@ -307,7 +307,7 @@ public class Dokun extends AccessibilityService {
             if (K.stream().anyMatch(o -> kutu(o).equals("aciklama")) && geri++ < 4) performGlobalAction(GLOBAL_ACTION_BACK); else geri = 0;
             return;
         }
-        if (L.stream().anyMatch(o -> !o.n.isEditable() && (IPUCU.matcher(o.m).find() || etiketMi(o))) || K.stream().anyMatch(o -> !kutu(o).isEmpty()) || yt && ilk(L, FORM) != null) form = true;
+        if (L.stream().anyMatch(o -> !o.n.isEditable() && (IPUCU.matcher(o.m).find() || etiketMi(o))) || K.stream().anyMatch(o -> !kutu(o).isEmpty()) || ilk(L, yt ? FORM : KISI) != null) form = true;
         Oge tmm = ilk(L, HATA) == null ? null : ilk(L, BITTI);
         if (tmm != null && denendi.merge("hata", 1, Integer::sum) < 6) { iz += "hata "; bas(tmm); ekBekle += 4000; ileri = 0; t = SystemClock.uptimeMillis(); return; }   // video hazır olmadan ileri gidilmiş: kapat, daha uzun bekle
         if (!form) {   // düzenleme ekranı: paylaşım formuna geç
