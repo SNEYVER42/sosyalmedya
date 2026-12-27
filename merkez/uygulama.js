@@ -91,9 +91,18 @@ async function otoBak() {
       const k = `${h}|${p}`, a = new Date(t).getTime();
       if (t.slice(0, 10) === bugun() && a < Date.now() - DK && Date.now() - (BAK.get(k)?.t || 0) > 2 * DK) G.set(k, [...(G.get(k) || []), [v, a]]);
     }
+    // Bugünkü elle paylaşımlar: uygulama dışında ya da saatinden önce paylaşılmış olabilir
+    const R = plan().filter(r => gs(r.t) === bugun() && !bitti(r));
+    for (const r of R) for (const p of r.p) { const k = `${r.h}|${p}`; if (!tamam(r, p) && H(r.h).p[p] && Date.now() - (BAK.get(k)?.t || 0) > 2 * DK && !G.has(k)) G.set(k, []); }
     for (const [k, L] of G) {
       const [h, p] = k.split('|'), S = await sonlar(h, p).catch(() => []); BAK.set(k, { t: Date.now(), ok: S.length > 0 && !S.eski });
       for (const [v, a] of L) { const x = S.find(x => x[0] * 1000 > a - 5 * DK && (ayniVideo(v, h, p, x[2]) || x[0] * 1000 < a + 15 * DK)); if (x) OTO.set(`${v.id}|${k}`, x[0] * 1000); }
+      const kl = kullanilan();
+      for (const { id } of R) {
+        const r = P.get(id); if (r.sil || r.h !== h || !r.p.includes(p) || tamam(r, p)) continue;
+        const x = S.find(x => !kl.has(x[1]) && x[0] * 1000 > r.t - 3 * GUN && (ayni(metin(r, p), x[2]) || p === 'YouTube' && ayni(r.yb || r.b, x[2])));
+        if (x) { kl.add(x[1]); isaretle(id, p, { d: 'v', t: x[0] * 1000, u: x[1] }); }
+      }
       ciz();
     }
   } finally { otoBak.c = 0; }
@@ -273,7 +282,7 @@ function videoListesi(h, k, dd, q) {
 }
 // Saatlik listedeki izlenme + telefonun o hesaba girince okuduğu daha yeni sayının farkı (izlenme azalmaz)
 const izleP = (v, h) => ['Instagram', 'TikTok', 'YouTube'].map(p => [p, (h ? [h] : D.hesaplar.map(x => x.id)).reduce((n, x) => { const g = v.ip?.[x]?.[p]; return g ? (n || 0) + Math.max(g[1], ayar().ol?.[`${x}|${p}`]?.iz?.[g[0]] || 0) : n; }, null)]).filter(x => x[1] !== null);   // platform platform izlenme
-const pzler = (v, h) => izleP(v, h).map(([p, n]) => `<small class="pz ${p.toLowerCase()}"><i></i><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('');
+const pzler = (v, h, L = izleP(v, h)) => L.map(([p, n]) => `<small class="pz ${p.toLowerCase()}"><i></i><span>${p}</span><span>${n.toLocaleString('tr-TR')}</span></small>`).join('');
 const takipci = h => Object.keys(H(h).p).map(p => [p, (o => o?.tk !== undefined && o.t > new Date(H(h).tk?.[p]?.[1] || 0) ? o.tk : H(h).tk?.[p]?.[0])(ayar().ol?.[`${h}|${p}`])]).filter(x => x[1] !== undefined);
 const vkart = (v, h, ek = '') => {
   const e = h ? etiket(v, h) : (n => ({ d: n ? 'p' : 's', y: n ? `${n} hesapta çıktı` : 'Hiç çıkmadı' }))(baska(v, '').length);
@@ -316,7 +325,7 @@ function ekranBugun() {
   const S = D.hesaplar.map(h => [h, bugunku(h.id)]), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
   return `<div class="bas"><h1>Bugün<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(bugun(), { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` + uyarilar() +
     (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:${H(r.h).renk}">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? kalan(r.t) : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button><button class="sl" data-plansil="${r.id}">Plandan sil</button></div></section>` : '') +
-    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], iz = x?.[1] === 'p' && x[5] && izleP(x[5], h.id).some(y => y[1]) ? pzler(x[5], h.id) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
+    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], bg = x?.[1] === 'p' && x[5] ? izleP(x[5], h.id).filter(([p]) => yer(x[5], h.id).p[p] === bugun()) : [], iz = bg.some(y => y[1]) ? pzler(x[5], h.id, bg) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
 }
 let hsp = null;   // açık hesap sayfası: {h, d}
 function hesapCiz() {
