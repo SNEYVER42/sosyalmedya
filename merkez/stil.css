@@ -78,7 +78,7 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px;dis
 .vk[aria-pressed=true] .kp{outline:4px solid var(--vurgu)}
 /* ana ekran: hesaplar */
 .hs2{display:grid;gap:8px}@media(min-width:900px){.hs2{grid-template-columns:1fr 1fr}}
-.hs2 button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:72px;padding:9px 12px;border-radius:20px;background:color-mix(in srgb,var(--r) 10%,#fff)}
+.hs2 button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:72px;padding:9px 12px;border-radius:20px;background:var(--griz)}
 .hs2 .rp{background:#c4f0d6}.hs2 .rk{background:#ffd3cd}.hs2 .rb{background:#cfe0ff}.hs2 .et.et{background:#ffffffb8}.hs2 button>span:nth-child(2){min-width:0}.hs2 b{display:block;font-size:17px;line-height:1.25}.hs2 small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hs2 .et{white-space:normal;max-width:118px;text-align:right;line-height:1.25;padding:5px 9px;border-radius:10px}
 dialog h3{font:700 17px/1.2 var(--bas);margin:16px 0 2px}dialog h3:first-child{margin-top:0}
 .bag{display:flex;flex-wrap:wrap;gap:8px}
