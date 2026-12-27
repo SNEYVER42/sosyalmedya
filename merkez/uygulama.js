@@ -141,6 +141,7 @@ function tost(m) {
 }
 const d = $('#d');
 function ac(html, tam) {
+  gecisAc.acik = 0;   // başka pencere açıldı: uygulamaya dönünce izin yardımı onun yerine geçmesin
   const y = d.open ? d.scrollTop : 0; d.className = tam ? 'tam' : ''; d.innerHTML = `<div class="dic">${html}</div>`;
   if (!d.open) { d.showModal(); history.pushState({ d: 1 }, ''); d.scrollTop = 0; } else d.scrollTop = y;
 }
