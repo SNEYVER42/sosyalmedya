@@ -48,6 +48,11 @@ def gun_saat(s, saat, simdi):
     return tarih(f"{m[1]} {m[2]} {saat} planlı", simdi)[:16]
 
 
+def gunu(t):
+    """Paylaşım günü: 05:00'ten önce çıkan video önceki günün işidir (uygulama.js pg ile aynı)."""
+    return (datetime.fromisoformat(t[:16]) - timedelta(hours=5)).isoformat()[:10] if len(t) >= 16 else t[:10]
+
+
 def boyutlar(depo):
     """final/ klasöründeki dosya boyutları (bayt). Git'ten okumak bütün videoları indirirdi."""
     r = urllib.request.Request(f"https://api.github.com/repos/SNEYVER42/{depo}/git/trees/HEAD:final")
@@ -191,7 +196,7 @@ def topla(simdi, izl, boyut):
                     v.setdefault("ip", {})[h] = x["no"]
                 y = v["h"].setdefault(h, {"p": {}, "bf": {}, })
                 for s in x["p"]:
-                    y["p"][s] = x["t"][:10]; y["bf"].pop(s, None)
+                    y["p"][s] = gunu(x["t"]); y["bf"].pop(s, None)
                 if h == "rnd":  # üç platformdan birinde ölçülmediyse orada çıkmamıştır (YouTube günlük sınırı gibi)
                     for s in [s for s in y["p"] if s not in x["p"] and y["p"][s] < (simdi - timedelta(days=2)).isoformat()[:10]]:
                         del y["p"][s]
@@ -253,7 +258,7 @@ def gercek(V, S, izl, ham, simdi):
         for s, L in X.items():
             for t, _, m in L:
                 if v := M.get((h, s, oz(m))):
-                    yayinda(v, h, s, t[:10])
+                    yayinda(v, h, s, gunu(t))
     bk, kopuk = [], []
     for ad, (P, z) in ham.items():
         h, son = KIM[ad], {}
@@ -268,7 +273,7 @@ def gercek(V, S, izl, ham, simdi):
             if x["d"] != "scheduled":
                 son[s] = x
             if x["d"] == "sent":
-                yayinda(v, h, s, x["t"][:10])
+                yayinda(v, h, s, gunu(x["t"]))
             elif x["d"] == "scheduled" and (v["id"], h, s) not in cikti:
                 v["h"].setdefault(h, {}).setdefault("p" if x["t"] < simdi.isoformat() else "bf", {})[s] = x["t"][:10 if x["t"] < simdi.isoformat() else 16]
             elif x["d"] == "error" and (v["id"], h, s) not in cikti:

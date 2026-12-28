@@ -18,6 +18,7 @@ const ileri = (g, n) => { const d = new Date(g + 'T12:00'); d.setDate(d.getDate(
 const tr = (g, o) => new Date(g + 'T12:00').toLocaleDateString('tr-TR', o);
 const kisa = g => g ? tr(g.slice(0, 10), { day: 'numeric', month: 'short' }) : '';
 const bugun = () => gs(Date.now());
+const pg = t => gs(new Date(t).getTime() - 5 * 36e5);   // paylaşım günü: 05:00'ten önce çıkan video önceki günün işidir (merkez.py gunu ile aynı)
 const ara = s => String(s).toLocaleLowerCase('tr');
 
 /* ---------- durum ---------- */
@@ -73,14 +74,17 @@ async function esitle() {
 function yer(v, h) {
   const x = v.h[h], c = { p: { ...x?.p }, bf: { ...x?.bf }, uye: !!x, r: null };
   for (const r of plan()) if (r.v === v.id && r.h === h) {
-    for (const p of r.p) if (tamam(r, p)) { c.p[p] = gs(r.y[p].t || r.t); delete c.bf[p]; }
+    for (const p of r.p) if (tamam(r, p)) { c.p[p] = r.y[p].t ? pg(r.y[p].t) : gs(r.t); delete c.bf[p]; }
     if (!bitti(r)) c.r = r;
   }
-  for (const p in c.bf) { const x = OTO.get(`${v.id}|${h}|${p}`); if (x) { c.p[p] = gs(x); delete c.bf[p]; } }
+  for (const p in c.bf) { const x = OTO.get(`${v.id}|${h}|${p}`); if (x) { c.p[p] = pg(x); delete c.bf[p]; } }
   return c;
 }
 // Kendiliğinden çıkacak videonun saati geçince hesabın sayfasına bakılır: liste GitHub'da saatte bir yenilendiği için beklenmez
-const OTO = new Map(), BAK = new Map();   // çıktığı görülen: video|hesap|platform -> an; bakılan sayfa: hesap|platform -> {t, ok}
+const OTO = new Map(), BAK = new Map(), CIK = new Map();   // CIK: hesap|platform -> sayfasında görülen son gönderinin paylaşım günü
+// TikTok listesi olan hesapta (Animasyon Tarih, Nur Yolu) bugün hâlâ elle paylaşılacak platformlar
+const elleKalan = h => [...new Set(D.videolar.flatMap(v => Object.keys(v.h[h]?.el || {})))].filter(p => CIK.get(`${h}|${p}`) !== bugun() && !(D.son[h]?.[p] || []).some(x => pg(x[0]) === bugun()) && !D.videolar.some(v => v.h[h] && yer(v, h).p[p] === bugun()));
+//   // çıktığı görülen: video|hesap|platform -> an; bakılan sayfa: hesap|platform -> {t, ok}
 const ayniVideo = (v, h, p, m) => ayni(vm(v, h)[p] ?? vm(v, h)[''], m) || p === 'YouTube' && ayni(v.yb || v.b, m);
 async function otoBak() {
   if (otoBak.c || document.hidden || sekme !== 'plan') return;
@@ -94,8 +98,10 @@ async function otoBak() {
     // Bugünkü elle paylaşımlar: uygulama dışında ya da saatinden önce paylaşılmış olabilir
     const R = plan().filter(r => gs(r.t) === bugun() && !bitti(r));
     for (const r of R) for (const p of r.p) { const k = `${r.h}|${p}`; if (!tamam(r, p) && H(r.h).p[p] && Date.now() - (BAK.get(k)?.t || 0) > 2 * DK && !G.has(k)) G.set(k, []); }
+    for (const { id: h } of D.hesaplar) for (const p of elleKalan(h)) { const k = `${h}|${p}`; if (!G.has(k) && Date.now() - (BAK.get(k)?.t || 0) > 2 * DK) G.set(k, []); }
     for (const [k, L] of G) {
       const [h, p] = k.split('|'), S = await sonlar(h, p).catch(() => []); BAK.set(k, { t: Date.now(), ok: S.length > 0 && !S.eski });
+      if (S.length) CIK.set(k, pg(Math.max(...S.map(x => x[0])) * 1000));
       for (const [v, a] of L) { const x = S.find(x => x[0] * 1000 > a - 5 * DK && (ayniVideo(v, h, p, x[2]) || x[0] * 1000 < a + 15 * DK)); if (x) OTO.set(`${v.id}|${k}`, x[0] * 1000); }
       const kl = kullanilan();
       for (const { id } of R) {
@@ -109,7 +115,7 @@ async function otoBak() {
 }
 // Bugün çıkan videonun saati; bilinmiyorsa boş
 function ciktiSaat(v, h) {
-  const L = Object.keys(yer(v, h).p).flatMap(p => OTO.get(`${v.id}|${h}|${p}`) || (D.son[h]?.[p] || []).filter(x => x[0].slice(0, 10) === bugun() && ayniVideo(v, h, p, x[2])).map(x => new Date(x[0]).getTime()));
+  const L = Object.keys(yer(v, h).p).flatMap(p => OTO.get(`${v.id}|${h}|${p}`) || (D.son[h]?.[p] || []).filter(x => pg(x[0]) === bugun() && ayniVideo(v, h, p, x[2])).map(x => new Date(x[0]).getTime()));
   return L.length ? ` ${ss(Math.min(...L))}` : '';
 }
 function etiket(v, h) {
@@ -307,12 +313,14 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
   for (const r of plan()) if (r.h === h) {
     const g = gs(r.t);
     if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? 'Şimdi paylaş' : `${ss(r.t)} sen paylaş`, r.b, r, V(r.v)]);
-    else if (bitti(r) && g === b) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
+    else if (bitti(r) && r.p.some(p => (r.y[p].t ? pg(r.y[p].t) : g) === b)) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
   }
   for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
     const y = yer(v, h), [p, x] = Object.entries(y.bf).filter(([, t]) => t.slice(0, 10) === b).sort((a, c) => a[1].localeCompare(c[1]))[0] || [], cik = Object.values(y.p).includes(b);
     if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
+  const sen = elleKalan(h).filter(p => !L.some(x => x[4]?.p.includes(p) && !bitti(x[4])));
+  if (sen.length) L.push([1, 'l', `${sen.join(', ')} sen paylaş`, L.find(x => x[1] === 'p')?.[3] || 'Bugünün videosu', null, null]);
   return L.sort((x, y) => x[0] - y[0]);
 }
 // Kartın rengi: bugünün bütün paylaşımları çıktıysa yeşil, saati geçip çıkmayan varsa kırmızı, vakti gelmeyen varsa mavi
@@ -325,7 +333,7 @@ function ekranBugun() {
   const S = D.hesaplar.map(h => [h, bugunku(h.id)]), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
   return `<div class="bas"><h1>Bugün<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(bugun(), { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` + uyarilar() +
     (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:${H(r.h).renk}">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? kalan(r.t) : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button><button class="sl" data-plansil="${r.id}">Plandan sil</button></div></section>` : '') +
-    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], bg = x?.[1] === 'p' && x[5] ? izleP(x[5], h.id).filter(([p]) => yer(x[5], h.id).p[p] === bugun()) : [], iz = bg.some(y => y[1]) ? pzler(x[5], h.id, bg) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b><small>${x ? esc(x[3]) : 'Bugün video yok'}</small></span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
+    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], C = x?.[1] === 'p' ? L.filter(y => y[5]) : [], cp = v => Object.entries(yer(v, h.id).p).filter(([, g]) => g === bugun()).map(([p]) => p), bg = C.flatMap(y => izleP(y[5], h.id).filter(([p]) => cp(y[5]).includes(p))), iz = bg.some(y => y[1]) ? pzler(null, h.id, bg) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b>${C.length > 1 ? C.map(y => `<small>${esc([cp(y[5]).join(', '), y[3]].filter(Boolean).join(': '))}</small>`).join('') : `<small>${x ? esc(x[3]) : 'Bugün video yok'}</small>`}</span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
 }
 let hsp = null;   // açık hesap sayfası: {h, d}
 function hesapCiz() {
