@@ -157,7 +157,10 @@ def topla(simdi, izl, boyut):
             v["m"][""] = x["metin"]; v["yb"] = v["b"]; v["kz"] = x.get("kapak_ms", 0) / 1000
             if x.get("metin_yt"):
                 v["m"]["YouTube"] = x["metin_yt"]
-            durum(v, "nur", x.get("instagram"), ["Instagram"])
+            if x.get("elle") or x.get("instagram", "") < "2026-12-29":  # 29 Aralık'tan beri Instagram'ı kullanıcı elle paylaşır: çıktığı ancak yayında görülünce işaretlenir
+                durum(v, "nur", x.get("instagram"), ["Instagram"])
+            elif x["instagram"][:10] >= an[:10]:
+                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16]}
             durum(v, "nur", x.get("tiktok"), ["TikTok"])
             z = pk.get(v["b"], {}); y = EK["nur"]["yt_saat"].get(x["dosya"]) or z.get("t") or x.get("instagram")
             durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
@@ -167,7 +170,7 @@ def topla(simdi, izl, boyut):
                 if m != x["metin"]:
                     v["m"]["TikTok"] = m
                 if g[:10] >= an[:10]:
-                    v["h"]["nur"]["el"] = {"TikTok": g}
+                    v["h"]["nur"].setdefault("el", {})["TikTok"] = g
     for x in EK["nur"]["dosya"]:
         if x["dosya"] in var[N] and (N, x["dosya"]) not in V:
             v = video(N, x["dosya"], x["b"]); v["m"] = x["m"]; v["yb"] = v["b"]; v["kz"] = x["kz"]; v["once"] = x["once"]
@@ -301,7 +304,7 @@ def buffer_plani():
         if depo:
             try:
                 d = json.loads(oku(depo, "paylasim/" + dosya))
-                X[ad] = ([x for x in d["plan"] if not kanal or x["k"] == kanal], d["plan_zaman"])
+                X[ad] = ([x for x in d["plan"] if (not kanal or x["k"] == kanal) and (ad != "Nur Yolu" or x["d"] == "sent")], d["plan_zaman"])  # Nur Yolu elle paylaşılır: Buffer'da kalan plan ve hatalar sayılmaz
             except Exception as e:
                 print(f"::warning::Buffer planı okunamadı {ad}: {type(e).__name__} {e}"[:200])
     return X

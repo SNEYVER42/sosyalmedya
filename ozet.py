@@ -191,11 +191,12 @@ def topla(simdi):
     if not H:
         sys.exit("Hiçbir hesap okunamadı")
     for h in H:
-        h["oto"] = otomasyon(h["ad"], simdi)
-        h["buffer"] = buffer_gunleri(h["ad"])
+        h["oto"] = otomasyon(h["ad"], simdi) if h["ad"] in OTO else None
+        h["buffer"] = buffer_gunleri(h["ad"]) if h["ad"] in OTO else {}
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 
+# Nur Yolu yok: üç platformu da kullanıcı kendisi paylaşır (29 Aralık 2026)
 # hesap: (depo, planlayan iş akışı, topla.py'nin çıktısı, dosyada birden çok hesap varsa Buffer kanalı)
 OTO = {"Randomania": ("randomania-videos", "randomania-plan.yml", "izlenme_ham_randomania.json", None),
        "Merak Köşesi": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1652f05ead0a865d4062ac"),
@@ -203,7 +204,6 @@ OTO = {"Randomania": ("randomania-videos", "randomania-plan.yml", "izlenme_ham_r
        "Gizli Dosya": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1653855ead0a865d40671a"),
        "Animasyon Tarih": ("animasyontarih-videos", "insta-plan.yml", "izlenme_ham.json", None),
        "Esnaf Sokağı": ("SNEYVER42-esnaf-sokagi", "paylas.yml", "izlenme_ham.json", None),
-       "Nur Yolu": ("nur-yolu-videos", "paylas.yml", "izlenme_ham.json", None),
        "Kıpır Kukla": ("cocuk-shorts", "paylas.yml", "izlenme_ham.json", None)}
 
 

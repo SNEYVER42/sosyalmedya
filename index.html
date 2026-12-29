@@ -105,8 +105,8 @@ console.assert(JSON.stringify(birlestir([['A','1','x'],['C','','']],[['A','1','2
 // Hesap tablosu: hesaplar.json'dan okunur, düzenleme önce bu tarayıcıda taslak kalır, GitHub'a yapıştırılınca herkese geçer
 fetch('hesaplar.json?'+Date.now()).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(async v=>{
  const veri=Object.fromEntries((await ozet.catch(()=>({hesaplar:[]}))).hesaplar.map(h=>[h.ad,h])),bg=new Date().toLocaleDateString('sv-SE',TZ);
- // elle paylaşılan TikTok'ta tarih = hazır video listesinin son günü; elle yazılan tarih hep öndedir
- const sonGun=(ad,yer,plan)=>{const h=veri[ad];if(!h)return '';const g=kesintisiz(plan.startsWith('Buffer')?h.buffer?.[yer]||[]:plan.startsWith('Elle')&&yer=='TikTok'?Object.keys(h.tiktok||{}):[],bg);return g?tar(g):''};
+ // elle paylaşılanda tarih = hazır video listesinin son günü; elle yazılan tarih hep öndedir
+ const sonGun=(ad,yer,plan)=>{const h=veri[ad];if(!h)return '';const g=kesintisiz(plan.startsWith('Buffer')?h.buffer?.[yer]||[]:plan.startsWith('Elle')?Object.keys(h.tiktok||{}):[],bg);return g?tar(g):''};
  const id=x=>document.getElementById(x),yaz=s=>`{"sutunlar": ${JSON.stringify(v.sutunlar)},\n"satirlar": [\n${s.map(x=>JSON.stringify(x)).join(',\n')}\n]}\n`,asil=yaz(v.satirlar),temel=JSON.parse(asil).satirlar;
  const al=()=>{try{return localStorage.hesaplar}catch{}},sakla=x=>{try{x?localStorage.hesaplar=x:localStorage.removeItem('hesaplar');return true}catch{return false}};
  let s=v.satirlar;try{const t=JSON.parse(al()||'null');if(t){const uy=l=>l.map(r=>v.sutunlar.map((a,i)=>r[t.sutunlar.findIndex(b=>b==a||b==a+' hesabı')]??temel.find(x=>x[0]==r[0])?.[i]??''));s=t.temel?birlestir(uy(t.satirlar),uy(t.temel),temel):uy(t.satirlar)}}catch{}
