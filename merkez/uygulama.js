@@ -82,7 +82,7 @@ function yer(v, h) {
 }
 // Kendiliğinden çıkacak videonun saati geçince hesabın sayfasına bakılır: liste GitHub'da saatte bir yenilendiği için beklenmez
 const OTO = new Map(), BAK = new Map(), CIK = new Map();   // CIK: hesap|platform -> sayfasında görülen son gönderinin paylaşım günü
-// TikTok listesi olan hesapta (Animasyon Tarih, Nur Yolu) bugün hâlâ elle paylaşılacak platformlar
+// Elle paylaşım listesi olan hesapta (Nur Yolu) bugün hâlâ elle paylaşılacak platformlar
 const elleKalan = h => [...new Set(D.videolar.flatMap(v => Object.keys(v.h[h]?.el || {})))].filter(p => CIK.get(`${h}|${p}`) !== bugun() && !(D.son[h]?.[p] || []).some(x => pg(x[0]) === bugun()) && !D.videolar.some(v => v.h[h] && yer(v, h).p[p] === bugun()));
 //   // çıktığı görülen: video|hesap|platform -> an; bakılan sayfa: hesap|platform -> {t, ok}
 const ayniVideo = (v, h, p, m) => ayni(vm(v, h)[p] ?? vm(v, h)[''], m) || p === 'YouTube' && ayni(v.yb || v.b, m);
@@ -152,10 +152,12 @@ const yeniKayit = (h, v, t, p) => ({
   id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), h, ha: H(h).ad, v: v?.id || null, b: v?.b || 'Kendi videom', u: v?.u || '', t, kz: 0,
   p: p || Object.keys(H(h).p).filter(x => !v || !(x in yer(v, h).p)), y: {}, m: v ? vm(v, h) : { '': '' }, ...(v?.yb && { yb: v.yb }), z: 0,
 });
-// Hazır TikTok listeleri (Animasyon Tarih, Nur Yolu) plana kendiliğinden girer: bugün ve sonraki iki gün. Kimlik sabit olduğu için her cihaz aynı kaydı üretir, silinen geri gelmez.
+// Elle paylaşım listeleri (Nur Yolu) plana kendiliğinden girer: bugün ve sonraki iki gün. Kimlik sabit olduğu için her cihaz aynı kaydı üretir, silinen geri gelmez.
 function listeler() {
   if (esit !== 'tamam') return;
   const b = bugun(), son = ileri(b, 2);
+  // Hesap otomatiğe geçince (Animasyon Tarih TikTok) listeden gelmiş ileri kayıtlar düşer: aynı video iki kez çıkmasın
+  for (const r of plan()) if (r.id.startsWith('el-') && gs(r.t) >= b && !Object.keys(r.y).length && r.p.some(p => !V(r.v)?.h[r.h]?.el?.[p])) yaz({ ...r, sil: 1 });
   for (const v of D.videolar) for (const h in v.h) for (const [p, g] of Object.entries(v.h[h].el || {})) {
     const id = `el-${v.id}-${h}-${p}`, e = P.get(id), t = new Date(g).getTime();
     if (e) { if (!e.sil && !e.y[p] && e.t === e.el && e.el !== t) yaz({ ...e, t, el: t }); continue; }
