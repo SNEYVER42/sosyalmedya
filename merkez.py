@@ -160,11 +160,12 @@ def topla(simdi, izl, boyut):
             if x.get("instagram", "") < "2026-12-29":  # 29 Aralık'tan beri Instagram'ı kullanıcı elle paylaşır: çıktığı ancak yayında görülünce işaretlenir
                 durum(v, "nur", x.get("instagram"), ["Instagram"])
             elif x["instagram"][:10] >= an[:10]:
-                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16], **({"TikTok": x["tiktok"][:16]} if x.get("elle") and x.get("tiktok") else {})}
+                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16], **({"TikTok": x["tiktok"][:16], "YouTube": x["instagram"][:16]} if x.get("elle") and x.get("tiktok") else {})}
             if not x.get("elle"):
                 durum(v, "nur", x.get("tiktok"), ["TikTok"])
             z = pk.get(v["b"], {}); y = EK["nur"]["yt_saat"].get(x["dosya"]) or z.get("t") or x.get("instagram")
-            durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
+            if not x.get("elle"):  # sabah serisi YouTube'a yüklenmedi, üç platformu da kullanıcı paylaşır
+                durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
             v.update({k: z[k] for k in ("et", "sy") if k in z})
             if x["dosya"] in el:
                 g, m = el[x["dosya"]]
