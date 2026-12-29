@@ -120,7 +120,7 @@ function ciktiSaat(v, h) {
 }
 function etiket(v, h) {
   const y = yer(v, h), pl = Object.keys(H(h).p), n = pl.filter(p => p in y.p).length;
-  if (y.r) return { d: 'l', y: `Planlı, ${kisa(gs(y.r.t))}` };
+  if (y.r) return { d: 'l', y: `Elle, ${kisa(gs(y.r.t))}` };
   if (n && n === pl.length) return { d: 'p', y: ['Paylaşıldı', kisa(Object.values(y.p).sort()[0])].filter(Boolean).join(', ') };
   const b = Object.values(y.bf).sort()[0], ht = Object.values(v.h[h]?.ht || {})[0];
   if (n) return { d: 'p', y: `${n}/${pl.length} paylaşıldı`, yari: 1 };
@@ -232,7 +232,7 @@ const kalan = t => { const f = t - Date.now(), dk = Math.round(Math.abs(f) / DK)
 function rozet(r) {
   if (bitti(r)) return '<span class="et p">Paylaşıldı</span>' + (r.p.some(p => r.y[p].d === 'e' && Date.now() - r.y[p].t > 6 * 36e5) ? ' <span class="et n">Yayında görülmedi</span>' : '');
   const n = r.p.filter(p => tamam(r, p)).length, g = r.p.some(p => r.y[p]?.d === 'g');
-  return (g ? '<span class="et s">Kontrol ediliyor</span>' : r.yk !== undefined ? '<span class="et k">Çıkmadı</span>' : r.t <= Date.now() ? '<span class="et k">Zamanı geldi</span>' : '<span class="et l">Planlı</span>') + (n ? ` <span class="et p">${n}/${r.p.length}</span>` : '');
+  return (g ? '<span class="et s">Kontrol ediliyor</span>' : r.yk !== undefined ? '<span class="et k">Çıkmadı</span>' : r.t <= Date.now() ? '<span class="et k">Zamanı geldi</span>' : '<span class="et l">Elle paylaşılacak</span>') + (n ? ` <span class="et p">${n}/${r.p.length}</span>` : '');
 }
 const kopuk = () => !D.kopuk?.length ? '' : `<div class="not k"><b>${D.kopuk.map(([x, p]) => `${esc(H(x).ad)} ${p}`).join(', ')} Buffer’a bağlı değil</b>Planlı videolar kendiliğinden çıkmıyor. Buffer’da bu hesabı yeniden bağla.<br><a class="dg c" href="https://publish.buffer.com/channels" target="_blank" rel="noopener">Buffer’ı aç</a></div>`;
 function uyarilar() {
@@ -268,7 +268,7 @@ function ekranPlan() {
   return `<div class="bas"><h1>Takvim<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(gun, { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` +
     `<div class="gunler">${G.map(g => `<button data-gun="${g}" aria-pressed="${g === gun}" aria-label="${tr(g, { weekday: 'long', day: 'numeric', month: 'long' })}">${g === b ? 'Bugün' : tr(g, { weekday: 'short' })}<b>${+g.slice(8)}</b><i>${T.filter(r => gs(r.t) === g).slice(0, 5).map(r => `<s class="${bitti(r) ? 'p' : ''}"></s>`).join('')}</i></button>`).join('')}</div>` +
     (dolacak ? `<button class="dg a g buyuk" data-hazirla>${dolacak === D.hesaplar.filter(h => D.videolar.some(v => v.h[h.id] && dosyali(v))).length ? 'Günü benim için hazırla' : `Boş ${dolacak} hesabı doldur`}</button>` : '') +
-    (L.length ? `<h2>Sen paylaşacaksın</h2><div class="gl">${L.map(r => `<button class="gs" data-ac="${r.id}">${resim(r.h, r.v, r.kz)}<span><b>${esc(r.ha)}</b><small>${esc(r.b)}</small><small>${r.p.join(', ')}</small></span><span class="sg"><time>${ss(r.t)}</time>${rozet(r)}</span></button>`).join('')}</div>` : '') +
+    (L.length ? `<h2>Elle paylaşılacak</h2><div class="gl">${L.map(r => `<button class="gs" data-ac="${r.id}">${resim(r.h, r.v, r.kz)}<span><b>${esc(r.ha)}</b><small>${esc(r.b)}</small><small>${r.p.join(', ')}</small></span><span class="sg"><time>${ss(r.t)}</time>${rozet(r)}</span></button>`).join('')}</div>` : '') +
     (bos.length ? `<h2>Video seç</h2><div class="hl">${bos.map(h => `<button data-eh="${h.id}" style="--r:${h.renk}">${yz(h.id)}${esc(h.ad)}</button>`).join('')}</div>` : '') +
     (bf.length ? `<h2>Kendiliğinden çıkacak</h2><div class="gl">${bf.map(([h, v, x]) => `<button class="gs" data-video="${v.id}">${v.u ? resim(h, v.id) : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(H(h).ad)}</b><small>${esc(v.b)}</small></span><span class="sg">${x.map(([p, s]) => `<span class="et n">${p} ${s.slice(11, 16)}</span>`).join('')}</span></button>`).join('')}</div>` : '') +
     (cik.length ? `<h2>Çıktı</h2><div class="gl">${cik.map(([h, v, x]) => `<button class="gs" data-video="${v.id}">${v.u ? resim(h, v.id) : `<i class="bs">${yz(h)}</i>`}<span><b>${esc(H(h).ad)}</b><small>${esc(v.b)}</small></span><span class="sg">${x.map(p => `<span class="et p">${p}</span>`).join('')}</span></button>`).join('')}</div>` : '') +
@@ -314,7 +314,7 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
   const b = bugun(), L = [];
   for (const r of plan()) if (r.h === h) {
     const g = gs(r.t);
-    if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? 'Şimdi paylaş' : `${ss(r.t)} sen paylaş`, r.b, r, V(r.v)]);
+    if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? 'Şimdi paylaş' : `${ss(r.t)} elle paylaşılacak`, r.b, r, V(r.v)]);
     else if (bitti(r) && r.p.some(p => (r.y[p].t ? pg(r.y[p].t) : g) === b)) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
   }
   for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
@@ -322,20 +322,20 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
     if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
   const sen = elleKalan(h).filter(p => !L.some(x => x[4]?.p.includes(p) && !bitti(x[4])));
-  if (sen.length) L.push([1, 'l', `${sen.join(', ')} sen paylaş`, L.find(x => x[1] === 'p')?.[3] || 'Bugünün videosu', null, null]);
+  if (sen.length) L.push([1, 'l', `${sen.join(', ')} elle paylaşılacak`, L.find(x => x[1] === 'p')?.[3] || 'Bugünün videosu', null, null]);
   return L.sort((x, y) => x[0] - y[0]);
 }
-// Kartın rengi: bugünün bütün paylaşımları çıktıysa yeşil, saati geçip çıkmayan varsa kırmızı, vakti gelmeyen varsa mavi
+// Kartın rengi: bugünün bütün paylaşımları çıktıysa yeşil, saati geçip çıkmayan varsa kırmızı, elle paylaşılacak varsa turuncu, yalnız otomatik kaldıysa mavi
 function kartRengi(L) {
   if (!L.length) return '';
   if (L.some(x => x[1] === 'k' || x[1] === 's' || x[1] === 'b' && x[6] < Date.now() - 90 * DK)) return 'k';   // Buffer'dan çıkan video listeye saatte bir düşer: 90 dk pay
-  return L.every(x => x[1] === 'p') ? 'p' : 'b';
+  return L.every(x => x[1] === 'p') ? 'p' : L.some(x => x[1] === 'l') ? 'l' : 'b';
 }
 function ekranBugun() {
-  const S = D.hesaplar.map(h => [h, bugunku(h.id)]), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
+  const elle = L => L.some(x => x[1] === 'l' || x[4] && !bitti(x[4])), S = D.hesaplar.map(h => [h, bugunku(h.id)]).sort((x, y) => elle(y[1]) - elle(x[1])), sr = S.flatMap(x => x[1]).filter(x => x[4] && !bitti(x[4])).sort((x, y) => x[4].t - y[4].t), r = sr[0]?.[4], simdi = r && r.t <= Date.now() + 15 * DK;
   return `<div class="bas"><h1>Bugün<br><small style="font:500 15px/1.3 Onest,sans-serif">${tr(bugun(), { day: 'numeric', month: 'long', weekday: 'long' })}</small></h1>${esit === 'tamam' ? '' : `<span class="et n">${!anahtar ? 'Yalnız bu cihaz' : esit === 'bekle' ? 'Bağlanıyor' : 'Çevrimdışı'}</span>`}</div>` + uyarilar() +
-    (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:${H(r.h).renk}">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? kalan(r.t) : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button><button class="sl" data-plansil="${r.id}">Plandan sil</button></div></section>` : '') +
-    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], C = x?.[1] === 'p' ? L.filter(y => y[5]) : [], cp = v => Object.entries(yer(v, h.id).p).filter(([, g]) => g === bugun()).map(([p]) => p), bg = C.flatMap(y => izleP(y[5], h.id).filter(([p]) => cp(y[5]).includes(p))), iz = bg.some(y => y[1]) ? pzler(null, h.id, bg) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b>${C.length > 1 ? C.map(y => `<small>${esc([cp(y[5]).join(', '), y[3]].filter(Boolean).join(': '))}</small>`).join('') : `<small>${x ? esc(x[3]) : 'Bugün video yok'}</small>`}</span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
+    (r ? `<section class="sira ${simdi ? 'gec' : ''}" style="--r:#e8710a">${kp(r.v, r.kz)}<div><span class="kalan">${sr[0][1] === 'l' ? `Elle paylaşılacak, ${kalan(r.t)}` : sr[0][2]}</span><time>${ss(r.t)}</time><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span><h2>${esc(r.b)}</h2><button class="dg g" data-ac="${r.id}" ${simdi ? 'data-hemen' : ''}>Paylaş</button><button class="sl" data-plansil="${r.id}">Plandan sil</button></div></section>` : '') +
+    `<div class="hs2">${S.map(([h, L]) => { const x = L[0], C = x?.[1] === 'p' ? L.filter(y => y[5]) : [], cp = v => Object.entries(yer(v, h.id).p).filter(([, g]) => g === bugun()).map(([p]) => p), bg = C.flatMap(y => izleP(y[5], h.id).filter(([p]) => cp(y[5]).includes(p))), iz = bg.some(y => y[1]) ? pzler(null, h.id, bg) : '', rk = kartRengi(L); return `<button data-hesap="${h.id}" class="${rk && 'r' + rk}" style="--r:${h.renk}">${yz(h.id, 'l')}<span><b>${esc(h.ad)}</b>${C.length > 1 ? C.map(y => `<small>${esc([cp(y[5]).join(', '), y[3]].filter(Boolean).join(': '))}</small>`).join('') : `<small>${x ? esc(x[3]) : 'Bugün video yok'}</small>`}${(E => E.length > 1 ? `<small>${E.map(y => `${y[4].p.join(', ')} ${ss(y[4].t)}`).join(', ')}</small>` : '')(L.filter(y => y[1] === 'l' && y[4]))}</span>${x ? `<span class="et ${rk}">${iz || x[2]}</span>` : '<span class="et n">Seç</span>'}</button>`; }).join('')}</div>` + kopuk();
 }
 let hsp = null;   // açık hesap sayfası: {h, d}
 function hesapCiz() {
