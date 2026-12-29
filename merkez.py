@@ -10,9 +10,9 @@ from merkez_kontrol import oz
 R, A, E, N, C = "randomania-videos", "animasyontarih-videos", "SNEYVER42-esnaf-sokagi", "nur-yolu-videos", "cocuk-shorts"
 KISA = {R: "r", A: "a", E: "e", N: "n", C: "c"}
 # kimlik, ad, renk, önerilen saatler
-HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["21:00"]),
-         ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["21:30"]),
-         ("nur", "Nur Yolu", "#2f7d4f", ["20:45"]), ("kukla", "Kıpır Kukla", "#d6336c", ["18:30"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
+HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["18:30"]),
+         ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["19:45"]),
+         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["18:30"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
 EK = json.load(open("merkez-ek.json", encoding="utf-8"))
 HAZIR = json.load(open("merkez-metin.json", encoding="utf-8"))  # depolardan toplanan hazır metinler: r = randomania-videos dosyaları, evin/tutar = dosyası depoda olmayan bölümler
 KIM = {ad: i for i, ad, *_ in HESAP}
@@ -117,7 +117,7 @@ def topla(simdi, izl, boyut):
             v["m"].setdefault("", yazi(r[1], v["b"]))
             g = tarih(r[3], simdi)
             durum(v, "rnd", g or (r[3] if r[3].startswith("payl") else ""), ["Instagram", "TikTok"])
-            durum(v, "rnd", g and g[:11] + "21:00:00+03:00" or (r[3] if r[3].startswith("payl") else ""), ["YouTube"])  # YouTube her gün 21:00 (randomania_plan.py)
+            durum(v, "rnd", g and g[:11] + "20:00:00+03:00" or (r[3] if r[3].startswith("payl") else ""), ["YouTube"])  # YouTube her gün 20:00 (randomania_plan.py)
             if m := re.match(r"elle paylaşılacak \((\d+ \S+)\)", r[3]):
                 elle[tarih(m[1] + " 12:00 planlı", simdi)[:10]] = v
             x = q.get(r[1], {})
@@ -157,11 +157,12 @@ def topla(simdi, izl, boyut):
             v["m"][""] = x["metin"]; v["yb"] = v["b"]; v["kz"] = x.get("kapak_ms", 0) / 1000
             if x.get("metin_yt"):
                 v["m"]["YouTube"] = x["metin_yt"]
-            if x.get("elle") or x.get("instagram", "") < "2026-12-29":  # 29 Aralık'tan beri Instagram'ı kullanıcı elle paylaşır: çıktığı ancak yayında görülünce işaretlenir
+            if x.get("instagram", "") < "2026-12-29":  # 29 Aralık'tan beri Instagram'ı kullanıcı elle paylaşır: çıktığı ancak yayında görülünce işaretlenir
                 durum(v, "nur", x.get("instagram"), ["Instagram"])
             elif x["instagram"][:10] >= an[:10]:
-                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16]}
-            durum(v, "nur", x.get("tiktok"), ["TikTok"])
+                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16], **({"TikTok": x["tiktok"][:16]} if x.get("elle") and x.get("tiktok") else {})}
+            if not x.get("elle"):
+                durum(v, "nur", x.get("tiktok"), ["TikTok"])
             z = pk.get(v["b"], {}); y = EK["nur"]["yt_saat"].get(x["dosya"]) or z.get("t") or x.get("instagram")
             durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
             v.update({k: z[k] for k in ("et", "sy") if k in z})
