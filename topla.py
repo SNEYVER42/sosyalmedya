@@ -17,7 +17,7 @@ def gql(q, v=None):
 
 def tekrarlar(plan, giden, once):
     """Aynı kanalda `once` anından sonra çıkmış videonun hâlâ planlı gönderileri. Video dosyasından ya da metnin başından tanınır; elle paylaşılanda dosya adı yoktur."""
-    oz = lambda x: re.sub(r"[\W_]", "", x["m"][:80].lower())
+    oz = lambda x: re.sub(r"[\W_]", "", x["m"][:90].lower())[:40]  # sayfadan okunan metin boşlukları sadeleşmiş gelir: ilk 40 harf
     C = {(x["k"], z) for x in giden if x["t"] > once for z in (x["f"] if x["f"].endswith(".mp4") else "", oz(x)) if len(z) > 9}
     return [x for x in plan if x["d"] == "scheduled" and ((x["k"], x["f"]) in C or (x["k"], oz(x)) in C)]
 
@@ -25,7 +25,19 @@ def tekrarlar(plan, giden, once):
 _x = lambda d, f, m, k="k": {"d": d, "f": f, "m": m, "k": k, "t": "2026-12-26"}
 assert [x["f"] for x in tekrarlar([_x("scheduled", "a1234567.mp4", "Magna Carta (1215)"), _x("scheduled", "b.mp4", "Başka bir video"), _x("scheduled", "a1234567.mp4", "Magna Carta (1215)", "k2")], [_x("sent", "AQP.mp4", "magna carta 1215")], "2026-12-01")] == ["a1234567.mp4"]
 
-simdi, out = datetime.now(TR), []
+# Buffer elle paylaşılanı çoğu zaman görmez; hesapların herkese açık sayfasından okunan liste (merkez_kontrol.py) de sayılır
+HESAP = {"sneyver201": "merak", "sneyver301": "bunu", "sneyver401": "gizli", "randomaniatr": "rnd", "animasyontarih": "anim", "animasyontarihi": "anim", "esnafsokagi.ai": "esnaf", "nuryolutr": "nur"}
+
+
+def sayfadan(kan):
+    try:
+        S = json.load(urllib.request.urlopen("https://raw.githubusercontent.com/SNEYVER42/sosyalmedya/main/merkez-son.json", timeout=30))
+    except Exception as e:
+        print("::warning::profil listesi okunamadı", type(e).__name__); return []
+    return [{"k": k, "t": t, "f": "", "m": m} for k, (s, h) in kan.items() for t, _, m in S.get(HESAP.get(h), {}).get({"instagram": "Instagram", "tiktok": "TikTok", "youtube": "YouTube"}.get(s), [])]
+
+
+simdi, out, kan = datetime.now(TR), [], {}
 eski = {}
 if os.path.exists(os.environ["OUT"]):
     with open(os.environ["OUT"], encoding="utf-8") as f:
@@ -38,6 +50,7 @@ plan, profil = [], {}
 for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
     kanallar = gql('query($o:OrganizationId!){channels(input:{organizationId:$o}){id service name avatar}}', {"o": o["id"]})["channels"]
     servis = {c["id"]: (c["service"], c["name"]) for c in kanallar}
+    kan |= servis
     profil |= {c["id"]: {"s": c["service"], "h": c["name"], "u": c["avatar"]} for c in kanallar if c.get("avatar")}
     for durum, sart in (("scheduled", ""), ("error", ""), ("sent", ",dueAt:{start:$s}")):
         after = None
@@ -69,7 +82,7 @@ for o in gql("{account{organizations{id}}}")["account"]["organizations"]:
 if olc and not out:
     sys.exit("Hiç izlenme gelmedi; eski dosya korunuyor")
 G = {"zaman": simdi.isoformat(timespec="minutes"), "gonderi": sorted(out, key=lambda x: x["t"])} if olc else {k: eski[k] for k in ("zaman", "gonderi")}
-for x in tekrarlar(plan, G["gonderi"] + [x for x in plan if x["d"] == "sent"], (simdi - timedelta(days=30)).isoformat()):
+for x in tekrarlar(plan, G["gonderi"] + [x for x in plan if x["d"] == "sent"] + sayfadan(kan), (simdi - timedelta(days=30)).isoformat()):
     try:
         r = gql("mutation($i:DeletePostInput!){deletePost(input:$i){__typename ... on MutationError{message}}}", {"i": {"id": x["i"]}})["deletePost"]
     except SystemExit as e:  # silinemezse ölçüm yine kaydedilsin, bir sonraki çalışma yeniden dener
