@@ -7,7 +7,8 @@ TEK = (os.environ.get("HESAP_TEK") or "").removeprefix("Yenile: ").strip() or No
 TAM = TEK == "hepsi"  # elle başlatınca bütün hesaplar baştan okunur (yaklaşık 10 sent)
 TEK = None if TAM else TEK
 EL_HAK = 5  # düğmeyle günde en çok bu kadar Instagram okuması (tanesi 1 sentten az); ücretsiz Apify hakkı ay sonuna yetsin
-HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"}}
+HESAP = {"Ya Tutarsa": {"tiktok": "yatutarsa.ai", "youtube": "UCkpTrmyTlNqM8-gXJojWLYg"}, "Evin Sesi": {"tiktok": "evin.sesi"},
+         "Library of Why": {"youtube": "UC_I7BNZT_4lAdtovSSodULA"}}
 
 
 def yuva(z):
@@ -267,7 +268,7 @@ def tiktok(ad):
 
 
 def youtube(kanal, tt, eski):
-    akis = {}
+    akis, x = {}, ""
     try:
         x = urllib.request.urlopen(f"https://www.youtube.com/feeds/videos.xml?channel_id={kanal}", timeout=30).read().decode()
         akis = dict(re.findall(r"<yt:videoId>([^<]+)</yt:videoId>.*?<published>([^<]+)", x, re.S))
@@ -285,6 +286,7 @@ def youtube(kanal, tt, eski):
         y = g["id"][3:]
         # shortcut: akış yalnız son 15 videonun tarihini verir; TikTok'ta eşi de olmayan eski videoya bir yenisinin tarihi yazılır, kesin tarih için YouTube API
         son = g["t"] = datetime.fromisoformat(akis[y]).astimezone(TR).isoformat(timespec="minutes") if y in akis else zaman.get(c.get(g["id"])) or eski.get(g["id"], {}).get("t") or son
+        g["yatay"] = f"/shorts/{y}" not in x if y in akis else eski.get(g["id"], {}).get("yatay", False)
     return G, c
 
 
@@ -303,7 +305,7 @@ def main():
     for ad in HESAP if not TEK else {TEK} & set(HESAP):
         h, eski = HESAP[ad], {g["id"]: g for g in D.get(ad, {}).get("gonderi", [])}
         try:
-            tt = tiktok(h["tiktok"])
+            tt = tiktok(h["tiktok"]) if "tiktok" in h else []
             yt, c = youtube(h["youtube"], tt, eski) if "youtube" in h else ([], {})
             for s, G in (("tiktok", tt), ("youtube", yt)):
                 once = sum(g["s"] == s for g in eski.values())

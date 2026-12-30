@@ -17,6 +17,7 @@ ADRES = {
     "Esnaf Sokağı": {"Instagram": "https://www.instagram.com/esnafsokagi.ai/", "TikTok": "https://www.tiktok.com/@esnafsokagi.ai"},
     "Nur Yolu": {"Instagram": "https://www.instagram.com/nuryolutr/", "TikTok": "https://www.tiktok.com/@nuryolutr", "YouTube": "https://www.youtube.com/@nur_yolu_tr"},
     "Kıpır Kukla": {"YouTube": "https://www.youtube.com/channel/UC8biopJT6TIQX-6K_S_8Zew"},
+    "Library of Why": {"YouTube": "https://www.youtube.com/@libraryofwhychannel"},
     "Ya Tutarsa": {"Instagram": "https://www.instagram.com/ya.tutarsa.ai/", "TikTok": "https://www.tiktok.com/@yatutarsa.ai", "YouTube": "https://www.youtube.com/@YaTutarsaA%C4%B0"},
     "Evin Sesi": {"Instagram": "https://www.instagram.com/evin.sesi/", "TikTok": "https://www.tiktok.com/@evin.sesi"},
 }
@@ -73,7 +74,7 @@ def youtube_yatay(kanal):
 
 def hesap(ad, depo, gunde, satirlar, simdi, link=None, adres="", yatay=None):
     """satirlar: (başlık, durum, dosya, engel). durum: ISO saat (planlı) | 'p' (paylaşıldı) | 's' (sırada)."""
-    var = videolar(depo)
+    var = videolar(depo) if depo else set()
     # raw adresi dosyayı "octet-stream" verir: tıklayınca oynatmaz, iner
     inen = lambda f: {"d": f"https://raw.githubusercontent.com/SNEYVER42/{depo}/main/final/{quote(f)}"} if f in var else {}
     planli = sorted(({"b": b, "t": d, **inen(f)} for b, d, f, _ in satirlar if d not in ("p", "s")), key=lambda x: x["t"])
@@ -180,8 +181,15 @@ def topla(simdi):
         H.append(hesap("Kıpır Kukla", C, 1,
                        [(r[0], "p" if (d := durum(r[2], simdi)) not in ("p", "s") and d[:10] < simdi.isoformat()[:10] else d, r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
 
+    def why():
+        # Planlılar merkez-ek.json'dan (YouTube Studio okunamaz), çıkanlar acik.py'nin kanaldan okuduğu listeden
+        X = {x["y"]: (x["b"], x["t"], None, None) for x in json.load(open("merkez-ek.json", encoding="utf-8"))["why"]}
+        acik = json.load(open("izlenme_acik.json", encoding="utf-8")).get("Library of Why", {"gonderi": []})
+        X |= {g["id"][3:]: (g["m"], g["t"], None, None) for g in acik["gonderi"]}
+        H.append(hesap("Library of Why", None, 0, list(X.values()), simdi, adres="@libraryofwhychannel"))
+
     for f, adlar in ((insta, ("Merak Köşesi", "Bunu Biliyor musun", "Gizli Dosya")), (randomania, ("Randomania",)), (animasyon, ("Animasyon Tarih",)),
-                     (esnaf, ("Esnaf Sokağı",)), (nur_yolu, ("Nur Yolu",)), (kukla, ("Kıpır Kukla",))):
+                     (esnaf, ("Esnaf Sokağı",)), (nur_yolu, ("Nur Yolu",)), (kukla, ("Kıpır Kukla",)), (why, ("Library of Why",))):
         n = len(H)
         try:
             f()

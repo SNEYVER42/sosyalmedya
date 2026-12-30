@@ -309,7 +309,7 @@ function ekranVideo() {
   return `<div class="bas"><h1>Videolar</h1><small>${L.length} video</small></div>${suzgec(sz)}<div class="ark"><input class="ara" id="q" type="search" placeholder="Video ara" aria-label="Video ara" value="${esc(sz.q)}">${konuSec(sz)}</div>${sz.h && L.length && !kalanSay(sz.h) ? `<button class="dg a g" data-eh="${sz.h}">Telefonumdan video ekle</button>` : ''}` +
     (L.length ? `<div class="vg">${L.slice(0, sinir).map(v => vkart(v, sz.h)).join('')}</div>${L.length > sinir ? '<button class="dg c g" data-daha>Daha fazla göster</button>' : ''}` : `<div class="bos"><p>${sz.h && sz.d === 's' && !sz.q ? `${esc(H(sz.h).ad)} için depoda bekleyen video yok. Videoyu telefonundan seçip paylaşabilirsin.` : 'Aradığın gibi bir video yok.'}</p>${sz.h ? `<button class="dg a" data-eh="${sz.h}">Paylaşım ekle</button>` : ''}</div>`);
 }
-// Ana ekran: 10 hesap hep aynı sırada; her satırda bugünkü durumu tek cümleyle
+// Ana ekran: bütün hesaplar hep aynı sırada; her satırda bugünkü durumu tek cümleyle
 function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; en önemlisi başta
   const b = bugun(), L = [];
   for (const r of plan()) if (r.h === h) {

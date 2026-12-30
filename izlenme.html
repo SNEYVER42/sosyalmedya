@@ -77,7 +77,7 @@ function video(v,cok,once){const s=$('div','s'),sat=(a,x,c,p)=>s.append($('span'
  const l=$('p');const e=v.o||gom(v);if(e){const b=$('a','ind','▶ İzle');b.href=e;b.onclick=e=>{e.preventDefault();ac(v)};l.append(b)}
  if(v.i){const a=$('a','ind','⬇ İndir');a.href=v.i;l.append(a)}
  return $('article','v',onizleme(v),$('div','',$('h3','',v.b),$('p','',`${tar(v.t)} ${saat(v.t)}`+(once&&new Date(v.t)>new Date(once)?' · yeni video':'')),s,l))}
-const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18'};
+const RENK={'Ya Tutarsa':'#a84600','Evin Sesi':'#b3245c','Randomania':'#5b33b5','Merak Köşesi':'#0b6480','Esnaf Sokağı':'#2f6b2b','Gizli Dosya':'#3a3f4b','Animasyon Tarih':'#7d5210','Bunu Biliyor musun':'#1d5fc4','Nur Yolu':'#0f6e62','Kıpır Kukla':'#b82c18','Library of Why':'#1f5c46'};
 const foto=h=>{const f=$('span','pr',h.ad[0]);f.setAttribute('aria-hidden','true');if(h.profil){const i=$('img');i.alt='';i.src=h.profil;i.onerror=()=>i.remove();f.append(i)}return f};
 const kul=(h,a)=>{if(!h.kul)return null;const e=$(a?'a':'span','ku','@'+h.kul);if(a){e.href=h.url;e.target='_blank';e.rel='noopener'}return e};
 const tkl=h=>Object.values(h.takip||{}),tk=h=>tkl(h).length?topla(tkl(h)):null,tkok=x=>$('span','ok '+(x.f>0?'up':'down'),`${x.f>0?'▲ +':'▼ −'}${say(Math.abs(x.f))}`);

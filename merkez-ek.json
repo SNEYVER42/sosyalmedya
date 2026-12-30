@@ -1,5 +1,8 @@
 {
- "_": "merkez.py okur. dosya: yayın planında olmayan ama paylaşılabilir videolar (once: bu günden önce önerilmez). uzun: YouTube Studio'da planlı yatay bölümler.",
+ "_": "merkez.py okur. dosya: yayın planında olmayan ama paylaşılabilir videolar (once: bu günden önce önerilmez). uzun: YouTube Studio'da planlı yatay bölümler. why: Library of Why'ın YouTube Studio'da planlı videoları (y: video kimliği, b: başlık, t: yayın anı).",
+ "why": [
+  {"y": "a8x62RqOcBs", "b": "This Turtle Survived a Giant Bite", "t": "2026-12-30T17:00+03:00"}
+ ],
  "nur": {
   "dosya": [
    {

@@ -16,6 +16,7 @@ Tüm hesapların paylaşım durumu: https://sneyver42.github.io/sosyalmedya/
 - Haftalık özet: `izlenme.py` `haftalik()` her pazartesi bütün hesaplar ölçülünce `haftalik.json`'a ekler.
 - Son paylaşımlarda her hesabın altındaki durum satırı (`izlenme.html` `durum()`, veri `bugun.js`): takipçi, kalan video günü (10 günden azsa kırmızı), en çok artan video, son 3 günde çıkmayanlar.
 - Buffer'da olmayan hesaplar (Ya Tutarsa, Evin Sesi): TikTok ve YouTube'u `acik.py` herkese açık sayfadan günde iki kez okur (`izlenme_acik.json`, kapaklar `kapak/`). Instagram'ları Kıpır Kukla'nın Buffer'ından yalnız okunur; o hesaplara paylaşım planlanmaz.
+- Library of Why (yalnız YouTube, Buffer'da yok): çıkan videolar aynı yoldan kendiliğinden gelir. YouTube Studio'da yeni video planlanınca `merkez-ek.json` içindeki `why` listesine (y, b, t) ve `hesaplar.json`'daki "YouTube son gün"e yazılır.
 - Yeni hesap: `izlenme.py` içinde `KAYNAK` ve `planlar()`, hesabın deposuna `izlenme-topla.yml`.
 
 ## Hesap tablosu (hesaplar.json)
@@ -35,7 +36,7 @@ Bütün hesapların elle paylaşım paneli: https://sneyver42.github.io/sosyalme
 
 - `merkez/`: panel. `uygulama.js` ekranlar, `oku.mjs` herkese açık profil sayfası okuyucusu (sunucu da kullanır), `sw.js` çevrimdışı ve tarayıcı bildirimi.
 - `merkez.py`: video listesi, hangi hesapta ne zaman çıktı, metin, konu -> `merkez/veri.json`. `yayinla.yml` her saat üretir. `gercek()` plandaki niyeti yayında görülenle ve Buffer'ın hatalarıyla düzeltir, kısa hali `merkez/durum.json` olur (sunucu okur).
-- `merkez_kontrol.py`: 19 profilin son gönderileri -> `merkez-son.json`; panel "gerçekten yayınlandı mı" kontrolünü bununla da yapar.
+- `merkez_kontrol.py`: 20 profilin son gönderileri -> `merkez-son.json`; panel "gerçekten yayınlandı mı" kontrolünü bununla da yapar.
 - `merkez_kapak.py`: videodan 3 kare; kapaklar `merkez-kapak` dalında, yeni video gelince kendiliğinden üretilir.
 - `merkez-sunucu/`: Cloudflare Worker (paylasim-merkezi.sneyver42.workers.dev): ortak plan, tarayıcı bildirimi. 15 dakikada bir `turYap()`: profilleri metniyle okur, uygulama dışında paylaşılanı işaretler (bildirim gitmez), Buffer'dan çıkmayanı `yok-...` kaydına çevirir ("çıkmadı" bildirimi); 22:30'da günün özeti. `merkez-sunucu.yml` yayınlar (secret `CLOUDFLARE_API_TOKEN`). Panel anahtarının yalnız özeti `wrangler.toml`'da; anahtarın kendisi hiçbir depoda yok, kullanıcıdaki bağlantı linkindedir (kaybolursa yeni anahtar üretip özetini değiştir).
 - `merkez-android/`: Android uygulaması. `yap.sh` imzasız APK üretir; imza anahtarı hiçbir depoda yok (kullanıcıda). Yeni sürüm: `surum.txt`'yi artır, derle, imzala, `merkez/paylasim-merkezi.apk` olarak koy.

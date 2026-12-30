@@ -262,15 +262,17 @@ KAYNAK = [("Randomania", R, "izlenme_ham_randomania.json", None),
           ("Nur Yolu", "nur-yolu-videos", "izlenme_ham.json", None),
           ("Kıpır Kukla", "cocuk-shorts", "izlenme_ham.json", None),
           ("Ya Tutarsa", None, "izlenme_acik.json", None),  # TikTok ve YouTube'u acik.py ölçer, video dosyası depoda yok
-          ("Evin Sesi", None, "izlenme_acik.json", None)]
+          ("Evin Sesi", None, "izlenme_acik.json", None),
+          ("Library of Why", None, "izlenme_acik.json", None)]
 
 
 BOS_FOTO = "5dfe1d2f176914fd1445b63b0a9ed975"  # Buffer'ın fotoğrafsız hesap silueti
 
 
 def kullanici(ad):
-    """Instagram kullanıcı adı (ozet.py ADRES'ten); Instagram'ı olmayan hesapta None."""
-    return ADRES[ad].get("Instagram", "").strip("/").rsplit("/", 1)[-1] or None
+    """Instagram kullanıcı adı (ozet.py ADRES'ten), Instagram'ı yoksa YouTube @adı; o da bilinmiyorsa None."""
+    u = ADRES[ad].get("Instagram") or ADRES[ad]["YouTube"]
+    return None if "/channel/" in u else u.strip("/").rsplit("/", 1)[-1].lstrip("@")
 
 
 def profil_foto(ad, depo, dosya, kanal):
@@ -312,7 +314,7 @@ def main():
                 for g in ham["gonderi"]:
                     P[ad].setdefault(g["f"], {"b": kisa(g["m"]), "m": [], "g": []})["m"].append(g["m"])
                     g["y"] = g["id"][3:] if g["s"] == "youtube" else None
-                ig = ADRES[ad]["Instagram"].strip("/").rsplit("/", 1)[-1]
+                ig = kullanici(ad)
                 ham["gonderi"] += [g for g in json.loads(oku("cocuk-shorts", "paylasim/izlenme_ham.json"))["gonderi"] if g["s"] == "instagram" and g.get("h") == ig]
         except Exception as e:  # toplama henüz çalışmadıysa hesap atlanır, site yine yayınlanır
             print("veri yok:", ad, type(e).__name__)
@@ -400,7 +402,7 @@ def main():
                 k = re.search({"tiktok": r"(\d{17,})", "youtube": r"([\w-]{11})$", "instagram": r"(?:/reel/|/p/|^ig:)([\w-]+)"}[g["s"]], g.get("y") or g.get("l") or g["id"])
                 if k:
                     v.setdefault("no", {})[PL[g["s"]]] = [k[1], g["v"]]
-            if not depo:
+            if not depo and not any(g.get("yatay") for g in x["g"]):
                 v["dik"] = 1
             V.append(v)
         an = {"ig": max([*(x["z"] for x in canli.get("p", {}).values() if x["ad"] == ad), *(canli["g"][g["id"]][1] for g in G if g["s"] == "instagram" and g["id"] in canli.get("g", {}))], default=ham["zaman"]),  # Instagram ayrı saatte okunur, tek saat yazmak yanıltır

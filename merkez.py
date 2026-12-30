@@ -12,11 +12,12 @@ KISA = {R: "r", A: "a", E: "e", N: "n", C: "c"}
 # kimlik, ad, renk, önerilen saatler
 HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["18:30"]),
          ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["19:45"]),
-         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["19:00"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
+         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["19:00"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"]),
+         ("why", "Library of Why", "#1f5c46", ["17:00"])]
 EK = json.load(open("merkez-ek.json", encoding="utf-8"))
 HAZIR = json.load(open("merkez-metin.json", encoding="utf-8"))  # depolardan toplanan hazır metinler: r = randomania-videos dosyaları, evin/tutar = dosyası depoda olmayan bölümler
 KIM = {ad: i for i, ad, *_ in HESAP}
-YT = {"rnd": "UCEKdfXg502jHrDv2-zLQJlg", "nur": "UCWSRgxat2B2pbPDuRNvNqFg", "kukla": "UC8biopJT6TIQX-6K_S_8Zew", "tutar": "UCkpTrmyTlNqM8-gXJojWLYg"}
+YT = {"rnd": "UCEKdfXg502jHrDv2-zLQJlg", "nur": "UCWSRgxat2B2pbPDuRNvNqFg", "kukla": "UC8biopJT6TIQX-6K_S_8Zew", "tutar": "UCkpTrmyTlNqM8-gXJojWLYg", "why": "UC_I7BNZT_4lAdtovSSodULA"}
 GIZEM = r"rnd|zz|gece2|asansor|yanlis|gunluk|otobus|ikikapi|r_|v6_|v9_kripto|v9_gizem|v10_kar_|v10_otuz|v11_akil|v12_(kar_|kapi|kutular)|v13_(kedi_|asansor|koy|tren)|v14_|v15_|v16_|s(28|29|30|38|39|40)_"
 MERAK = r"s(06|27|31|32|33|34|35|36|37)_|v12_(yanki|mikrodalga|sessiz|mesaj|orbiter)|v10_internet"
 TARIH = r"v3_(kahve|cay)|v8_|v9_(tarih|sim|yumurta)|v11_|v13_(kola|anti|vene|kata)|sivlilik|s\d\d_"
@@ -211,6 +212,8 @@ def topla(simdi, izl, boyut):
         z = paket(oku(N, x["paket"]))
         v = V.setdefault(("", "y-" + x["y"]), {"id": "y-" + x["y"], "k": "Yayındakiler", "l": {"YouTube": "https://youtu.be/" + x["y"]}, "kp": x.get("kapak"), "h": {"nur": {"bf": {"YouTube": x["t"]}}}})
         v.update({"b": z["b"], "yb": z["b"], "m": {"": z["m"]}, "et": z["et"], "sy": z["sy"]})
+    for x in EK["why"]:  # YouTube Studio'da planlı; çıkanı izlenme.json zaten ekledi
+        V.setdefault(("", "y-" + x["y"]), {"id": "y-" + x["y"], "b": x["b"], "k": "Yayındakiler", "l": {"YouTube": "https://youtu.be/" + x["y"]}, "h": {"why": {"bf": {"YouTube": x["t"][:16]}}}, "m": {}})["yb"] = x["b"]
     for v in V.values():
         v["h"] = {h: {k: w for k, w in x.items() if w} for h, x in v["h"].items()}
     return list(V.values())
