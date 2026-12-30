@@ -150,6 +150,10 @@ def satir(depo, yol):
 
 def planlar():
     q = [(x["file"].rsplit("/", 1)[-1], [(x.get(k) or "").strip() for k in ("ig", "tt", "yt_title")]) for x in json.loads(oku(R, "queue.json"))]
+    var = {f for f, _ in q}
+    metin = {f: m.strip() for f, m in json.loads(oku(R, "paylasim/insta_metin.json")).items()}  # 27 Aralık'ta yenilenen açıklamalar: gönderi videosuna bununla bağlanır
+    q = [(f, m + [metin[f]] if f in metin else m) for f, m in q]
+    ek = {f: [m] for f, m in metin.items() if f not in var}
     P = {}
 
     def ekle(ad, f, b, m=(), g=()):
@@ -158,10 +162,10 @@ def planlar():
     for r in satir(R, "paylasim/plan.csv"):
         for i, ad in ((2, "Merak Köşesi"), (3, "Bunu Biliyor musun"), (4, "Gizli Dosya")):
             if len(r) > 4:
-                ekle(ad, r[1], r[0], [y for f, m in q if f == r[1] for y in m], [r[i].strip()])
+                ekle(ad, r[1], r[0], [y for f, m in q if f == r[1] for y in m] + ek.get(r[1], []), [r[i].strip()])
     for r in satir(R, "paylasim/randomania.csv"):
         if len(r) > 3:
-            ekle("Randomania", r[1], r[2], [y for f, m in q if f == r[1] for y in m], [r[3].strip()])
+            ekle("Randomania", r[1], r[2], [y for f, m in q if f == r[1] for y in m] + ek.get(r[1], []), [r[3].strip()])
     for f, m in q:
         if f not in P["Randomania"]:
             ekle("Randomania", f, (m[2] or m[0]).split("\n")[0].replace("#shorts", "").strip(), m)
