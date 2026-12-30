@@ -289,16 +289,17 @@ def gercek(V, S, izl, ham, simdi):
                 v["h"].setdefault(h, {}).get("p", {}).pop(s, None)
                 if "daily posting limit" not in x["n"] and x["t"] > (simdi - timedelta(days=3)).isoformat():  # günlük sınıra takılanı planlayıcı kendisi yeniden koyar
                     v["h"][h].setdefault("ht", {})[s] = [x["t"][:16], x["n"]]
-            bk.append([v["id"], h, s, x["t"][:16], x["d"], x.get("n", "")])
+            bk.append([v["id"], h, s, x["t"][:16], x["d"], x.get("n", ""), z])
         kopuk += [[h, s] for s, x in son.items() if "authorization" in x.get("n", "")]
     var = {tuple(x[:3]) for x in bk}
-    bk += [[v["id"], h, s, t, "scheduled", ""] for v in V for h, y in v["h"].items() for s, t in y.get("bf", {}).items() if (v["id"], h, s) not in var]  # YouTube Studio'da planlı olanlar
+    bz = {KIM[ad]: z for ad, (_, z) in ham.items() if ad != "Nur Yolu"}  # Buffer listesi ne zaman okundu: gönderinin saatinden eskiyse "çıkmadı" denmez
+    bk += [[v["id"], h, s, t, "scheduled", "", bz.get(h, "")] for v in V for h, y in v["h"].items() for s, t in y.get("bf", {}).items() if (v["id"], h, s) not in var]  # YouTube Studio'da planlı olanlar
     a, b = (simdi - timedelta(hours=30)).isoformat(), (simdi + timedelta(hours=30)).isoformat()
     bk = sorted((x for x in bk if a < x[3] < b), key=lambda x: x[3])
     for v in V:
         v["h"] = {h: {k: w for k, w in x.items() if w} for h, x in v["h"].items()}
     kisa = {x[0] for x in bk}
-    return kopuk, {"z": simdi.isoformat(timespec="minutes"), "h": {i: {"ad": ad, "p": ADRES[ad], **({"yt": YT[i]} if i in YT else {})} for i, ad, *_ in HESAP}, "bk": bk,
+    return kopuk, {"z": simdi.isoformat(timespec="minutes"), "h": {i: {"ad": ad, "p": ADRES[ad], **({"yt": YT[i]} if i in YT else {})} for i, ad, *_ in HESAP}, "bk": bk, "bz": bz,
                    "v": {v["id"]: {k: v[k] for k in ("b", "u", "m", "mh", "yb") if k in v} for v in V if v["id"] in kisa},
                    "cik": [[v["id"], h, s, v["b"], v.get("iz", {}).get(h, 0) if min(y["p"].values()) == bugun else 0] for v in V for h, y in v["h"].items() for s, g in y.get("p", {}).items() if g == bugun]}
 
@@ -334,7 +335,7 @@ def main():
     foto = {k["ad"]: k["profil"] for k in izl["kanallar"]}
     takip = json.load(open("takipci.json", encoding="utf-8")) if os.path.exists("takipci.json") else {}
     H = [{"id": i, "ad": ad, "renk": r, "saat": s, "foto": foto.get(ad), "p": ADRES[ad], "gun": 1, "tk": {s: [g[max(g)], max(g)[:10] + ("T20:00+03:00" if max(g)[10:] else "T07:00+03:00")] for s, g in takip.get(ad, {}).items() if g}, **({"yt": YT[i]} if i in YT else {})} for i, ad, r, s in HESAP]
-    json.dump({"z": simdi.isoformat(timespec="minutes"), "hesaplar": H, "videolar": V, "son": S, "kopuk": kopuk, "apk": int(open("merkez-android/surum.txt").read()), "hazir": {h: HAZIR[h] for h in ("evin", "tutar")}}, open("merkez-veri.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"z": simdi.isoformat(timespec="minutes"), "hesaplar": H, "videolar": V, "son": S, "bz": D["bz"], "kopuk": kopuk, "apk": int(open("merkez-android/surum.txt").read()), "hazir": {h: HAZIR[h] for h in ("evin", "tutar")}}, open("merkez-veri.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for h in H:
         X = [v["h"][h["id"]] for v in V if h["id"] in v["h"]]
         print(h["ad"], "| video", len(X), "| paylaşılan", sum(bool(x.get("p")) for x in X), "| Buffer'da", sum(bool(x.get("bf")) for x in X))
@@ -346,6 +347,7 @@ _x = lambda f, d, t="2026-12-26T20:30+03:00", n="": {"d": d, "s": "instagram", "
 _k, _d = gercek(_V, {"nur": {"Instagram": [["2026-12-26T19:00", "u", "ikinci  METİN!"]]}}, {"kanallar": []}, {"Nur Yolu": ([_x("a", "error", n="lost authorization"), _x("b", "scheduled", "2026-12-27T20:30+03:00")], "2026-12-26T21:00+03:00")}, datetime(2026, 12, 26, 22, tzinfo=TR))
 assert _k == [["nur", "Instagram"]] and _V[0]["h"]["nur"] == {"ht": {"Instagram": ["2026-12-26T20:30", "lost authorization"]}}  # çıkmayan video paylaşılmış sayılmaz
 assert _V[1]["h"]["nur"] == {"p": {"Instagram": "2026-12-26"}} and _V[2]["h"]["nur"] == {} and _d["cik"] == [["b", "nur", "Instagram", "b", 0]]  # elle çıkan tanınır, Buffer'dan silinen geri alınır
+assert _d["bz"] == {} and all(len(x) == 7 for x in _d["bk"])
 assert kategori(R, "zincir_ada.mp4") == "Zincir sorun" and kategori(R, "rnd7_dugme.mp4") == "Gizem" and kategori(R, "v7_bal.mp4") == "Merak edilenler" and kategori(R, "s22_kosta_rika_kureleri.mp4") == "Tarih ve yerler"
 assert paket("## Başlık (TR)\nA | B\n\nEski\n\n## Açıklama (TR)\nbir\n\niki\n\n## Etiketler (x)\na, b\n") == {"b": "A | B", "m": "bir\n\niki", "et": "a, b"}
 assert paket("**Türkçe başlık:**\n\n```\nX\n```\n\n**Türkçe açıklama:**\n\n```\nY\n```\n") == {"b": "X", "m": "Y"}

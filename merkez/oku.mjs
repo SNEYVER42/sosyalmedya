@@ -26,5 +26,7 @@ export const OLC = {
 // Yayındaki metin plandaki metnin aynısı mı? Boşluk, noktalama ve emoji farkı sayılmaz; kısa metin birebir, uzun metin ilk 40 harfiyle karşılaştırılır (Python eşi: merkez_kontrol.py ayni).
 const oz = s => String(s ?? '').replace(/#shorts/gi, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').slice(0, 40);
 export const ayni = (a, b) => { a = oz(a); b = oz(b); return a.length > 5 && a === b; };
+// Buffer listesi (z) gönderinin saatinden (t) önce okunduysa plan o arada değişmiş olabilir: "çıkmadı" denmez, yeni liste beklenir.
+export const eskiListe = (z, t) => !!z && Date.parse(z) < t;
 // Bildirim başlığı. yk: Buffer'dan çıkmamış video (Buffer'ın hata yazısı ya da boş), oz: günün özeti
 export const bildirim = r => r.oz ? r.ha : r.yk !== undefined ? `${r.ha}: ${r.p.join(', ')} çıkmadı` : `${r.ha}: paylaşım zamanı`;

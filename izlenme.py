@@ -59,11 +59,13 @@ def o_gun(p, t):
 def grupla(gonderi, plan, pencere=35):
     """Aynı videonun farklı platformlardaki gönderilerini tek gruba toplar: önce dosya, sonra `pencere` dakikalık yakınlık, sonra gün."""
     tek, G, kalan = len({g["s"] for g in gonderi}) == 1, [], []
+    dosya = {id(g): None if g.get("uzun") else bul(g, plan, tek) for g in gonderi}
+    metin = {g["m"][:40]: dosya[id(g)] for g in gonderi if len(g["m"]) > 15 and dosya[id(g)]}  # elle paylaşılanda dosya adı yoktur: aynı metinli gönderinin dosyası alınır
     for g in gonderi:
         if g.get("uzun"):  # yatay bölüm, adı benzeyen Shorts ile birleşmesin
             G.append({"f": None, "g": [g]})
             continue
-        f = bul(g, plan, tek)
+        f = dosya[id(g)] or metin.get(g["m"][:40])
         h = f and next((x for x in G if x["f"] == f), None)
         if h:
             h["g"].append(g)

@@ -1,6 +1,6 @@
 // Paylaşım Merkezi sunucusu: ortak plan (telefon, PC), saatinde bildirim, "yayınlandı mı" kontrolü, çıkmayan video uyarısı, 22:30 özeti. Hesap şifresi ya da platform anahtarı tutmaz.
 import { DurableObject } from 'cloudflare:workers';
-import { ADRES, OKU, ayni, bildirim } from '../merkez/oku.mjs';
+import { ADRES, OKU, ayni, bildirim, eskiListe } from '../merkez/oku.mjs';
 
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const json = (x, s = 200) => new Response(JSON.stringify(x), { status: s, headers: { 'content-type': 'application/json' } });
@@ -140,7 +140,7 @@ export class Plan extends DurableObject {
       return P.get(k);
     };
     const yakin = this.plan().filter(r => r.t < an + 25 * DK && r.t > an - 12 * SA);
-    const bk = D.bk.map(([v, h, p, t, d, n]) => ({ v, h, p, t: Date.parse(t + ':00+03:00'), d, n, k: `${v}|${h}|${p}|${t}` })).filter(x => x.d !== 'sent' && x.t < an - 15 * DK && x.t > an - 24 * SA && !(this.sql.exec('select n from bak where k=?', x.k).toArray()[0]?.n < 0));
+    const bk = D.bk.map(([v, h, p, t, d, n, z]) => ({ v, h, p, t: Date.parse(t + ':00+03:00'), d, n, z, k: `${v}|${h}|${p}|${t}` })).filter(x => x.d !== 'sent' && (x.d === 'error' || !eskiListe(x.z, x.t)) && x.t < an - 15 * DK && x.t > an - 24 * SA && !(this.sql.exec('select n from bak where k=?', x.k).toArray()[0]?.n < 0));
     await Promise.all([...yakin.flatMap(r => r.p.filter(p => !r.y?.[p] || r.y[p].d === 'g').map(p => oku(r.h, p))), ...bk.map(x => oku(x.h, x.p))]);
 
     const kul = new Set(this.hepsi("where id<>'ayar'").flatMap(r => Object.values(r.y || {}).map(y => y.u).filter(Boolean))), ayniMi = (m, yb, p, x) => ayni(m, x[2]) || p === 'YouTube' && ayni(yb, x[2]), yaz = [];
@@ -155,6 +155,9 @@ export class Plan extends DurableObject {
     }
 
     const N = this.hepsi("where id<>'ayar'");
+    // Yanlış uyarı: Buffer listesi uyarıdan sonra yenilendi ve video artık orada yok (plan değişmiş) ya da çıkmış
+    for (const r of N) if (r.id.startsWith('yok-') && !bitti(r) && !Object.keys(r.y || {}).length && r.t > an - 24 * SA && !eskiListe(D.bz?.[r.h] || '2000-01-01', r.t) &&
+      !D.bk.some(([v, h, p, , d]) => v === r.v && h === r.h && r.p.includes(p) && d !== 'sent')) yaz.push({ ...r, sil: 1, z: Math.max(an, r.z + 1) });
     for (const e of bk) {
       const L = await oku(e.h, e.p), v = D.v[e.v]; if (!v || !L.length) continue;   // sayfa okunamadıysa bilinmiyor demektir, uyarı yok
       const m = metin({ ...v.m, ...v.mh?.[e.h] }, e.p), x = L.find(x => ayniMi(m, v.yb || v.b, e.p, x) && x[0] * 1000 > e.t - 36 * SA) || e.d !== 'error' && L.find(x => !kul.has(x[1]) && Math.abs(x[0] * 1000 - e.t) < 12 * DK);
