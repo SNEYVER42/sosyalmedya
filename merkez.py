@@ -12,7 +12,7 @@ KISA = {R: "r", A: "a", E: "e", N: "n", C: "c"}
 # kimlik, ad, renk, önerilen saatler
 HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["18:30"]),
          ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["19:45"]),
-         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["18:30"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
+         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["19:00"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"])]
 EK = json.load(open("merkez-ek.json", encoding="utf-8"))
 HAZIR = json.load(open("merkez-metin.json", encoding="utf-8"))  # depolardan toplanan hazır metinler: r = randomania-videos dosyaları, evin/tutar = dosyası depoda olmayan bölümler
 KIM = {ad: i for i, ad, *_ in HESAP}
@@ -182,7 +182,9 @@ def topla(simdi, izl, boyut):
         if r[1] in var[C]:
             v = video(C, r[1], r[0]); x = m.get(r[1], {})
             v["m"][""] = x.get("metin") or r[0]; v["yb"] = r[0]; v["kz"] = x.get("kapak_ms", 0) / 1000
-            durum(v, "kukla", tarih(r[2], simdi) or (r[2] if r[2].startswith("payl") else ""), ["YouTube"])
+            durum(v, "kukla", r[2] if r[2].startswith("payl") else "", ["YouTube"])
+            if (g := tarih(r[2], simdi)) and g[:10] >= an[:10]:  # 30 Aralık'tan beri kullanıcı elle paylaşır
+                v["h"].setdefault("kukla", {"p": {}, "bf": {}})["el"] = {"YouTube": g[:16]}
     # Platformlardan ölçülen gerçek paylaşımlar plan dosyalarını düzeltir: elle paylaşılan eklenir, çıkmamış olan geri alınır
     dosya = {v["u"]: v for v in V.values()}
     for k in izl["kanallar"]:

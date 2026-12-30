@@ -36,8 +36,8 @@ def videolar(depo):
 
 
 def tarih(durum, simdi):
-    """'25 Ara 21:25 planlı' -> ISO saat; planlı değilse None."""
-    m = re.match(r"(\d+) (\S+) (\d\d):(\d\d) planlı", durum)
+    """'25 Ara 21:25 planlı' (ya da "elle") -> ISO saat; planlı değilse None."""
+    m = re.match(r"(\d+) (\S+) (\d\d):(\d\d) (?:planlı|elle)", durum)
     if not m:
         return None
     ay = AYLAR.index(m[2]) + 1
@@ -178,7 +178,7 @@ def topla(simdi):
         var_c = videolar(C)
         satir = list(csv.reader(oku(C, "paylasim/plan.csv").splitlines()))[1:]
         H.append(hesap("Kıpır Kukla", C, 1,
-                       [(r[0], durum(r[2], simdi), r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
+                       [(r[0], "p" if (d := durum(r[2], simdi)) not in ("p", "s") and d[:10] < simdi.isoformat()[:10] else d, r[1], None if r[1] in var_c else "yayın klasöründe video dosyası yok") for r in satir if r], simdi, adres="YouTube Shorts"))
 
     for f, adlar in ((insta, ("Merak Köşesi", "Bunu Biliyor musun", "Gizli Dosya")), (randomania, ("Randomania",)), (animasyon, ("Animasyon Tarih",)),
                      (esnaf, ("Esnaf Sokağı",)), (nur_yolu, ("Nur Yolu",)), (kukla, ("Kıpır Kukla",))):
@@ -196,15 +196,14 @@ def topla(simdi):
     return {"guncelleme": simdi.isoformat(timespec="minutes"), "hesaplar": H}
 
 
-# Nur Yolu yok: üç platformu da kullanıcı kendisi paylaşır (29 Aralık 2026)
+# Nur Yolu ve Kıpır Kukla yok: kullanıcı kendisi paylaşır (29 ve 30 Aralık 2026)
 # hesap: (depo, planlayan iş akışı, topla.py'nin çıktısı, dosyada birden çok hesap varsa Buffer kanalı)
 OTO = {"Randomania": ("randomania-videos", "randomania-plan.yml", "izlenme_ham_randomania.json", None),
        "Merak Köşesi": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1652f05ead0a865d4062ac"),
        "Bunu Biliyor musun": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b16533b5ead0a865d4064c9"),
        "Gizli Dosya": ("randomania-videos", "insta-plan.yml", "izlenme_ham_insta.json", "6b1653855ead0a865d40671a"),
        "Animasyon Tarih": ("animasyontarih-videos", "insta-plan.yml", "izlenme_ham.json", None),
-       "Esnaf Sokağı": ("SNEYVER42-esnaf-sokagi", "paylas.yml", "izlenme_ham.json", None),
-       "Kıpır Kukla": ("cocuk-shorts", "paylas.yml", "izlenme_ham.json", None)}
+       "Esnaf Sokağı": ("SNEYVER42-esnaf-sokagi", "paylas.yml", "izlenme_ham.json", None)}
 
 
 def araliksiz(ileri, bugun):
