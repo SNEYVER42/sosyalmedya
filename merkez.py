@@ -12,7 +12,7 @@ KISA = {R: "r", A: "a", E: "e", N: "n", C: "c"}
 # kimlik, ad, renk, önerilen saatler
 HESAP = [("merak", "Merak Köşesi", "#0f8b8d", ["19:30"]), ("bunu", "Bunu Biliyor musun", "#7b3fa0", ["20:15"]), ("gizli", "Gizli Dosya", "#b3202c", ["18:30"]),
          ("rnd", "Randomania", "#0092c7", ["20:30"]), ("anim", "Animasyon Tarih", "#a8651c", ["19:00"]), ("esnaf", "Esnaf Sokağı", "#c4511b", ["19:45"]),
-         ("nur", "Nur Yolu", "#2f7d4f", ["20:15"]), ("kukla", "Kıpır Kukla", "#d6336c", ["19:00"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"]),
+         ("nur", "Nur Yolu", "#2f7d4f", ["09:00", "13:00", "19:30"]), ("kukla", "Kıpır Kukla", "#d6336c", ["19:00"]), ("tutar", "Ya Tutarsa", "#8a6d00", ["20:00"]), ("evin", "Evin Sesi", "#4a5fc1", ["19:15"]),
          ("why", "Library of Why", "#1f5c46", ["17:00"])]
 EK = json.load(open("merkez-ek.json", encoding="utf-8"))
 HAZIR = json.load(open("merkez-metin.json", encoding="utf-8"))  # depolardan toplanan hazır metinler: r = randomania-videos dosyaları, evin/tutar = dosyası depoda olmayan bölümler
@@ -161,12 +161,11 @@ def topla(simdi, izl, boyut):
             if x.get("instagram", "") < "2026-12-29":  # 29 Aralık'tan beri Instagram'ı kullanıcı elle paylaşır: çıktığı ancak yayında görülünce işaretlenir
                 durum(v, "nur", x.get("instagram"), ["Instagram"])
             elif x["instagram"][:10] >= an[:10]:
-                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16], **({"TikTok": x["tiktok"][:16], "YouTube": x["instagram"][:16]} if x.get("elle") and x.get("tiktok") else {})}
+                v["h"].setdefault("nur", {"p": {}, "bf": {}})["el"] = {"Instagram": x["instagram"][:16], **({"TikTok": x["tiktok"][:16]} if x.get("elle") and x.get("tiktok") else {})}
             if not x.get("elle"):
                 durum(v, "nur", x.get("tiktok"), ["TikTok"])
             z = pk.get(v["b"], {}); y = EK["nur"]["yt_saat"].get(x["dosya"]) or z.get("t") or x.get("instagram")
-            if not x.get("elle"):  # sabah serisi YouTube'a yüklenmedi, üç platformu da kullanıcı paylaşır
-                durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı
+            durum(v, "nur", y and y[:16] + ":00+03:00", ["YouTube"])  # YouTube Studio'da planlı (gerçek saatler merkez-ek.json yt_saat)
             v.update({k: z[k] for k in ("et", "sy") if k in z})
             if x["dosya"] in el:
                 g, m = el[x["dosya"]]

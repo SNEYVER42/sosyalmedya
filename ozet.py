@@ -171,7 +171,7 @@ def topla(simdi):
         satir += [(f"{b} (yatay)", t, None, None) for b, t in yatay.values()]
         bilinen = {p.get(k) for p in plan for k in ("dosya", "eski")}
         satir += [(f, "s", f, None) for f in sorted(videolar(N)) if f.endswith(".mp4") and f not in bilinen]
-        H.append(hesap("Nur Yolu", N, 1, satir, simdi, None, "@nuryolutr", yatay))
+        H.append(hesap("Nur Yolu", N, 3, satir, simdi, None, "@nuryolutr", yatay))
         H[-1]["tiktok"] = tiktok_elle(N, "tanitim/tiktok-elle.md", simdi)
 
     def kukla():
