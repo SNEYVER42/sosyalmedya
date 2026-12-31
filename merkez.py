@@ -284,7 +284,9 @@ def gercek(V, S, izl, ham, simdi):
             if x["d"] == "sent":
                 yayinda(v, h, s, gunu(x["t"]))
             elif x["d"] == "scheduled" and (v["id"], h, s) not in cikti:
-                v["h"].setdefault(h, {}).setdefault("p" if x["t"] < simdi.isoformat() else "bf", {})[s] = x["t"][:10 if x["t"] < simdi.isoformat() else 16]
+                y, eski = v["h"].setdefault(h, {}), x["t"][:10] < bugun  # saati bugün geçen "çıktı" sayılmaz, sonucu beklenir (31 Aralık: Svalbard çıkmadan yeşil yandı)
+                y.get("p", {}).pop(s, None)  # öbür platformda paylaşılmış olması burada çıktığını göstermez
+                y.setdefault("p" if eski else "bf", {})[s] = x["t"][:10 if eski else 16]
             elif x["d"] == "error" and (v["id"], h, s) not in cikti:
                 v["h"].setdefault(h, {}).get("p", {}).pop(s, None)
                 if "daily posting limit" not in x["n"] and x["t"] > (simdi - timedelta(days=3)).isoformat():  # günlük sınıra takılanı planlayıcı kendisi yeniden koyar
@@ -347,6 +349,9 @@ _x = lambda f, d, t="2026-12-26T20:30+03:00", n="": {"d": d, "s": "instagram", "
 _k, _d = gercek(_V, {"nur": {"Instagram": [["2026-12-26T19:00", "u", "ikinci  METİN!"]]}}, {"kanallar": []}, {"Nur Yolu": ([_x("a", "error", n="lost authorization"), _x("b", "scheduled", "2026-12-27T20:30+03:00")], "2026-12-26T21:00+03:00")}, datetime(2026, 12, 26, 22, tzinfo=TR))
 assert _k == [["nur", "Instagram"]] and _V[0]["h"]["nur"] == {"ht": {"Instagram": ["2026-12-26T20:30", "lost authorization"]}}  # çıkmayan video paylaşılmış sayılmaz
 assert _V[1]["h"]["nur"] == {"p": {"Instagram": "2026-12-26"}} and _V[2]["h"]["nur"] == {} and _d["cik"] == [["b", "nur", "Instagram", "b", 0]]  # elle çıkan tanınır, Buffer'dan silinen geri alınır
+_W = [{"id": "w", "b": "w", "u": f"x/{n}.mp4", "m": {"": ""}, "h": {"rnd": {"p": {"YouTube": "2026-12-26"}}}} for n in ("w1", "w2")]
+gercek(_W, {}, {"kanallar": []}, {"Randomania": ([{"s": "youtube", "h": "", "t": f"2026-12-{g}T20:00+03:00", "d": "scheduled", "f": f, "m": "", "i": ""} for f, g in (("w1.mp4", 26), ("w2.mp4", 28))], "2026-12-26T19:00+03:00")}, datetime(2026, 12, 26, 22, tzinfo=TR))
+assert [w["h"]["rnd"] for w in _W] == [{"bf": {"YouTube": "2026-12-26T20:00"}}, {"bf": {"YouTube": "2026-12-28T20:00"}}], _W  # saati geçen de ileri tarihli de "çıktı" değil
 assert _d["bz"] == {} and all(len(x) == 7 for x in _d["bk"])
 assert kategori(R, "zincir_ada.mp4") == "Zincir sorun" and kategori(R, "rnd7_dugme.mp4") == "Gizem" and kategori(R, "v7_bal.mp4") == "Merak edilenler" and kategori(R, "s22_kosta_rika_kureleri.mp4") == "Tarih ve yerler"
 assert paket("## Başlık (TR)\nA | B\n\nEski\n\n## Açıklama (TR)\nbir\n\niki\n\n## Etiketler (x)\na, b\n") == {"b": "A | B", "m": "bir\n\niki", "et": "a, b"}
