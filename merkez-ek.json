@@ -1,7 +1,13 @@
 {
  "_": "merkez.py okur. dosya: yayın planında olmayan ama paylaşılabilir videolar (once: bu günden önce önerilmez). uzun: YouTube Studio'da planlı yatay bölümler. why: Library of Why'ın YouTube Studio'da planlı videoları (y: video kimliği, b: başlık, t: yayın anı).",
  "why": [
-  {"y": "a8x62RqOcBs", "b": "This Turtle Survived a Giant Bite", "t": "2026-12-30T17:00+03:00"}
+  {"y": "a8x62RqOcBs", "b": "This Turtle Survived a Giant Bite", "t": "2026-12-30T17:00+03:00"},
+  {"y": "rwrxBdxJut0", "b": "Can You Find All 7 Crocs?", "t": "2026-12-31T17:00+03:00"},
+  {"y": "G5Alcnkrzng", "b": "Something Bit This 9-Foot Terror Bird", "t": "2026-12-31T23:00+03:00"},
+  {"y": "_89C2E7CeDc", "b": "How Long Would You Last in This Swamp?", "t": "2027-01-01T17:00+03:00"},
+  {"y": "_wrG1CZbarQ", "b": "This Croc Got So Heavy It Changed Its Skeleton", "t": "2027-01-01T23:00+03:00"},
+  {"y": "vDdhwnzCgZg", "b": "Why the Giant Crocs of the Amazon Disappeared", "t": "2027-01-02T17:00+03:00"},
+  {"y": "3bSxLgVdKo4", "b": "The Bite Marks Were Too Small", "t": "2027-01-02T23:00+03:00"}
  ],
  "nur": {
   "dosya": [
