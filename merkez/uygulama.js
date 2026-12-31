@@ -314,16 +314,17 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
   const b = bugun(), L = [];
   for (const r of plan()) if (r.h === h) {
     const g = gs(r.t);
-    if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? 'Şimdi paylaş' : `${ss(r.t)} elle paylaşılacak`, r.b, r, V(r.v)]);
+    if (!bitti(r) && (g === b || r.t < Date.now() && r.t > Date.now() - 2 * GUN)) L.push(r.p.some(p => r.y[p]?.d === 'g') ? [0, 's', 'Kontrol ediliyor', r.b, r, V(r.v)] : r.yk !== undefined ? [0, 'k', `${r.p.join(', ')} çıkmadı`, r.b, r, V(r.v)] : [r.t <= Date.now() ? 0 : 1, r.t <= Date.now() ? 'k' : 'l', r.t <= Date.now() ? r.p[1] ? 'Şimdi paylaş' : `${r.p[0]}: şimdi paylaş` : r.p[1] ? `${ss(r.t)} elle paylaşılacak` : `${ss(r.t)} ${r.p[0]} elle`, r.b, r, V(r.v)]);
     else if (bitti(r) && r.p.some(p => (r.y[p].t ? pg(r.y[p].t) : g) === b)) L.push([3, 'p', 'Çıktı', r.b, r, V(r.v)]);
   }
-  for (const v of D.videolar) if (v.h[h] && !L.some(x => x[5] === v)) {
-    const y = yer(v, h), [p, x] = Object.entries(y.bf).filter(([, t]) => t.slice(0, 10) === b).sort((a, c) => a[1].localeCompare(c[1]))[0] || [], cik = Object.values(y.p).includes(b);
+  const kayitli = L.slice();
+  for (const v of D.videolar) if (v.h[h]) {   // Randomania'da aynı videonun YouTube'u elle, öbürleri otomatik
+    const kpl = kayitli.filter(x => x[5] === v).flatMap(x => x[4].p), y = yer(v, h), [p, x] = Object.entries(y.bf).filter(([k, t]) => t.slice(0, 10) === b && !kpl.includes(k)).sort((a, c) => a[1].localeCompare(c[1]))[0] || [], cik = Object.values(y.p).includes(b);
     const bekle = eskiListe(D.bz?.[h], new Date(x).getTime());   // liste eski: plan değişmiş olabilir, kırmızı yanmaz
-    if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : !bekle && BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, bekle ? Infinity : new Date(x).getTime()]); else if (cik) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
+    if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : !bekle && BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, bekle ? Infinity : new Date(x).getTime()]); else if (cik && !kayitli.some(x => x[5] === v && x[1] === 'p')) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
   const sen = elleKalan(h).filter(p => !L.some(x => x[4]?.p.includes(p) && !bitti(x[4])));
-  if (sen.length) L.push([1, 'l', `${sen.join(', ')} elle paylaşılacak`, L.find(x => x[1] === 'p')?.[3] || 'Bugünün videosu', null, null]);
+  if (sen.length) L.push([1, 'l', `${sen.join(', ')} elle paylaşılacak`, L.find(x => x[1] === 'p' || x[1] === 'b')?.[3] || 'Bugünün videosu', null, null]);
   L.sort((x, y) => x[0] - y[0]);
   return L.filter((x, i) => x[1] !== 'p' || L.findIndex(y => y[1] === 'p' && y[3] === x[3]) === i);   // Instagram ve TikTok ayrı kayıtsa aynı video bir kez yazılır
 }
@@ -419,7 +420,7 @@ function duzenle(r, yeni) {
   const hp = Object.keys(H(r.h).p); let mp = '';
   const oku = () => { const g = $('#f_g')?.value, s = saatCoz($('#f_s')?.value), m = $('#f_m'); if (g && s) r.t = an(g, s); if (m) { if (mp && m.value === (r.m[''] ?? '')) delete r.m[mp]; else r.m[mp] = m.value; } const b = $('#f_b'); if (b) r.yb = b.value; const ad = $('#f_ad'); if (ad) r.b = ad.value.trim() || 'Kendi videom'; };
   (function form() {
-    const v = V(r.v), y = v && yer(v, r.h), cik = v ? hp.filter(p => p in y.p) : [], dis = v ? baska(v, r.h) : [], bf = v && Object.values(y.bf)[0];
+    const v = V(r.v), y = v && yer(v, r.h), cik = v ? hp.filter(p => p in y.p) : [], dis = v ? baska(v, r.h) : [], bf = v && r.p.map(p => y.bf[p]).find(Boolean);
     ac(bas(yeni ? 'Plana ekle' : 'Paylaşımı düzenle') +
       `<div class="hed">${kp(r.v, r.kz)}<div style="flex:1;min-width:0"><b>${esc(r.b)}</b><span class="hs">${yz(r.h, 'm')}<span>${esc(r.ha)}</span></span></div><button class="dg c" data-degis>Değiştir</button></div>` +
       (yeni && cik.length ? `<div class="not"><b>Bu video ${esc(r.ha)} hesabında daha önce çıktı</b>${cik.map(p => `${p} ${kisa(y.p[p])}`).join(', ')}</div>` : bf ? `<div class="not"><b>Bu video Buffer’da da planlı</b>${kisa(bf)} ${bf.slice(11, 16)} için. İki kez çıkmasın.</div>` : yeni && dis.length ? `<div class="not m">${dis.map(x => esc(H(x).ad)).join(', ')} hesabında çıkmıştı. Aynı video ikinci hesapta genelde az izleniyor.</div>` : '') +

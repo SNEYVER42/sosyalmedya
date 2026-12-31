@@ -118,7 +118,12 @@ def topla(simdi, izl, boyut):
             v["m"].setdefault("", yazi(r[1], v["b"]))
             g = tarih(r[3], simdi)
             durum(v, "rnd", g or (r[3] if r[3].startswith("payl") else ""), ["Instagram", "TikTok"])
-            durum(v, "rnd", g and g[:11] + "20:00:00+03:00" or (r[3] if r[3].startswith("payl") else ""), ["YouTube"])  # YouTube her gün 20:00 (randomania_plan.py)
+            # 31 Aralık'tan beri YouTube'u kullanıcı elle paylaşır: her gün Instagram ve TikTok'takiyle aynı video. Gece planlayıcısı satırı "paylaşıldı" yapınca kart 05:00'e kadar kalır.
+            e = r[3].startswith("payl") and tarih(r[3].replace("paylaşıldı ", "") + " 20:00 planlı", simdi)
+            if r[3].startswith("payl") and (not e or e[:10] < "2026-12-31"):
+                durum(v, "rnd", r[3], ["YouTube"])
+            elif (e and e[:10] >= "2027" or g) and (e or g)[:10] >= gunu(an):
+                v["h"]["rnd"]["el"] = {"YouTube": (e or g)[:16]}
             if m := re.match(r"elle paylaşılacak \((\d+ \S+)\)", r[3]):
                 elle[tarih(m[1] + " 12:00 planlı", simdi)[:10]] = v
             x = q.get(r[1], {})
@@ -313,7 +318,7 @@ def buffer_plani():
         if depo:
             try:
                 d = json.loads(oku(depo, "paylasim/" + dosya))
-                X[ad] = ([x for x in d["plan"] if (not kanal or x["k"] == kanal) and (ad != "Nur Yolu" or x["d"] == "sent")], d["plan_zaman"])  # Nur Yolu elle paylaşılır: Buffer'da kalan plan ve hatalar sayılmaz
+                X[ad] = ([x for x in d["plan"] if (not kanal or x["k"] == kanal) and (x["d"] == "sent" or ad != "Nur Yolu" and (ad, x["s"]) != ("Randomania", "youtube"))], d["plan_zaman"])  # elle paylaşılan yerde Buffer'da kalan plan ve hatalar sayılmaz
             except Exception as e:
                 print(f"::warning::Buffer planı okunamadı {ad}: {type(e).__name__} {e}"[:200])
     return X
