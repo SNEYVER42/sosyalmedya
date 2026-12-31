@@ -323,7 +323,7 @@ function bugunku(h) {   // [[önem, durum, cümle, video adı, kayıt, video]]; 
     const bekle = eskiListe(D.bz?.[h], new Date(x).getTime());   // liste eski: plan değişmiş olabilir, kırmızı yanmaz
     if (x) L.push([2, 'b', new Date(x) > Date.now() ? `${x.slice(11, 16)} ${cik ? p : 'otomatik'}` : !bekle && BAK.get(`${h}|${p}`)?.ok && new Date(x) < Date.now() - 10 * DK ? `${x.slice(11, 16)} henüz çıkmadı` : 'Kontrol ediliyor', v.b, null, v, bekle ? Infinity : new Date(x).getTime()]); else if (cik && !kayitli.some(x => x[5] === v && x[1] === 'p')) L.push([3, 'p', `Çıktı${ciktiSaat(v, h)}`, v.b, null, v]);
   }
-  const sen = elleKalan(h).filter(p => !L.some(x => x[4]?.p.includes(p) && !bitti(x[4])));
+  const sen = elleKalan(h).filter(p => !L.some(x => x[4]?.p.includes(p) && !bitti(x[4]) || x[5] && yer(x[5], h).p[p]));   // bugünün videosu o platformda daha önce çıktıysa istenmez
   if (sen.length) L.push([1, 'l', `${sen.join(', ')} elle paylaşılacak`, L.find(x => x[1] === 'p' || x[1] === 'b')?.[3] || 'Bugünün videosu', null, null]);
   L.sort((x, y) => x[0] - y[0]);
   return L.filter((x, i) => x[1] !== 'p' || L.findIndex(y => y[1] === 'p' && y[3] === x[3]) === i);   // Instagram ve TikTok ayrı kayıtsa aynı video bir kez yazılır

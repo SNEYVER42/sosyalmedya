@@ -209,6 +209,8 @@ def topla(simdi, izl, boyut):
                 y = v["h"].setdefault(h, {"p": {}, "bf": {}, })
                 for s in x["p"]:
                     y["p"][s] = gunu(x["t"]); y["bf"].pop(s, None)
+                    if h == "rnd":
+                        y.get("el", {}).pop(s, None)  # YouTube'da zaten var: Instagram'a sonra girse de ikinci kez istenmez
                 if h == "rnd":  # üç platformdan birinde ölçülmediyse orada çıkmamıştır (YouTube günlük sınırı gibi)
                     for s in [s for s in y["p"] if s not in x["p"] and y["p"][s] < (simdi - timedelta(days=2)).isoformat()[:10]]:
                         del y["p"][s]
